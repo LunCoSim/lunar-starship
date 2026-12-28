@@ -11,10 +11,7 @@ LunCoSim opens and simulates.
 
 ## Run it
 
-1. Install LunCoSim: a nightly build of **29 December 2026 or later** for Windows, macOS or Linux from the
-   [downloads page](https://github.com/LunCoSim/lunco-sim-updates#readme), or your own build of its `main` branch.
-   Older builds pull the ship and its cargo apart during the descent, where they pass from one 2 km cell of space into
-   the next.
+1. Install the newest nightly build of LunCoSim from the [downloads page](https://github.com/LunCoSim/lunco-sim-updates#readme).
 2. Get this repository: **Code > Download ZIP** and unpack it, or
    `git clone https://github.com/LunCoSim/lunar-starship.git` (about 130 MB; the terrain is included).
 3. In LunCoSim choose **File > Open Folder/Twin...** and pick the folder with `twin.toml` in it. The descent starts 2 km
@@ -26,10 +23,6 @@ From a command line, in this folder:
 luncosim --twin .                                       # the whole mission, from the descent
 luncosim --scene sim/scenes/surface.usda                # starts on the ground, before the garage opens
 ```
-
-> **Known issue.** The rover's straps rely on a change to LunCoSim's wheels that is not in its `main` branch yet. Without it
-> the wheels of the strapped rover hang through the platform, the rover jumps when the straps open, and the test
-> SurfaceOperations fails.
 
 The panel shows the flight and the work on the ground, and switches cameras: *Film* cuts by itself, *Free* lets you
 fly around, *On the ground* skips the descent.

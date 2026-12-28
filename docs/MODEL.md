@@ -127,7 +127,8 @@ The rover is LunCo's model of a crewed lunar vehicle: 950 kg with wheels, driven
 Its springs are stiffer than in that model, to carry the station: 26 kN/m and 3.6 kN·s/m at each front wheel, 15 kN/m and
 2.4 kN·s/m at each rear one. The station sits ahead of the front wheels, so these sink 4 cm and the rear ones 2 cm. Straps hold
 the rover until the platform is down. They fasten it to the deck without making the two one machine
-(`physics:excludeFromArticulation`), so it stands on loaded springs all the way down and nothing moves when they open. On the way
+(`physics:excludeFromArticulation`), so it stands on loaded springs all the way down and nothing moves when they open. This needs a change to
+LunCoSim's wheels that is not in its `main` branch yet; without it the strapped wheels hang through the deck and the rover jumps. On the way
 off the ramp the front travels up to 10 cm, and the rear wheels hang free for a second. The arms you see follow the measured travel.
 `RoverPilot.mo` steers it.
 
