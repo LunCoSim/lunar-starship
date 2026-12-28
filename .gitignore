@@ -1,0 +1,6 @@
+.cache/
+.lunco/
+__pycache__/
+target/
+*.log
+media/*.mp4

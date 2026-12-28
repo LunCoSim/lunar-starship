@@ -1,0 +1,17 @@
+Lunar Starship
+Copyright 2026 LunCo contributors. Licensed under the Apache License, Version 2.0.
+
+sim/components/crew_rover.usda and tools/usd.py come from LunCo's twin "nasa-plans" (Apache-2.0).
+The panel's style and several patterns of tools/build_scenes.py come from LunCo's twin "starship" (Apache-2.0).
+
+Terrain: LROC NAC digital terrain model and orthophoto NOBILE03, NASA/GSFC/Arizona State University;
+LOLA polar map LDEM_80S_80M, NASA/GSFC. Small craters are made up (docs/MODEL.md).
+terrain/nobile_regional comes from an earlier twin of LunCo; its own source is not recorded.
+
+sim/shaders/moon_ground.wesl is a changed copy of LunCoSim's terrain_layered.wesl (LunCo; small craters added).
+The look of ground and dust follows NASA's film of Blue Ghost's landing; nothing of it is included.
+
+Music of the film: "Inevitable" by vitalezzz, CC0 1.0, https://opengameart.org/content/inevitable
+Font of the film: Inter, SIL Open Font License 1.1 (tools/fonts). tools/lunco_logo.png is LunCo's wordmark.
+
+Starship and Raptor are names of SpaceX, which has no part in this project. The ship's design here is a guess.

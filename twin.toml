@@ -1,0 +1,34 @@
+name = "Lunar Starship"
+version = "0.1.0"
+description = "A lunar Starship lands near Nobile crater at the Moon's south pole, unloads a crew rover and sets up power."
+
+[documents]
+runtime_ui = "ui/runtime_surfaces.json"
+
+[usd]
+default_scene = "sim/scenes/landing.usda"
+scenes = ["sim/scenes/*.usda", "sim/scenes/tests/*.usda"]
+
+[[verification.cases]]
+name = "LunarStarship::SoftLanding"
+scene = "sim/scenes/tests/verify_landing.usda"
+script = "sim/scripts/tests/verify_landing.rhai"
+verdict_channel = "LUNAR_LANDING"
+
+[[verification.cases]]
+name = "LunarStarship::DivertedLanding"
+scene = "sim/scenes/tests/verify_divert.usda"
+script = "sim/scripts/tests/verify_landing.rhai"
+verdict_channel = "LUNAR_LANDING"
+
+[[verification.cases]]
+name = "LunarStarship::HardLandingIsFound"
+scene = "sim/scenes/tests/verify_hard_landing.usda"
+script = "sim/scripts/tests/verify_landing.rhai"
+verdict_channel = "LUNAR_LANDING"
+
+[[verification.cases]]
+name = "LunarStarship::SurfaceOperations"
+scene = "sim/scenes/tests/verify_operations.usda"
+script = "sim/scripts/tests/verify_operations.rhai"
+verdict_channel = "LUNAR_OPERATIONS"

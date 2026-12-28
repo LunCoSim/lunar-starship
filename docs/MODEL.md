@@ -1,0 +1,211 @@
+# Model, assumptions and limits
+
+What moves is moved by forces: every body named below hangs on, stands on or is driven through the physics engine.
+SpaceX has published few numbers for the lander, so much is assumed. Each assumption is listed with its reason.
+
+## The ship
+
+| | Value | Why |
+|---|---|---|
+| Size on its legs | 52 m high, 9 m wide | Published size of the [lunar Starship](https://en.wikipedia.org/wiki/Starship_HLS) |
+| Mass at touchdown | about 275 t | 120 t of ship (assumed), 136 t of propellant to fly home, 1 t of supplies, 5 t of hoist, rover and power station, 13 t of landing propellant left |
+| Propellant on board | 166 t before the braking burn, 149 t after landing | 30 t to land with, 17 t of it burnt, and the 136 t to fly home |
+| Propellant to fly home | 136 t | A crew lander has to leave again: 2.7 km/s back to the high lunar orbit at 370 s |
+| Attitude | 1.5 MN·m from thrusters, gimbal and uneven throttle together. Sixteen puffs show the thrusters, in pulses with the direction of that torque (`AttitudeThrusters.mo`); 43 kN each is assumed | Assumed |
+
+The rover rides on a crew-class lander and drives itself; no crew is shown.
+
+## How it lands
+
+| Known | Source |
+|---|---|
+| Six Raptors, three of them for vacuum, do launch and most of the descent and the ascent | [Wikipedia](https://en.wikipedia.org/wiki/Starship_HLS), after a NASA paper |
+| For the end the ship changes to other engines high on the hull: "for the terminal descent of Starship, a few tens of meters before we touch down on the lunar surface, we actually use a high-thrust RCS system, so that we don't impinge on the surface of the Moon with the high-thrust Raptor engines" | Nick Cummings, SpaceX, [June 2020](https://www.youtube.com/watch?v=KEnz8V97Qck&t=2100) |
+| They burn methane and oxygen as gases | Same talk, by way of Wikipedia |
+| A vacuum Raptor has been started from the cold it meets in space, in 2023 | [NASA paper, 2025](https://ntrs.nasa.gov/api/citations/20250008727/downloads/IAC%2025%20B3%201%20v3.pdf) |
+
+| Not published | Here | Why |
+|---|---|---|
+| Whether the final design keeps the high engines. Elon Musk [hoped in 2022](https://everydayastronaut.com/starbase-tour-and-interview-with-elon-musk/) to land on Raptors alone, if they do not dig too deep a hole | It does | It is the design NASA chose, and no change has been announced |
+| How many Raptors brake, and which | One of the three middle ones | Only those swivel. The last 2 km need 1.4 MN: 60 % of one. Two could not throttle low enough for this gentle a burn. A real ship might light two or three first, in case one fails, and shut them down in turn |
+| Where the engines change | 60 m above the ground | "A few tens of meters" |
+| Number, thrust and tilt of the high engines | 24, 45 kN, 13.5° | See below |
+
+The descent starts 2 km up. The long braking burn from orbit before it, on all engines, is not simulated.
+
+## Engines
+
+Thrust is worked out from the gas: chamber pressure, throat, nozzle and temperature, by isentropic flow
+(`LandingEngines.mo`).
+
+| | Raptor | Landing engines |
+|---|---|---|
+| Number, place | 1 lit, at the base, 1.05 m beside the axis | 24, in a ring 32.9 m above the ground |
+| Chamber | 300 bar, 3600 K | 25 bar, 3300 K |
+| Nozzle | throat 0.234 m, area ratio 34.3 | throat 0.113 m, area ratio 30, turned out 13.5° |
+| Thrust in vacuum | 2.38 MN | 45 kN each, 1.05 MN together along the hull |
+| Specific impulse | 346 s | 329 s, less 3 % for the turn |
+| Throttle | 40 to 100 % | 10 to 100 % |
+
+- **Raptor:** pressure and area ratio are [published](https://en.wikipedia.org/wiki/SpaceX_Raptor); the throat is
+  chosen so that thrust at sea level comes to the published 230 t. One engine is enough and is the gentlest.
+- **Landing engines:** SpaceX shows a ring high on the hull and says no more. Their thrust follows from the need: 1 MN is 2.4 times
+  the ship's weight on the Moon. A pressure of 25 bar suits engines fed with gas from tanks.
+- The Raptor swivels to push through the centre of mass, so the ship leans 3.5° while it burns. Its small sideways force is left out.
+
+## Shapes
+
+The two legs beside the garage stand 84° apart, the others 48°: the cargo platform passes between them with 0.59 m to spare, and
+`build_scenes.py` stops when it is less than half a metre. The spacing is our choice.
+
+The models follow public pictures; no drawings are published. Hull seams are 1.83 m apart, as on Starships built so far.
+Everything else you see on the ship, the garage, the rover and the station is a plausible design of our own. Patterns
+such as seams, solar cells and the wire of the tyres are drawn by shaders that average them over each pixel, so they do
+not flicker from afar. The wheels are of woven metal, after those of Apollo's rover.
+
+## Exhaust and dust
+
+The exhaust is computed, not animated (`PlumeGround.mo`). In vacuum a jet spreads as from a point, thinning with the
+square of the distance and with the angle from its axis (Roberts, 1963). The same formula gives
+
+- the pressure on the ground,
+- the push on the legs, which takes some lift from the ship,
+- the soil lifted, the speed of its grains and how far the sheet has come,
+- the shape of what you see: the plume and dust shaders draw the computed density.
+
+**The landing engines do not blow like an engine under the ship.** They sit in a ring outside the hull, 33 m above the pads and
+tilted outwards, and the hull stands between them and the ground below. Their gas was simulated for this shape with the ship
+35, 20, 10, 5, 2 and 0 m up (`tools/dust/gas.c`: compressible flow, the same all round the axis, cells of 25 cm), and grains of
+6 to 150 µm radius were flown through it (`tools/dust/grains.py`: drag, gravity, a bounce off hull and ground). Result:
+
+- The gas comes down in a ring round the ship, about 19 m in radius with the pads 20 m up, 16 m at 10 m, 12 m at 5 m, 8 m on the ground.
+- Outside the ring it leaves at 2 to 3 km/s and carries a flat sheet of dust. The dust's mean height is 0.3 m near the ring and
+  5.8 m at 150 m: a rise of 2.2°, close to the 2° of Apollo's films.
+- Inside, gas runs in along the ground at 1 to 1.7 km/s, meets under the ship, turns up and swirls against the hull's base. It
+  holds a second, separate cloud there. At the ring itself there is little dust.
+- When the engines stop, nothing holds the dust: the sheet is gone in a second or two and the cloud falls.
+
+The model and the shader use fits to these results. `tools/dust/run.sh` repeats them. The simulation leaves out friction at
+the ground, the gaps between the 24 jets, the legs, and the unevenness of the ground.
+
+By eye are the rays and billows, a thickness of about twice what mean grains would give, and the flame inside the exhaust. The rays follow NASA's film of Blue Ghost's landing. A
+real methane flame in vacuum is steadier and fainter; this one flickers so that it reads as fire.
+
+| Assumption | Value | Why |
+|---|---|---|
+| Soil starts to move at | 12 Pa | Set so that dust starts 35 m under an Apollo lander |
+| Soil lifted | 0.053 kg/s per newton above that, but no more than 35 % of the thrust can push along at the speed of the grains | The first figure alone would need more push than the engines have; the limit now decides. About 1 t/s |
+| Grains | 35 µm radius, 3000 kg/m³ | Mean of lunar soil |
+| Speed of the grains | about 200 m/s | Drag over the way to the engines' height, times 0.65 for gas that the dust slows |
+
+**The amount of soil is the weakest number here** and may be wrong by several times either way. Not modelled: a crater, gas
+soaking into the ground, and soil hitting the ship or anything near it. Brightness and colour are by eye.
+
+That soil is lifted in proportion to the gas's density times speed squared follows Metzger's 2024 work, as given in
+[Dotson, Metzger and others, 2025](https://arxiv.org/abs/2504.06944).
+
+## Doors, hoist and ramp
+
+| Body | Mass | Moved by |
+|---|---|---|
+| Two door leaves | 250 kg each | A motor turning each round the ship's axis, 100 kN·m at most |
+| Gantry | 1500 kg | A motor along the rail, 0.8 m/s |
+| Platform | 1400 kg | A winch, 1.4 m/s, slowing over the last 1.6 m |
+| Ramp | 110 kg | A hinge motor of 700 N·m; the ground stops it |
+
+`CargoHoist.mo` tells the motors where to go. Doors, gantry and hoist each start when
+the joints *measure* that the last step is done. The masses are assumed: light alloy frames for a load of 1.5 t. The winch line is a stiff rail, so the platform
+cannot swing; the ropes are drawn between gantry and platform.
+
+The ramp is 3 m long. The loaded rover leans 9.8° on it; on one of 2 m it leaned 15.6°, and it would tip at about 20°. The
+deck reaches to the hinge and the ramp's end is thin, because LunCoSim feels the ground under a wheel along one line only: a
+gap or an edge that a real wheel rolls over makes such a wheel drop or jump.
+
+## Rover and power station
+
+The rover is LunCo's model of a crewed lunar vehicle: 950 kg with wheels, driven through motors, tyres and suspension.
+Its springs are stiffer than in that model, to carry the station: 26 kN/m and 3.6 kN·s/m at each front wheel, 15 kN/m and
+2.4 kN·s/m at each rear one. The station sits ahead of the front wheels, so these sink 4 cm and the rear ones 2 cm. Straps hold
+the rover until the platform is down. They fasten it to the deck without making the two one machine
+(`physics:excludeFromArticulation`), so it stands on loaded springs all the way down and nothing moves when they open. On the way
+off the ramp the front travels up to 10 cm, and the rear wheels hang free for a second. The arms you see follow the measured travel.
+`RoverPilot.mo` steers it.
+
+The station takes its size from NASA's
+[Vertical Solar Array Technology](https://ntrs.nasa.gov/api/citations/20240004914/downloads/VSAT%20Mechanisms%20Abstract%2020240418.pdf):
+at least 10 kW from cells on a mast. Here they cover 30 m²: wider wings would hit the ropes of the hoist, which the folded station passes by 24 cm. It is simpler than NASA's in two ways. NASA wants the *lower* edge of the array 10 m up, clear of
+the shadows of rocks and hills; here the *top* is 11 m up and the lower edge 2 m. And NASA's levels itself on slopes to
+15°; this one has no levelling and needs flat ground, where it stands 2.2° off. Its mass, 490 kg in seven bodies, is assumed:
+
+| Part | Moved by |
+|---|---|
+| Base, 331 kg with a 12 kWh battery | The rover's lowering arm, at 0.2 m/s |
+| Four sliding mast stages, 67 kg | A motor of 2 kN each |
+| Head, 80 kg | A motor that turns the cells to the Sun |
+| Lower bar of the wings, 12 kg | A 300 N drive that pulls the blankets out |
+
+- It rides on a fork on the rover's nose. The arm lowers it until the ground carries it, a latch opens, and the
+  rover backs off.
+- **Power comes from where the parts really are:** measured wing length and measured angle to the Sun, times 1361 W/m²,
+  30 % cells, 88 % of the area filled, 93 % left after wiring and dust. That is 10.1 kW.
+- The rolls are as thick as the blankets need: 9.5 m of cells and padding, 6 mm thick (assumed), on a 12 cm core make 29 cm.
+- The blankets are drawn between head and bar; they have no stiffness or flutter. The model does not shade the array.
+
+## Guidance
+
+The braking burn follows Apollo's law: arrive over the point, at rest, with no sideways push left, so the ship comes
+upright by itself. At 60 m the ring takes over and follows a speed profile down to 0.6 m/s. The engines stop at 12 cm, or
+when the ship stops sinking within a metre of the ground. Position, speed and attitude are known exactly: no
+sensors, no errors, no hazard avoidance.
+
+After touchdown the thrusters calm the ship for 3 s while the legs settle, then shut down.
+A puff swells and thins out over a few tenths of a second, so no thruster shows in one picture only.
+
+**Lamps.** Each lamp reaches 3 km, though its light is long gone by then. In a recording LunCoSim loses single pictures of any lamp whose reach does
+not include the camera, and it blinks. The renderer sorts lamps by depth and takes the depth of the farthest one from the frame before. A recording has
+frames that draw nothing; after one of those it finds 0 there. Measured with the garage lamp 41 m from the camera: a reach of 39 m blinks, 44 m does not.
+
+## The place
+
+84.727° S, 29.144° E is the centre of the map; the ship lands 540 m east and 490 m north of it, where the ground under
+the legs slopes 0.7°. The time is 28 October 2028, 00:00 UTC, chosen for light: the Sun stands 5.9° high. NASA plans its first
+crewed landing, Artemis IV, for [early 2028](https://en.wikipedia.org/wiki/Artemis_IV) and has not said which lander flies it, so the date is ours.
+
+| Ground | Source |
+|---|---|
+| A strip through the landing point: 22 % of the 8 km map, and 99 % of the 2 km in its middle | LROC NAC DTM NOBILE03, a height every 4 m |
+| The rest of the 8 km map | `terrain/nobile_regional`, a height every 16 m, copied from an earlier twin of LunCo. **Its source is not recorded there.** It agrees with NOBILE03 to 0.8 m (standard deviation) where they overlap |
+| Out to 33 km | NASA LOLA, a height every 80 m (LDEM_80S_80M) |
+| Beyond | LunCoSim's smooth globe |
+| Brightness | LROC NAC orthophoto M1101097181 on the strip; made up elsewhere |
+
+`tools/make_ground.py` joins these into `terrain/site` (4 m) and `terrain/region` (32 m).
+
+**The maps miss small craters, so craters are made up** in the sizes each map cannot show. Without them the ground looks
+like dough. Their number follows the balance of old lunar ground, 0.08/D² of them wider than D per square metre (from memory,
+not from a source I checked), times 0.45 to 0.8. Most are old and shallow.
+
+| Radius | Where | Made by |
+|---|---|---|
+| 60 to 260 m | beyond the 8 km map | `make_ground.py` |
+| 8 to 45 m | on the 8 km map off the strip | `make_ground.py` |
+| 8 to 15 m | on the strip, but none within 70 m of the landing point | `make_ground.py` |
+| 4 to 9 m, 0.5 to 3 m, and boulders | all of the 8 km map | LunCoSim |
+
+Craters smaller than the 4 m grid shows are drawn by `sim/shaders/moon_ground.wesl`, a changed copy of LunCoSim's ground shader:
+6 cm to 28 m in radius, with shadows and grain, for every pixel; beyond the 8 km map also up to 150 m. Near the ship and
+the rover's way, 479 of them, 1 to 52 m wide, are also real shapes in the ground: `tools/build_scenes.py` computes the same places,
+sizes and depths as the shader, so wheels and legs feel what the picture shows. Smaller ones, and those farther off, are light and
+shade only. The landing point and the power site are kept even, and the rover's way free of craters deeper than 17 cm. LunCoSim's own
+crater layer is not used, because it does not match the picture and shows only in fine tiles near the camera. The shading comes from
+the height map and not from the tiles, so it is the same at every distance. The look follows
+[NASA's film of Blue Ghost's landing](https://www.nasa.gov/general/nasa-cameras-on-blue-ghost-capture-first-of-its-kind-moon-landing-footage/).
+
+So the hills are real, and so are the craters over 90 m wide on the 8 km map; a single smaller crater in the film need not be. The wheels and legs feel the
+4 m map, those craters and the bumps LunCoSim adds, up to 3 m across: the physics ground has a point every half metre. The ship's legs cannot level it:
+set down among craters, it leans 3° and rocks for half a minute, so the test of a moved landing point has even ground there too. The landing point is even, and the rover's way was laid between the craters, as planners would do with a real map.
+
+## Time
+
+Steps follow each other at once. Real crews would check, wait and rest: hours or days instead of two minutes. Doors, hoist
+and mast move at speeds a real machine could reach, but on the quick side.

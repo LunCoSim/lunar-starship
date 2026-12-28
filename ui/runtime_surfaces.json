@@ -1,0 +1,73 @@
+{
+  "kind": "lunco.runtime-ui-manifest.v1",
+  "surfaces": [
+    {
+      "id": "lunar",
+      "title": "Lunar Starship",
+      "namespace": "lunar",
+      "gate": "interactive_scene_view",
+      "template": "ui/lunar.html",
+      "stylesheet": "ui/lunar.css",
+      "interactive": true,
+      "draggable": true,
+      "bindings": {
+        "phase": {
+          "source": "phase"
+        },
+        "clock": {
+          "source": "clock"
+        },
+        "height": {
+          "source": "height"
+        },
+        "speed": {
+          "source": "speed"
+        },
+        "descent": {
+          "source": "descent"
+        },
+        "across": {
+          "source": "across"
+        },
+        "tilt": {
+          "source": "tilt"
+        },
+        "engines": {
+          "source": "engines"
+        },
+        "propellant": {
+          "source": "propellant"
+        },
+        "platform": {
+          "source": "platform"
+        },
+        "rover": {
+          "source": "rover"
+        },
+        "power": {
+          "source": "power"
+        },
+        "battery": {
+          "source": "battery"
+        },
+        "pressure": {
+          "source": "pressure"
+        },
+        "soil": {
+          "source": "soil"
+        }
+      },
+      "charts": [],
+      "placement": {
+        "mode": "window",
+        "anchor": "top_right",
+        "offset": [
+          -16,
+          104
+        ],
+        "width": 330,
+        "height": 680
+      }
+    }
+  ]
+}

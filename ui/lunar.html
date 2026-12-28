@@ -1,0 +1,54 @@
+<template>
+  <property name="phase">-</property>
+  <property name="clock">-</property>
+  <property name="height">-</property>
+  <property name="speed">-</property>
+  <property name="descent">-</property>
+  <property name="across">-</property>
+  <property name="tilt">-</property>
+  <property name="engines">-</property>
+  <property name="propellant">-</property>
+  <property name="pressure">-</property>
+  <property name="soil">-</property>
+  <property name="platform">-</property>
+  <property name="rover">-</property>
+  <property name="power">-</property>
+  <property name="battery">-</property>
+  <node id="lunar-panel">
+    <text id="lunar-clock">{clock}</text>
+    <text id="lunar-phase">{phase}</text>
+    <node tag:class="row"><text tag:class="big-label">SPEED</text><text tag:class="big">{speed}</text></node>
+    <node tag:class="row"><text tag:class="big-label">ALTITUDE</text><text tag:class="big">{height}</text></node>
+    <text id="lunar-label">Physics simulation, not AI video</text>
+    <text tag:class="section">DESCENT</text>
+    <node tag:class="row"><text tag:class="label">Descent rate</text><text tag:class="value">{descent}</text></node>
+    <node tag:class="row"><text tag:class="label">To landing point</text><text tag:class="value">{across}</text></node>
+    <node tag:class="row"><text tag:class="label">Tilt</text><text tag:class="value">{tilt}</text></node>
+    <node tag:class="row"><text tag:class="label">Engines</text><text tag:class="value">{engines}</text></node>
+    <node tag:class="row"><text tag:class="label">Propellant</text><text tag:class="value">{propellant}</text></node>
+    <node tag:class="row"><text tag:class="label">Exhaust on ground</text><text tag:class="value">{pressure}</text></node>
+    <node tag:class="row"><text tag:class="label">Soil blown away</text><text tag:class="value">{soil}</text></node>
+    <text tag:class="section">SURFACE</text>
+    <node tag:class="row"><text tag:class="label">Cargo platform</text><text tag:class="value">{platform}</text></node>
+    <node tag:class="row"><text tag:class="label">Rover</text><text tag:class="value">{rover}</text></node>
+    <node tag:class="row"><text tag:class="label">Solar array</text><text tag:class="value">{power}</text></node>
+    <node tag:class="row"><text tag:class="label">Battery</text><text tag:class="value">{battery}</text></node>
+    <text tag:class="section">CAMERA</text>
+    <node tag:class="buttons">
+      <button id="lunar-film" on_press="runtime_ui_authored_action" tag:action="lunar.film"><text>Film</text></button>
+      <button id="lunar-ground" on_press="runtime_ui_authored_action" tag:action="lunar.ground"><text>Ground</text></button>
+      <button id="lunar-hull" on_press="runtime_ui_authored_action" tag:action="lunar.hull"><text>Hull</text></button>
+    </node>
+    <node tag:class="buttons">
+      <button id="lunar-hero" on_press="runtime_ui_authored_action" tag:action="lunar.hero"><text>Ship</text></button>
+      <button id="lunar-rover" on_press="runtime_ui_authored_action" tag:action="lunar.rover"><text>Rover</text></button>
+      <button id="lunar-free" on_press="runtime_ui_authored_action" tag:action="lunar.free"><text>Free</text></button>
+    </node>
+    <text tag:class="section">START FROM</text>
+    <node tag:class="buttons">
+      <button id="lunar-descent" on_press="runtime_ui_authored_action" tag:action="lunar.descent"><text>Descent</text></button>
+      <button id="lunar-surface" on_press="runtime_ui_authored_action" tag:action="lunar.surface"><text>On the ground</text></button>
+      <button id="lunar-restart" on_press="runtime_ui_authored_action" tag:action="lunar.restart"><text>Restart</text></button>
+    </node>
+  </node>
+</template>

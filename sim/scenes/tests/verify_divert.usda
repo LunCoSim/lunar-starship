@@ -1,0 +1,85 @@
+#usda 1.0
+(
+    defaultPrim = "Landing"
+    doc = "Test: the landing point moved 40 m north before the braking burn."
+    metersPerUnit = 1.0
+    upAxis = "Y"
+)
+
+def Xform "Landing" (
+    prepend references = @../landing.usda@
+)
+{
+    def Scope "Verification"
+    {
+        def Scope "Observer" (
+            prepend apiSchemas = ["LunCoProgramAPI"]
+        )
+        {
+            uniform token info:implementationSource = "sourceAsset"
+            uniform asset info:sourceAsset = @../../scripts/tests/verify_landing.rhai@
+            uniform bool lunco:program:realtimeSafe = false
+        }
+    }
+    over "Ship"
+    {
+        over "Guidance"
+        {
+            custom double parameters:pad_z_m = -530.0
+            custom double parameters:pad_y_m = -52.30104005080648
+        }
+    }
+    over "Terrain"
+    {
+        over "Crater_30" (
+            active = false
+        )
+        {
+        }
+        over "Crater_31" (
+            active = false
+        )
+        {
+        }
+        over "Crater_32" (
+            active = false
+        )
+        {
+        }
+        over "Crater_49" (
+            active = false
+        )
+        {
+        }
+        over "Crater_50" (
+            active = false
+        )
+        {
+        }
+        over "Crater_51" (
+            active = false
+        )
+        {
+        }
+        over "Crater_52" (
+            active = false
+        )
+        {
+        }
+        over "Crater_68" (
+            active = false
+        )
+        {
+        }
+        over "Crater_405" (
+            active = false
+        )
+        {
+        }
+        over "Crater_434" (
+            active = false
+        )
+        {
+        }
+    }
+}

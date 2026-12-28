@@ -1,0 +1,142 @@
+model LandingEngines
+  "One Raptor for the braking burn, a ring of small engines half way up the hull for the landing, and the ship's mass"
+  // Thrust comes from the gas: isentropic flow of a perfect gas from the chamber to the nozzle's exit. The landing
+  // engines sit high so that their gas is thin when it reaches the ground.
+  constant Real pi = 3.14159265358979;
+  parameter Real raptor_pc_pa = 30.0e6 "Raptor: chamber pressure at full thrust, 300 bar (Pa)";
+  parameter Real raptor_throat_m = 0.234 "Throat diameter; gives the published thrust (m)";
+  parameter Real raptor_mach = 3.9767 "Mach number at the exit, for the published area ratio 34.34";
+  parameter Real raptor_gamma = 1.17 "Ratio of specific heats of the exhaust";
+  parameter Real raptor_t_k = 3600 "Chamber temperature (K)";
+  parameter Real raptor_molar = 21.5 "Molar mass of the exhaust (kg/kmol)";
+  parameter Real raptor_quality = 0.97 "Thrust against the ideal nozzle";
+  parameter Real raptor_min = 0.4 "Its lowest throttle";
+  parameter Real raptor_arm_m = 17.2 "Its gimbal below the centre of mass (m)";
+  parameter Real gimbal_max_rad = 0.2618 "Its gimbal limit, 15 deg (rad)";
+  parameter Real ring_count = 24 "Landing engines";
+  parameter Real ring_pc_pa = 2.5e6 "Landing engines: chamber pressure, 25 bar, fed with gas (Pa)";
+  parameter Real ring_throat_m = 0.113 "Throat diameter (m)";
+  parameter Real ring_mach = 3.8917 "Mach number at the exit, area ratio 30";
+  parameter Real ring_gamma = 1.17;
+  parameter Real ring_t_k = 3300 "Chamber temperature (K)";
+  parameter Real ring_molar = 20.5 "Molar mass of the exhaust (kg/kmol)";
+  parameter Real ring_quality = 0.95 "Thrust against the ideal nozzle";
+  parameter Real ring_cant_rad = 0.2355 "Turned outwards, so that the gas clears the hull (rad)";
+  parameter Real landing_min = 0.1 "Their lowest throttle";
+  parameter Real landing_arm_m = 4.6 "Radius of their ring (m)";
+  parameter Real leg_below_m = 32.85 "Pads below the landing engines (m)";
+  parameter Real leg_area_m2 = 27 "Six pads and their struts, seen from above (m2)";
+  parameter Real rcs_nm = 1.5e6 "Largest torque of the attitude thrusters (N.m)";
+  parameter Real dry_kg = 257000 "Ship 120 t, propellant to fly home 136 t, supplies 1 t; rover and hoist are bodies of their own (kg)";
+  parameter Real propellant_start_kg = 30000 "Landing propellant at the start (kg)";
+  parameter Real gyration_long_m = 14 "Radius of gyration about a transverse axis (m)";
+  parameter Real gyration_roll_m = 3.2 "Radius of gyration about the long axis (m)";
+  constant Real g0 = 9.80665;
+  input Real phase = 0;
+  input Real thrust_cmd_n = 0;
+  input Real torque_x_cmd = 0;
+  input Real torque_y_cmd = 0;
+  input Real torque_z_cmd = 0;
+  input Real trim_rad = 0 "Angle between the nose and the braking thrust, about body X (rad)";
+  input Real quat_w = 1;
+  input Real quat_x = 0;
+  input Real quat_y = 0;
+  input Real quat_z = 0;
+  output Real force_x "Force on the ship, scene axes (N)";
+  output Real force_y;
+  output Real force_z;
+  output Real torque_x "Torque on the ship, scene axes (N.m)";
+  output Real torque_y;
+  output Real torque_z;
+  output Real mass_kg;
+  output Real inertia_long_kgm2;
+  output Real inertia_roll_kgm2;
+  output Real propellant_kg;
+  output Real thrust_n "Thrust of all engines (N)";
+  output Real raptor_level "Thrust of the Raptor, share of full";
+  output Real landing_level "Thrust of the landing engines, share of full";
+  output Real gravity_free_g "Load felt on board (g)";
+  output Real raptor_light "Intensity of the Raptor's light on its surroundings";
+  output Real landing_light "The same for the landing engines";
+  output Real raptor_thrust_n "Thrust of the Raptor (N)";
+  output Real ring_thrust_n "Thrust of the landing engines along the hull (N)";
+  output Real raptor_exit_mps "Speed of its exhaust at the exit (m/s)";
+  output Real ring_exit_mps;
+  output Real raptor_spread "How narrow the exhaust is: exponent k of cos^k, Roberts 1963";
+  output Real ring_spread;
+  output Real legs_n "Push of the landing engines' exhaust on the legs, downwards (N)";
+  output Real raptor_isp_s "Specific impulse in vacuum (s)";
+  output Real ring_isp_s;
+  output Real raptor_full_n "Full thrust in vacuum (N)";
+  output Real landing_n "Full thrust of all landing engines along the hull (N)";
+  Real raptor(start = 0, fixed = true) "Share of full thrust";
+  Real landing(start = 0, fixed = true);
+  Real tx(start = 0, fixed = true) "Torque delivered (N.m)";
+  Real ty(start = 0, fixed = true);
+  Real tz(start = 0, fixed = true);
+  Real used(start = 0, fixed = true) "Propellant burnt (kg)";
+protected
+  Real limit, size, fit, nx, ny, nz, zx, zy, zz, dx, dy, dz, left, along;
+  Real rr, re, rflow, nr, ne, nflow;
+equation
+  // One nozzle: pressure ratio, exit speed, mass flow through the choked throat; thrust is momentum and exit pressure.
+  rr = (1 + (raptor_gamma - 1)/2*raptor_mach^2)^(-raptor_gamma/(raptor_gamma - 1));
+  raptor_exit_mps = raptor_mach*sqrt(raptor_gamma*8314.46/raptor_molar*raptor_t_k/(1 + (raptor_gamma - 1)/2*raptor_mach^2));
+  re = 1/raptor_mach*(2/(raptor_gamma + 1)*(1 + (raptor_gamma - 1)/2*raptor_mach^2))^((raptor_gamma + 1)/(2*(raptor_gamma - 1)));
+  rflow = raptor_pc_pa*pi/4*raptor_throat_m^2*sqrt(raptor_gamma*raptor_molar/8314.46/raptor_t_k)*(2/(raptor_gamma + 1))^((raptor_gamma + 1)/(2*(raptor_gamma - 1)));
+  raptor_full_n = raptor_quality*(rflow*raptor_exit_mps + rr*raptor_pc_pa*re*pi/4*raptor_throat_m^2);
+  raptor_isp_s = raptor_full_n/rflow/g0;
+  nr = (1 + (ring_gamma - 1)/2*ring_mach^2)^(-ring_gamma/(ring_gamma - 1));
+  ring_exit_mps = ring_mach*sqrt(ring_gamma*8314.46/ring_molar*ring_t_k/(1 + (ring_gamma - 1)/2*ring_mach^2));
+  ne = 1/ring_mach*(2/(ring_gamma + 1)*(1 + (ring_gamma - 1)/2*ring_mach^2))^((ring_gamma + 1)/(2*(ring_gamma - 1)));
+  nflow = ring_pc_pa*pi/4*ring_throat_m^2*sqrt(ring_gamma*ring_molar/8314.46/ring_t_k)*(2/(ring_gamma + 1))^((ring_gamma + 1)/(2*(ring_gamma - 1)));
+  landing_n = ring_count*cos(ring_cant_rad)*ring_quality*(nflow*ring_exit_mps + nr*ring_pc_pa*ne*pi/4*ring_throat_m^2);
+  ring_isp_s = landing_n/(ring_count*nflow)/g0;
+  raptor_spread = raptor_gamma*(raptor_gamma - 1)*raptor_mach^2;
+  ring_spread = ring_gamma*(ring_gamma - 1)*ring_mach^2;
+  propellant_kg = propellant_start_kg - used;
+  left = min(1, max(0, propellant_kg/100));
+  der(raptor) = ((if phase > 0.5 and phase < 1.5 then min(1, max(raptor_min, thrust_cmd_n/raptor_full_n)) else 0) - raptor)/(if phase > 1.5 then 0.35 else 0.22);
+  // The landing engines light over the end of the braking burn; both rings together never push more than asked.
+  der(landing) = ((if phase > 1.5 and phase < 2.5 then min(1, max(landing_min, (thrust_cmd_n - raptor*raptor_full_n)/landing_n)) else 0) - landing)/0.18;
+  thrust_n = left*(raptor*raptor_full_n + landing*landing_n);
+  der(used) = left*(raptor*raptor_full_n/raptor_isp_s + landing*landing_n/ring_isp_s)/g0;
+  nx = 2*(quat_x*quat_y - quat_w*quat_z);
+  ny = 1 - 2*(quat_x^2 + quat_z^2);
+  nz = 2*(quat_y*quat_z + quat_w*quat_x);
+  zx = 2*(quat_x*quat_z + quat_w*quat_y);
+  zy = 2*(quat_y*quat_z - quat_w*quat_x);
+  zz = 1 - 2*(quat_x^2 + quat_y^2);
+  // The Raptor stands beside the ship's axis and is turned to push through the centre of mass.
+  dx = cos(trim_rad)*nx - sin(trim_rad)*zx;
+  dy = cos(trim_rad)*ny - sin(trim_rad)*zy;
+  dz = cos(trim_rad)*nz - sin(trim_rad)*zz;
+  raptor_thrust_n = left*raptor*raptor_full_n;
+  ring_thrust_n = left*landing*landing_n;
+  // Exhaust that lands on the legs pushes the ship down: momentum flux of the source flow at the pads.
+  legs_n = ring_thrust_n*(ring_spread + 2)/(2*pi*leg_below_m^2)*cos(0.25)^ring_spread*leg_area_m2;
+  along = ring_thrust_n - legs_n;
+  force_x = raptor_thrust_n*dx + along*nx;
+  force_y = raptor_thrust_n*dy + along*ny;
+  force_z = raptor_thrust_n*dz + along*nz;
+  // What the gimbal, uneven throttles round the ring and the attitude thrusters can give together.
+  limit = rcs_nm + left*(raptor*raptor_full_n*raptor_arm_m*sin(gimbal_max_rad) + 0.35*landing*landing_n*landing_arm_m);
+  size = sqrt(torque_x_cmd^2 + torque_y_cmd^2 + torque_z_cmd^2 + 1);
+  fit = min(1, limit/size);
+  der(tx) = (torque_x_cmd*fit - tx)/0.12;
+  der(ty) = (torque_y_cmd*fit - ty)/0.12;
+  der(tz) = (torque_z_cmd*fit - tz)/0.12;
+  torque_x = tx;
+  torque_y = ty;
+  torque_z = tz;
+  mass_kg = dry_kg + propellant_kg;
+  inertia_long_kgm2 = mass_kg*gyration_long_m^2;
+  inertia_roll_kgm2 = mass_kg*gyration_roll_m^2;
+  // Never below zero: rounding leaves the last of the decay a hair under it, and a light refuses that.
+  raptor_level = max(0, raptor*left);
+  landing_level = max(0, landing*left);
+  gravity_free_g = thrust_n/mass_kg/g0;
+  // Light on the surroundings: size set by eye.
+  raptor_light = 6.0e7*raptor_level;
+  landing_light = 2.5e7*landing_level;
+end LandingEngines;

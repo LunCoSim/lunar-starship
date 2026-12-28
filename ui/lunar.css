@@ -1,0 +1,13 @@
+/* In the manner of launch webcasts: white on black, the clock on top, speed and altitude large. */
+#lunar-panel { width: 100%; height: 100%; flex-direction: column; padding: 18px; row-gap: 5px; background-color: rgba(0, 0, 0, 0.82); border-radius: 4px; }
+#lunar-clock { font-size: 34px; color: #ffffff; }
+#lunar-phase { font-size: 15px; color: #b4b4b4; padding-bottom: 6px; }
+#lunar-label { font-size: 13px; color: #8c8c8c; }
+.section { font-size: 13px; color: #8c8c8c; padding-top: 8px; }
+.row { flex-direction: row; align-items: center; column-gap: var(--space-item); }
+.big-label { width: 42%; font-size: 15px; color: #b4b4b4; }
+.big { font-size: 26px; color: #ffffff; }
+.label { width: 52%; font-size: 14px; color: #a0a0a0; }
+.value { font-size: 16px; color: #ffffff; }
+.buttons { flex-direction: row; column-gap: var(--space-item); }
+button { padding: var(--button-padding-y) var(--button-padding-x); background-color: rgba(255, 255, 255, 0.14); border-radius: 3px; }

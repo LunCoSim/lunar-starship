@@ -1,0 +1,32 @@
+#usda 1.0
+(
+    defaultPrim = "Landing"
+    doc = "Test: landing engines with a quarter of their thrust. The ship must be found to land hard."
+    metersPerUnit = 1.0
+    upAxis = "Y"
+)
+
+def Xform "Landing" (
+    prepend references = @../landing.usda@
+)
+{
+    def Scope "Verification"
+    {
+        def Scope "Observer" (
+            prepend apiSchemas = ["LunCoProgramAPI"]
+        )
+        {
+            uniform token info:implementationSource = "sourceAsset"
+            uniform asset info:sourceAsset = @../../scripts/tests/verify_landing.rhai@
+            uniform bool lunco:program:realtimeSafe = false
+            custom double lunco:param:expect_hard = 1.0
+        }
+    }
+    over "Ship"
+    {
+        over "Engines"
+        {
+            custom double parameters:ring_pc_pa = 625000.0
+        }
+    }
+}
