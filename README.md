@@ -30,7 +30,7 @@ fly around, *On the ground* skips the descent.
 | | |
 |---|---|
 | ![Braking over the craters](media/braking.jpg) | ![The rover leaves the garage 35 m up](media/garage.jpg) |
-| ![The rover on its way](media/rover.jpg) | ![The solar array is up](media/array.jpg) |
+| ![The rover on its way](media/rover.jpg) | ![The solar array is up](media/site.jpg) |
 
 ## What happens
 
