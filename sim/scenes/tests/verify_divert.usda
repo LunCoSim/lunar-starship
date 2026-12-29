@@ -31,55 +31,10 @@ def Xform "Landing" (
     }
     over "Terrain"
     {
-        over "Crater_30" (
-            active = false
-        )
+        over "FineCraters"
         {
-        }
-        over "Crater_31" (
-            active = false
-        )
-        {
-        }
-        over "Crater_32" (
-            active = false
-        )
-        {
-        }
-        over "Crater_49" (
-            active = false
-        )
-        {
-        }
-        over "Crater_50" (
-            active = false
-        )
-        {
-        }
-        over "Crater_51" (
-            active = false
-        )
-        {
-        }
-        over "Crater_52" (
-            active = false
-        )
-        {
-        }
-        over "Crater_68" (
-            active = false
-        )
-        {
-        }
-        over "Crater_405" (
-            active = false
-        )
-        {
-        }
-        over "Crater_434" (
-            active = false
-        )
-        {
+            double2 lunco:layer:clearFrom = (540.0, -530.0)
+            double2 lunco:layer:clearTo = (540.0, -530.0)
         }
     }
 }

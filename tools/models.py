@@ -223,7 +223,7 @@ def garage(k):
     for a in range(50, 311, 20): ribs.beam(pol(W-0.05, a, DECK), pol(W-0.05, a, LINTEL), 0.09, 0.10)
     for y in (DECK+1.6, DECK+3.4): ring(ribs, y, W-0.09, 0.08, 0.08, 64, lo, hi)
     floor = k("GarageFloor", "Grey"); floor.lathe([(E, DECK-0.02), (R-0.02, DECK-0.02)], 64); k("GarageCeiling", "Dark").lathe([(E, LINTEL), (R-0.02, LINTEL)], 64)
-    for z in (-1.35, 1.35): k("TieRails", "Steel").box((-0.2, DECK-0.01, z), (7.0, 0.05, 0.10))
+    for z in (-1.35, 1.35): k("TieRails", "Steel").box((-0.2, DECK-0.022, z), (7.0, 0.05, 0.10))      # flush with the floor: the platform hangs 2 cm over it
     # Rails of the gantry hang under the ceiling, lamps between them; none share a face.
     rails = k("GantryRails", "Steel")
     for z in (-2.35, 2.35): rails.box((0.075, LINTEL-0.045, z), (6.85, 0.05, 0.24)); rails.box((0.075, LINTEL-0.145, z), (6.85, 0.15, 0.03)); rails.box((0.075, LINTEL-0.235, z), (6.85, 0.03, 0.20))
@@ -240,11 +240,12 @@ def garage(k):
 
 def door(name, s):
     """One leaf of the garage door, which slides round the hull: the ship's own frame."""
-    P = "/" + name; a0, a1 = (0, DOOR+1) if s > 0 else (-DOOR-1, 0); k = Parts(); leaf = k("Leaf", "Hull", True); q0, q1 = rad(a0), rad(a1)
+    P = "/" + name; gap = math.degrees(0.006/R); a0, a1 = (gap, DOOR+1) if s > 0 else (-DOOR-1, -gap); k = Parts()       # 12 mm for the seal between the leaves
+    leaf = k("Leaf", "Hull", True); q0, q1 = rad(a0), rad(a1)
     leaf.lathe([(R+0.15, DECK-0.02), (R+0.15, LINTEL+0.02)], 24, q0, q1); k("Inside", "Room", True).lathe([(R+0.09, DECK-0.02), (R+0.09, LINTEL+0.02)], 24, q0, q1)
     rim = k("Rim", "Alloy")
     for y in (DECK-0.02, LINTEL+0.02): ring(rim, y, R+0.085, 0.06, 0.075, 24, q0, q1)
-    for f in (0.0, 1.0): block(rim, (0, 0, 0), (0.07, LINTEL-DECK, 0.06), 0.008, lambda p, a=a0+(a1-a0)*f: add(add(pol(R+0.122+p[0], a), pol(1, a+90), p[2]), (0, (DECK+LINTEL)/2+p[1], 0)))
+    for f in (0.0, 1.0): block(rim, (0, 0, 0), (0.07, LINTEL-DECK, 0.06), 0.008, lambda p, a=a0+(a1-a0)*f+(1-2*f)*math.degrees(0.032/(R+0.122)): add(add(pol(R+0.122+p[0], a), pol(1, a+90), p[2]), (0, (DECK+LINTEL)/2+p[1], 0)))
     grip = k("Handles", "Safety")           # flat on the leaf: the low Sun would draw a ragged shadow of a bow handle
     for y in (DECK+1.55, DECK+3.45): block(grip, (0, 0, 0), (0.016, 0.5, 0.07), 0.004, lambda p, y=y, a=a0+(a1-a0)*(0.10 if s > 0 else 0.90): add(add(pol(R+0.155+p[0], a), pol(1, a+90), p[2]), (0, y+p[1], 0)))
     return layer(name, prim("Xform", name, k.model(P)), "A leaf of the garage door.")
@@ -370,9 +371,9 @@ ARM_IN, ARM_L = 0.42, 0.40           # inner pivot of the suspension arms from t
 def fork():
     """The rover's lowering arm: a carriage on two guides at the nose, and two tines under the station's case."""
     k = Parts(); steel = k("Frame", "Alloy"); gold = k("Tines", "Safety")
-    for y in (0.22, 0.62): block(steel, (0, y, 0.60), (0.94, 0.09, 0.06))
-    for x in (-0.36, 0.36): block(steel, (x, 0.70, 0.60), (0.09, 1.0, 0.07)); block(gold, (x, 0.2, 0.10), (0.1, 0.045, 1.0), 0.015); gold.beam((x, 0.24, 0.55), (x, 0.42, 0.57), 0.07)
-    tube(k("Actuator", "Chrome", True), (0, 0.1, 0.60), (0, 1.15, 0.60), 0.032, 16); tube(k("Motor", "Dark", True), (0, 1.12, 0.60), (0, 1.32, 0.60), 0.07, 20)
+    for y in (0.22, 0.62): block(steel, (0, y, 0.55), (0.94, 0.09, 0.06))
+    for x in (-0.36, 0.36): block(steel, (x, 0.70, 0.55), (0.09, 1.0, 0.07)); block(gold, (x, 0.2, 0.10), (0.1, 0.045, 1.0), 0.015); gold.beam((x, 0.24, 0.51), (x, 0.42, 0.53), 0.07)
+    tube(k("Actuator", "Chrome", True), (0, 0.1, 0.55), (0, 1.15, 0.55), 0.032, 16); tube(k("Motor", "Dark", True), (0, 1.12, 0.55), (0, 1.32, 0.55), 0.07, 20)
     return layer("Fork", prim("Xform", "Fork", k.model("/Fork")), "The fork on the rover's nose that carries the power station and sets it down.")
 
 def rover_wheel():
@@ -437,7 +438,7 @@ def rover_body():
     for s in (-1, 1):
         k("Stripe", "Safety").box((s*0.622, 0.655, 0.1), (0.006, 0.055, 2.5)); block(k("SidePanels", "Under"), (s*0.622, 0.60, 0.1), (0.012, 0.035, 2.7), 0.004)
         for z in (-0.42, 0.42): block(k("Steps", "Alloy"), (s*0.72, 0.44, z*0.5), (0.24, 0.03, 0.34), 0.01)
-        bent(steel, [(s*0.60, 0.62, -1.45), (s*0.60, 0.56, -1.78), (0, 0.56, -1.82)], 0.028, 12)                                 # bumper
+        bent(steel, [(s*0.60, 0.62, -1.45), (s*0.60, 0.56, -1.60), (s*0.49, 0.56, -1.62)], 0.028, 12)                 # corner guards: the fork needs the way between them
         tube(steel, (s*0.60, 1.26, 1.52), (s*0.60, 2.55, 1.60), 0.006, 6); ball(k("Tips", "Safety", True), (s*0.60, 2.55, 1.60), 0.016)      # whip aerials
         bent(k("Cables", "Copper", True), [(s*0.30, 1.20, 0.62), (s*0.34, 1.05, 0.50), (s*0.50, 0.78, 0.46)], 0.012, 8)
     for i in range(3): block(k(f"Case{i}", ("Safety", "Body", "Warm")[i]), (-0.36+0.36*i, 1.40, 1.32), (0.30, 0.17, 0.36), 0.025); block(k("CaseLids", "Dark"), (-0.36+0.36*i, 1.44, 1.32), (0.306, 0.012, 0.366), 0.003)       # sample cases on the deck

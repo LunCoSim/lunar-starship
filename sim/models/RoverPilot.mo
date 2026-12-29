@@ -29,6 +29,7 @@ model RoverPilot
   Real way(start = 0, fixed = true);
   Real pace(start = 0, fixed = true) "Speed asked for now (m/s)";
   Real back(start = 0, fixed = true) "Distance backed (m)";
+  Real push(start = 0, fixed = true) "Throttle added while it stays slower than asked, as on a slope";
 protected
   Real tx, tz, fx, fz, dx, dz, forward, side, bearing, want, moving, reverse, r1, r2, r3;
 algorithm
@@ -56,7 +57,9 @@ equation
   want = moving*(if reverse > 0.5 then -min(1.0, 0.3 + 0.5*(back_m - back)) else min(if way < 7 then 0.7 else cruise_mps, 0.4 + 0.3*away_m)*max(0.35, 1 - 0.8*abs(bearing)));
   // The load ahead of the front wheels tips the rover at about 0.5 m/s2 of braking: change speed at half that.
   der(pace) = max(-0.25, min(0.4, (want - pace)/0.3));
-  throttle = max(-0.7, min(0.9, 0.4*pace + 0.5*(pace - speed_mps)));
+  // Without `push` it nearly stops on a small rise: the soil and the slope ask for more than the pace does.
+  der(push) = if moving < 0.5 then -2*push elseif (push > 0.5 and pace > speed_mps) or (push < -0.5 and pace < speed_mps) then 0 else 0.5*(pace - speed_mps);
+  throttle = max(-0.7, min(0.9, 0.4*pace + 0.5*(pace - speed_mps) + push));
   steer = moving*(1 - reverse)*max(-0.6, min(0.6, 0.9*bearing));
   brake = if moving < 0.5 and abs(pace) < 0.05 and abs(speed_mps) < 0.12 then 1 else 0;
   leg_out = leg;

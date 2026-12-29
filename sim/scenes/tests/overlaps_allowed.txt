@@ -1,0 +1,20 @@
+# Parts that are built to run inside or against each other, for `luncosim test --check-overlaps`.
+# One entry per line: "/A" leaves a prim out, "/A /B" lets that pair overlap.
+
+# The stages of the mast slide in each other and, folded, stand in the station's case, which is drawn without a bore.
+/Landing/Mast/Stage2/Shape/Tube /Landing/Mast/Base/Shape
+/Landing/Mast/Stage3/Shape/Tube /Landing/Mast/Base/Shape
+/Landing/Mast/Stage4/Shape/Tube /Landing/Mast/Base/Shape
+/Landing/Mast/Stage5/Shape/Tube /Landing/Mast/Base/Shape
+# Ropes run over their sheaves and end in the platform's posts.
+/Landing/Hoist/Platform/Ropes /Landing/Hoist/Gantry/Shape/Sheaves
+/Landing/Hoist/Platform/Ropes /Landing/Hoist/Platform/Shape/Posts
+# The wings are wound on their drums; cells lie on the blankets that carry them.
+/Landing/StationHead/Shape/Wings /Landing/StationHead/Shape/Drums
+/Landing/StationHead/Shape/Wings /Landing/StationHead/Shape/Caps
+/Landing/StationHead/Shape/Wings/Cells /Landing/StationHead/Shape/Wings/Edges
+# Pins of the suspension go through the links they hold.
+/Landing/Rover/ArmFL/Links /Landing/Rover/ArmFL/Pivots
+/Landing/Rover/ArmFR/Links /Landing/Rover/ArmFR/Pivots
+/Landing/Rover/ArmRL/Links /Landing/Rover/ArmRL/Pivots
+/Landing/Rover/ArmRR/Links /Landing/Rover/ArmRR/Pivots

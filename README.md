@@ -40,12 +40,13 @@ fly around, *On the ground* skips the descent.
 | 3.5 | One Raptor brakes the ship, which comes upright as it slows |
 | 33 | 24 small engines high on the hull start 69 m above the ground; the Raptor stops a second later |
 | 47 | Touchdown at 0.7 m/s, 0.4 m from the aim point |
-| 56 | The garage opens, 27 m up; a gantry carries the cargo platform out |
-| 70 | The platform goes down with the rover tied to it, and folds out a ramp |
-| 98 | The rover drives 45 m with the power station on its nose |
-| 137 | It sets the station down, lets go and backs away |
-| 150 | The station raises an 11 m mast, unrolls its solar array and turns it to the Sun: 10 kW |
-| 174 | The site has power |
+| 56 | The garage opens, 27 m up |
+| 63 | A gantry carries the cargo platform out |
+| 73 | The platform goes down with the rover tied to it, and folds out a ramp |
+| 105 | The rover drives 45 m with the power station on its nose |
+| 139 | It sets the station down, lets go and backs away |
+| 157 | The station raises an 11 m mast, unrolls its solar array and turns it to the Sun: 10 kW |
+| 181 | The site has power |
 
 Real operations take hours or days. Here nothing waits.
 
@@ -70,7 +71,7 @@ export LUNCOSIM=/path/to/luncosim
 tools/test.sh                                           # moving parts run clear, and four cases: two to four minutes
 tools/build.sh                                          # write the USD layers again after a change to tools/models.py or tools/build_scenes.py
 tools/shoot.sh landing out 9,33,41                      # stills at these seconds
-tools/film.sh raw.mp4 && tools/finish_film.py raw.mp4 film.mp4   # the whole film, 190 s, then the display, label and music
+tools/film.sh raw.mp4 && tools/finish_film.py raw.mp4 film.mp4   # the whole film, 205 s, then the display, label and music
 tools/make_ground.py                                    # make the terrain again from NASA's maps (fetches 160 MB)
 ```
 

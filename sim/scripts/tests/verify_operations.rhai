@@ -3,8 +3,8 @@ const W = "/Landing";
 const END_S = 170.0;
 
 fn simulation_dependencies(me, ctx) {
-    let ids = []; for n in ["Hoist", "Pilot", "Ship/Guidance", "Station"] { ids.push(find_path(W + "/" + n)); }
-    #{ modelica_entities: ids, entity_reads: ids + [find_path(W + "/Rover"), find_path(W + "/Platform"), find_path(W + "/StationBase"), find_path(W + "/StationHead")], entity_writes: [], query_reads: ["ReadPorts", "TerrainHeight", "QueryPhysicsState"], required_inputs: [] }
+    let ids = []; for n in ["Hoist/HoistMotor", "Pilot", "Ship/Guidance", "Station"] { ids.push(find_path(W + "/" + n)); }
+    #{ modelica_entities: ids, entity_reads: ids + [find_path(W + "/Rover"), find_path(W + "/Hoist/Platform"), find_path(W + "/Mast/Base"), find_path(W + "/StationHead")], entity_writes: [], query_reads: ["ReadPorts", "TerrainHeight", "QueryPhysicsState"], required_inputs: [] }
 }
 fn read(id, names) {
     let out = #{}; let record = read_ports(id, names);
@@ -19,14 +19,14 @@ fn on_start(me, ctx) { this.t = 0.0; this.done = false; this.fast = 0.0; this.le
 
 fn on_tick(me, ctx) {
     if this.done { return; }
-    let h = outputs(W + "/Hoist", ["platform_m", "lowered"]); let p = outputs(W + "/Pilot", ["leg_out", "driven_m", "away_m"]);
+    let h = outputs(W + "/Hoist/HoistMotor", ["reached"]); let p = outputs(W + "/Pilot", ["leg_out", "driven_m", "away_m"]);
     let g = outputs(W + "/Ship/Guidance", ["tilt_deg"]);
-    let r = outputs(W + "/Rover", ["position_x", "position_y", "position_z", "velocity_y", "quat_x", "quat_z"]); let f = outputs(W + "/Platform", ["position_y", "velocity_y"]);
-    if h.lowered == () || p.leg_out == () || r.position_x == () || f.velocity_y == () || g.tilt_deg == () { return; }
-    let root = find_path(W + "/StationBase"); let a = #{}; let base = #{}; let head = #{}; let top = #{};
+    let r = outputs(W + "/Rover", ["position_x", "position_y", "position_z", "velocity_y", "quat_x", "quat_z"]); let f = outputs(W + "/Hoist/Platform", ["position_y", "velocity_y"]);
+    if h.reached == () || p.leg_out == () || r.position_x == () || f.velocity_y == () || g.tilt_deg == () { return; }
+    let root = find_path(W + "/Mast/Base"); let a = #{}; let base = #{}; let head = #{}; let top = #{};
     if root != () && root > 0 {
         let of = |n| find_path(W + "/Station" + n);
-        a = read(of.call(""), ["power_kw", "wings", "mast", "miss_deg", "arm_target_m", "set_down"]); base = read(of.call("Base"), ["position_x", "position_y", "position_z", "velocity_y", "quat_x", "quat_z"]);
+        a = read(of.call(""), ["power_kw", "wings", "mast", "miss_deg", "arm_target_m", "set_down"]); base = read(root, ["position_x", "position_y", "position_z", "velocity_y", "quat_x", "quat_z"]);
         head = read(of.call("Head"), ["position_y", "quat_x", "quat_z"]);
     }
     this.t += dt();
@@ -46,7 +46,7 @@ fn on_tick(me, ctx) {
         let d = (r.position_y - f.position_y - this.held_y).abs(); if d > this.settle { this.settle = d; } }
     if this.t > 0.5 && this.springs != () && this.springs.len() == springs.len() { for i in 0..springs.len() { let j = (springs[i] - this.springs[i]).abs(); if j > this.jump { this.jump = j; this.jump_at = (this.t*10.0).round()/10.0 + " s, wheel " + i + ", point " + p.leg_out + ", " + (p.driven_m*10.0).round()/10.0 + " m driven"; } if springs[i] > this.travel { this.travel = springs[i]; } } }
     this.springs = springs;
-    if this.down_at == () && h.lowered > 0.5 { this.down_at = this.t; }
+    if this.down_at == () && h.reached > 0.5 { this.down_at = this.t; }
     if this.up_at == () && a.wings != () && a.wings > 0.99 { this.up_at = this.t; }
     if (this.up_at == () || this.t < this.up_at + 5.0) && this.t < END_S { return; }
     this.done = true;

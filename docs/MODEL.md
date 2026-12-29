@@ -65,7 +65,7 @@ not flicker from afar. The wheels are of woven metal, after those of Apollo's ro
 
 ## Exhaust and dust
 
-The exhaust is computed, not animated (`PlumeGround.mo`). In vacuum a jet spreads as from a point, thinning with the
+The exhaust is computed, not animated (LunCoSim's `VacuumDust` and `VacuumExhaust` parts). In vacuum a jet spreads as from a point, thinning with the
 square of the distance and with the angle from its axis (Roberts, 1963). The same formula gives
 
 - the pressure on the ground,
@@ -93,7 +93,7 @@ real methane flame in vacuum is steadier and fainter; this one flickers so that 
 
 | Assumption | Value | Why |
 |---|---|---|
-| Soil starts to move at | 12 Pa | Set so that dust starts 35 m under an Apollo lander |
+| Soil starts to move at | 8 Pa | Set so that dust starts 13 m under a small lander like Blue Ghost, whose cameras [saw it at 14 to 17 m](https://ntrs.nasa.gov/citations/20250007176) |
 | Soil lifted | 0.053 kg/s per newton above that, but no more than 35 % of the thrust can push along at the speed of the grains | The first figure alone would need more push than the engines have; the limit now decides. About 1 t/s |
 | Grains | 35 µm radius, 3000 kg/m³ | Mean of lunar soil |
 | Speed of the grains | about 200 m/s | Drag over the way to the engines' height, times 0.65 for gas that the dust slows |
@@ -113,8 +113,9 @@ That soil is lifted in proportion to the gas's density times speed squared follo
 | Platform | 1400 kg | A winch, 1.4 m/s, slowing over the last 1.6 m |
 | Ramp | 110 kg | A hinge motor of 700 N·m; the ground stops it |
 
-`CargoHoist.mo` tells the motors where to go. Doors, gantry and hoist each start when
-the joints *measure* that the last step is done. The masses are assumed: light alloy frames for a load of 1.5 t. The winch line is a stiff rail, so the platform
+These are LunCoSim's hoist, sliding door and folding ramp, used by reference: the twin sets size, load and speed. Each motor follows a
+speed profile, stops when it is overloaded, and is held by its brake. Doors, gantry and hoist each start when the motor of the last step
+reports that the joint *measures* its end. The masses are assumed: light alloy frames for a load of 1.5 t. The winch line is a stiff rail, so the platform
 cannot swing; the ropes are drawn between gantry and platform.
 
 The ramp is 3 m long. The loaded rover leans 9.8° on it; on one of 2 m it leaned 15.6°, and it would tip at about 20°. The
@@ -127,8 +128,9 @@ The rover is LunCo's model of a crewed lunar vehicle: 950 kg with wheels, driven
 Its springs are stiffer than in that model, to carry the station: 26 kN/m and 3.6 kN·s/m at each front wheel, 15 kN/m and
 2.4 kN·s/m at each rear one. The station sits ahead of the front wheels, so these sink 4 cm and the rear ones 2 cm. Straps hold
 the rover until the platform is down. They fasten it to the deck without making the two one machine
-(`physics:excludeFromArticulation`), so it stands on loaded springs all the way down and nothing moves when they open. This needs a change to
-LunCoSim's wheels that is not in its `main` branch yet; without it the strapped wheels hang through the deck and the rover jumps. On the way
+(`physics:excludeFromArticulation`), so it stands on loaded springs all the way down and nothing moves when they open. The hoist,
+doors, ramp, mast, small craters, exhaust and dust are LunCoSim library parts. They and the wheels that stand on a deck they are strapped to
+came to LunCoSim on 29 December 2026, so a nightly build of 30 December 2026 or later is needed. On the way
 off the ramp the front travels up to 10 cm, and the rear wheels hang free for a second. The arms you see follow the measured travel.
 `RoverPilot.mo` steers it.
 
@@ -136,17 +138,17 @@ The station takes its size from NASA's
 [Vertical Solar Array Technology](https://ntrs.nasa.gov/api/citations/20240004914/downloads/VSAT%20Mechanisms%20Abstract%2020240418.pdf):
 at least 10 kW from cells on a mast. Here they cover 30 m²: wider wings would hit the ropes of the hoist, which the folded station passes by 24 cm. It is simpler than NASA's in two ways. NASA wants the *lower* edge of the array 10 m up, clear of
 the shadows of rocks and hills; here the *top* is 11 m up and the lower edge 2 m. And NASA's levels itself on slopes to
-15°; this one has no levelling and needs flat ground, where it stands 2.2° off. Its mass, 490 kg in seven bodies, is assumed:
+15°; this one has no levelling and needs flat ground, where it stands 3.0° off. Its mass, 490 kg in seven bodies, is assumed:
 
 | Part | Moved by |
 |---|---|
 | Base, 331 kg with a 12 kWh battery | The rover's lowering arm, at 0.2 m/s |
-| Four sliding mast stages, 67 kg | A motor of 2 kN each |
+| Four sliding mast stages, 67 kg | One motor of 700 N; the stages rise together, as in LunCoSim's telescopic mast |
 | Head, 80 kg | A motor that turns the cells to the Sun |
 | Lower bar of the wings, 12 kg | A 300 N drive that pulls the blankets out |
 
-- It rides on a fork on the rover's nose. The arm lowers it until the ground carries it, a latch opens, and the
-  rover backs off.
+- It rides on a fork on the rover's nose. The arm lowers it until the ground carries it and a latch opens. The tines then
+  drop 8 cm more, because the rover rises on its springs without the load, and the rover backs off.
 - **Power comes from where the parts really are:** measured wing length and measured angle to the Sun, times 1361 W/m²,
   30 % cells, 88 % of the area filled, 93 % left after wiring and dust. That is 10.1 kW.
 - The rolls are as thick as the blankets need: 9.5 m of cells and padding, 6 mm thick (assumed), on a 12 cm core make 29 cm.
@@ -193,17 +195,15 @@ not from a source I checked), times 0.45 to 0.8. Most are old and shallow.
 | 8 to 15 m | on the strip, but none within 70 m of the landing point | `make_ground.py` |
 | 4 to 9 m, 0.5 to 3 m, and boulders | all of the 8 km map | LunCoSim |
 
-Craters smaller than the 4 m grid shows are drawn by `sim/shaders/moon_ground.wesl`, a changed copy of LunCoSim's ground shader:
-6 cm to 28 m in radius, with shadows and grain, for every pixel; beyond the 8 km map also up to 150 m. Near the ship and
-the rover's way, 479 of them, 1 to 52 m wide, are also real shapes in the ground: `tools/build_scenes.py` computes the same places,
-sizes and depths as the shader, so wheels and legs feel what the picture shows. Smaller ones, and those farther off, are light and
-shade only. The landing point and the power site are kept even, and the rover's way free of craters deeper than 17 cm. LunCoSim's own
-crater layer is not used, because it does not match the picture and shows only in fine tiles near the camera. The shading comes from
-the height map and not from the tiles, so it is the same at every distance. The look follows
+Craters smaller than the 4 m grid shows, 5 cm to 14 m in radius, and the hummocks between them come from LunCoSim's `fine_craters`
+layer; beyond the 8 km map also up to 150 m, for the eye only. The shader draws each one for every pixel, and wheels and legs feel the
+same shapes: the physics ground has a point every 6 cm. What the picture shows as a dip is a dip. Craters under 38 cm in radius are felt
+a little shallower than drawn. The landing point is kept free of craters over 35 cm in radius and the rover's way of those over 45 cm, as
+planners would choose it. The look follows
 [NASA's film of Blue Ghost's landing](https://www.nasa.gov/general/nasa-cameras-on-blue-ghost-capture-first-of-its-kind-moon-landing-footage/).
 
-So the hills are real, and so are the craters over 90 m wide on the 8 km map; a single smaller crater in the film need not be. The wheels and legs feel the
-4 m map, those craters and the bumps LunCoSim adds, up to 3 m across: the physics ground has a point every half metre. The ship's legs cannot level it:
+So the hills are real, and so are the craters over 90 m wide on the 8 km map; a single smaller crater in the film need not be. Each leg stands on four
+small feet at the corners of its pad; ground between them may reach a little into the pad, as it would into loose soil. The ship's legs cannot level it:
 set down among craters, it leans 3° and rocks for half a minute, so the test of a moved landing point has even ground there too. The landing point is even, and the rover's way was laid between the craters, as planners would do with a real map.
 
 ## Time
