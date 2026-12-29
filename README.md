@@ -3,7 +3,7 @@
 A [LunCoSim](https://github.com/LunCoSim/lunco-sim) twin: a lunar Starship lands near Nobile crater at the Moon's
 south pole, unloads a crew rover and sets up power.
 
-![The ship just above the ground on its ring of landing engines](media/landing.jpg)
+![The ship just above the ground on its landing engines, set in a band high on the hull](media/landing.jpg)
 
 **This is not a program of its own. To run it you need [LunCoSim](https://github.com/LunCoSim/lunco-sim)**, the free,
 open-source space mission simulator. This repository holds only the mission: models, scenes, terrain and scripts, which
@@ -29,7 +29,7 @@ fly around, *On the ground* skips the descent.
 
 | | |
 |---|---|
-| ![Braking over the craters](media/braking.jpg) | ![The rover leaves the garage 27 m up](media/garage.jpg) |
+| ![Braking over the craters](media/braking.jpg) | ![The rover leaves the garage 35 m up](media/garage.jpg) |
 | ![The rover on its way](media/rover.jpg) | ![The solar array is up](media/array.jpg) |
 
 ## What happens
@@ -40,13 +40,13 @@ fly around, *On the ground* skips the descent.
 | 3.5 | One Raptor brakes the ship, which comes upright as it slows |
 | 33 | 24 small engines high on the hull start 69 m above the ground; the Raptor stops a second later |
 | 47 | Touchdown at 0.7 m/s, 0.4 m from the aim point |
-| 56 | The garage opens, 27 m up |
+| 56 | The garage opens, 35 m up |
 | 63 | A gantry carries the cargo platform out |
 | 73 | The platform goes down with the rover tied to it, and folds out a ramp |
-| 105 | The rover drives 45 m with the power station on its nose |
-| 139 | It sets the station down, lets go and backs away |
-| 157 | The station raises an 11 m mast, unrolls its solar array and turns it to the Sun: 10 kW |
-| 181 | The site has power |
+| 110 | The rover drives 45 m with the power station on its nose |
+| 145 | It sets the station down, lets go and backs away |
+| 162 | The station raises an 11 m mast, unrolls its solar array and turns it to the Sun: 10 kW |
+| 187 | The site has power |
 
 Real operations take hours or days. Here nothing waits.
 
@@ -71,9 +71,27 @@ export LUNCOSIM=/path/to/luncosim
 tools/test.sh                                           # moving parts run clear, and four cases: two to four minutes
 tools/build.sh                                          # write the USD layers again after a change to tools/models.py or tools/build_scenes.py
 tools/shoot.sh landing out 9,33,41                      # stills at these seconds
-tools/film.sh raw.mp4 && tools/finish_film.py raw.mp4 film.mp4   # the whole film, 205 s, then the display, label and music
+tools/film.sh raw.mp4 && tools/finish_film.py raw.mp4 film.mp4   # the whole film, 211 s, then the display, label and music
 tools/make_ground.py                                    # make the terrain again from NASA's maps (fetches 160 MB)
 ```
+
+There is a second film that explains the model: the assumptions, the equations and the forces, drawn as arrows where the simulation
+measured them. A narrator can be added. It also needs pycairo and a C compiler:
+
+```sh
+tools/explain_take.sh land.mp4 57                                          # the landing from the side, with every force
+tools/explain_take.sh ground.mp4 160 3840x2160 surface                     # the work on the ground
+tools/explain_take.sh hard.mp4 42 3840x2160 tests/verify_hard_landing      # the landing that must fail
+tools/dust/compare.sh gas                                                  # gas of one engine under the ship against the ring
+tools/explain.py land.mp4 ground.mp4 hard.mp4 gas explained.mp4                       # the film; SIZE=1280x720 QUICK=1 for a quick one
+tools/voiceover.py voice                                                   # the narrator; the words are in tools/voiceover.json
+VOICE=voice tools/explain.py land.mp4 ground.mp4 hard.mp4 gas explained.mp4           # the film with the narrator, and subtitles beside it
+```
+
+The voice is synthetic (MiniMax) and made through a LunCo service, for which `tools/voiceover.py` needs access. Without it, read the lines yourself and
+put them into the folder as `01.mp3`, `02.mp3` and so on; the script checks that they fit.
+
+Films, takes, measurements, voice and subtitles are not kept in this repository: the tools make them.
 
 The film is recorded at 3840 x 2160 and needs about 6 GB on the graphics card. For the smoothest edges, set `camera_msaa` of the `high`
 profile to `"x4"` in LunCoSim's `assets/scripting/policy/render_quality_profiles.rhai`; it ships with `"x2"`.

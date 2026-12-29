@@ -1,8 +1,8 @@
 """Shapes of the ship, its cargo gear, the rover and the power station: what they look like. What they weigh and how
 they move is in build_scenes.py. Every shape is a layer of its own in sim/components.
 
-The ship follows public renderings of the lunar lander: white hull of welded rings, solar cells round the shoulder,
-landing engines high on the hull, six legs. Sizes that are not published are assumed (docs/MODEL.md).
+The ship follows the pictures SpaceX published in October 2025: plain white hull, landing engines set flush in a black
+band, the cargo door above them, four slim legs in black recesses. Sizes that are not published are assumed (docs/MODEL.md).
 """
 import math
 
@@ -11,11 +11,12 @@ from usd import Mesh, emissive, layer, looks, num, prim, surface, vec, xform
 # ---------------------------------------------------------------- the ship: origin at the centre of mass, +Y the nose, garage to +X
 STAND, R = 20.0, 4.5                 # centre of mass above the pads, hull radius
 B, TOP = -17.0, 32.0                 # base of the hull and tip of the nose
-DECK, LINTEL, DOOR = 7.0, 12.0, 38.0 # garage floor and top of its opening, half the opening (deg)
-SHOULDER, BAND, BAND_TOP = 17.0, 14.4, 20.5
-RCS = ((BAND_TOP+0.75, (52, 142, 218, 308)), (B+3.6, (66, 160, 200, 294)))     # attitude thrusters: height and angles of their blocks
-JETS, JET_Y, CANT = 24, 9.2 + 4.2, 0.24    # landing engines: number, height of their ring, tilt outwards (rad)
-LEG_AT = [42, 90, 138, 222, 270, 318]       # wider apart in front of the garage, so that the cargo platform passes between them
+DECK, LINTEL, DOOR = 15.2, 20.2, 38.0 # garage floor and top of its opening, half the opening (deg)
+SHOULDER, BAND, BAND_TOP = 20.4, 12.1, 14.5 # where the nose begins to narrow; the black band of the landing engines
+RCS = ((21.25, (52, 142, 218, 308)), (B+3.6, (66, 160, 200, 294)))     # attitude thrusters: height and angles of their blocks
+JETS, JET_Y, CANT = 24, 13.4, 0.24    # landing engines: number, height of their ring, tilt outwards (rad)
+JET_R = R + 0.12                     # radius of the ring where their gas comes out
+LEG_AT = [45, 135, 225, 315]         # the cargo platform passes between the first and the last
 E = 0.01
 
 def rad(a): return math.radians(a)
@@ -107,14 +108,14 @@ def shaded(name, file, **inputs):
 def made(name, color, metallic=0.0, rough=0.6, wear=0.5, grain=0.15, dust=0.0, dust_y=0.0):
     return shaded(name, "finish", base_color=color, roughness=rough, metallic=metallic, wear=wear, grain=grain, dust=dust, dust_y=dust_y)
 MATS = dict(
-    Hull=shaded("Hull", "hull", jet_y=JET_Y, base_y=B, jets=JETS), White=made("White", (0.76, 0.76, 0.74), rough=0.45, wear=0.25), Warm=made("Warm", (0.60, 0.59, 0.56), rough=0.6),
+    Hull=shaded("Hull", "hull", jet_y=JET_Y, base_y=B, jets=JETS, stain=0.45, base_color=(0.75, 0.75, 0.735)), Coat=made("Coat", (0.022, 0.022, 0.024), 0.1, 0.55, 0.35, 0.1), Strut=made("Strut", (0.05, 0.051, 0.055), 0.45, 0.42, 0.6), White=made("White", (0.76, 0.76, 0.74), rough=0.45, wear=0.25), Warm=made("Warm", (0.60, 0.59, 0.56), rough=0.6),
     Grey=made("Grey", (0.27, 0.28, 0.30), 0.35, 0.5), Dark=made("Dark", (0.035, 0.036, 0.04), 0.2, 0.5), Black=surface("Black", (0.008, 0.008, 0.009), 0.0, 0.9),
     Steel=made("Steel", (0.52, 0.53, 0.55), 0.8, 0.38, 0.6), Alloy=made("Alloy", (0.42, 0.44, 0.47), 0.75, 0.42, 0.6), Chrome=made("Chrome", (0.72, 0.73, 0.75), 0.95, 0.2, 0.3, 0.0), Pad=made("Pad", (0.40, 0.41, 0.43), 0.6, 0.5, 0.8, 0.3, 0.75, -STAND+0.35),
     Bell=made("Bell", (0.20, 0.17, 0.15), 0.9, 0.34, 0.9), Copper=made("Copper", (0.55, 0.30, 0.16), 0.9, 0.35), Foil=shaded("Foil", "lunco://shaders/mli_foil.wesl", foil_color=(0.80, 0.55, 0.17), shade_color=(0.40, 0.25, 0.07), crinkle=16.0, facet_depth=0.5, v_scale=0.6),
     Band=shaded("Band", "cells", radius_m=R, cell_m=0.2, per_panel=6.0, seam_m=0.05), Cells=shaded("Cells", "cells", cell_m=0.16, per_panel=5.0),
     Room=made("Room", (0.50, 0.51, 0.53), 0.1, 0.6), Safety=made("Safety", (0.80, 0.36, 0.02), 0.0, 0.5, 0.7), Cloth=made("Cloth", (0.09, 0.10, 0.12), 0.0, 0.9, 0.5, 0.9), Glass=surface("Glass", (0.01, 0.014, 0.02), 0.0, 0.08),
     Body=made("Body", (0.72, 0.72, 0.70), rough=0.45, wear=0.4, dust=0.55, dust_y=0.75), Under=made("Under", (0.16, 0.17, 0.18), 0.5, 0.5, dust=0.6, dust_y=0.8), Weave=shaded("Weave", "weave"), Tread=made("Tread", (0.33, 0.33, 0.34), 0.7, 0.5, 0.9, 0.5),
-    Lamp=emissive("Lamp", (1.0, 0.86, 0.66), 8000.0), Window=emissive("Window", (1.0, 0.8, 0.5), 9000.0), Screen=emissive("Screen", (0.35, 0.75, 1.0), 2500.0), Blue=emissive("Blue", (0.25, 0.6, 1.0), 7000.0), RedLamp=emissive("RedLamp", (1.0, 0.05, 0.03), 20000.0), GreenLamp=emissive("GreenLamp", (0.05, 1.0, 0.25), 20000.0))
+    Lamp=emissive("Lamp", (1.0, 0.86, 0.66), 8000.0), Window=emissive("Window", (1.0, 0.8, 0.5), 3500.0), Screen=emissive("Screen", (0.35, 0.75, 1.0), 2500.0), Blue=emissive("Blue", (0.25, 0.6, 1.0), 7000.0), RedLamp=emissive("RedLamp", (1.0, 0.05, 0.03), 20000.0), GreenLamp=emissive("GreenLamp", (0.05, 1.0, 0.25), 20000.0))
 def mats(P, *names): return looks(P, *(MATS[n] for n in names))
 
 # ---------------------------------------------------------------- the ship
@@ -150,70 +151,83 @@ def bell(k, at, y, exit_r, throat, length, skirt="Bell"):
     for a in (110, 290): o = pol(throat*2.2, a); bent(k("Pipes", "Copper", True), [add(P(top+0.9), o), add(P(top+0.1), o), add(P(top-0.15), o, 0.7)], 0.035)
 
 def leg(k, a):
-    """Outer cylinder and piston, two braces, a dished foot on a ball joint, and the fairing the leg folds against."""
-    foot = pol(8.4, a, -STAND+0.62); hip = pol(R+0.22, a, -10.2); knee = lerp(hip, foot, 0.60); white = k("Legs", "White", True); steel = k("Braces", "Alloy", True)
-    blister(k("LegFairings", "White", True), a, -15.2, -8.2, 1.7, 0.62); l = math.dist(hip, knee)
-    turned(white, hip, knee, corners([(0, E), (0, 0.24), (0.35, 0.36), (l-0.45, 0.36), (l-0.45, 0.43), (l, 0.43), (l, 0.22)]), 28)
-    for t in (0.22, 0.5, 0.78): turned(k("LegBands", "Grey", True), lerp(hip, knee, t), lerp(hip, knee, t+0.022), corners([(0, 0.35), (0, 0.385), (0.1, 0.385), (0.1, 0.35)]), 28)
-    tube(k("Pistons", "Chrome", True), knee, foot, 0.215, 24); tube(k("LegFoil", "Foil", True), lerp(knee, foot, 0.70), lerp(knee, foot, 0.97), 0.27, 22)
-    bent(k("Pipes", "Copper", True), [add(hip, pol(0.39, a+90)), add(knee, pol(0.46, a+90))], 0.035); bent(k("Hoses", "Dark", True), [add(hip, pol(0.39, a-90)), add(knee, pol(0.47, a-90)), add(lerp(knee, foot, 0.68), pol(0.30, a-90))], 0.04)
+    """Outer cylinder and piston, two braces from the skirt, a dished foot on a ball joint, and the black recess the leg folds into."""
+    foot = pol(8.4, a, -STAND+0.62); hip = pol(R+0.22, a, -10.2); knee = lerp(hip, foot, 0.60); dark = k("Legs", "Strut", True); steel = k("Braces", "Strut", True)
+    # The black recess in the hull: narrow and round at the top, wider at the foot where it runs into the black skirt.
+    coat = k("Recesses", "Coat", True); y0, y1 = B+1.75, -9.3; pts = []; rows, n = 40, 14
+    for i in range(rows+1):
+        y = y0 + (y1-y0)*i/rows; up = y1 - y; low = y - y0; w = 0.86 + 0.62*(1 - low/(y1-y0)) + 0.9*max(0, 1 - low/0.9)**2.2 - (0.55 - math.sqrt(max(0, 0.55**2 - (0.55-up)**2)) if up < 0.55 else 0)
+        pts += [pol(R+0.014, a + math.degrees(w*(2*j/n-1)/R), y) for j in range(n+1)]
+    coat.add(pts, [[i*(n+1)+j, i*(n+1)+j+1, (i+1)*(n+1)+j+1, (i+1)*(n+1)+j] for i in range(rows) for j in range(n)])
+    l = math.dist(hip, knee); turned(dark, hip, knee, corners([(0, E), (0, 0.20), (0.35, 0.29), (l-0.45, 0.29), (l-0.45, 0.35), (l, 0.35), (l, 0.19)]), 28); ball(steel, hip, 0.27, 18)
+    for t in (0.22, 0.5, 0.78): turned(k("LegBands", "Alloy", True), lerp(hip, knee, t), lerp(hip, knee, t+0.012), corners([(0, 0.28), (0, 0.305), (0.06, 0.305), (0.06, 0.28)]), 28)
+    tube(k("Pistons", "Chrome", True), knee, foot, 0.17, 24); tube(dark, lerp(knee, foot, 0.62), lerp(knee, foot, 0.97), 0.23, 22)
+    bent(k("Hoses", "Dark", True), [add(hip, pol(0.31, a-90)), add(knee, pol(0.39, a-90)), add(lerp(knee, foot, 0.66), pol(0.25, a-90))], 0.035)
     for s in (-15, 15):
-        root = pol(R+0.05, a+s, B+0.75); end = lerp(hip, foot, 0.57); tube(steel, root, end, 0.13, 16); ball(steel, root, 0.22); ball(steel, end, 0.19); side = pol(R+0.05, a+s*0.55, -12.6); tube(steel, side, lerp(hip, foot, 0.42), 0.085, 14)
-    pad = k("Pads", "Pad", True); y = -STAND; at = (foot[0], foot[2]); ball(k("Joints", "Chrome", True), foot, 0.27, 18)
+        root = pol(R+0.05, a+s, B+0.75); end = lerp(hip, foot, 0.80); tube(steel, root, end, 0.12, 16); ball(steel, root, 0.2); ball(steel, end, 0.17)
+    pad = k("Pads", "Strut", True); y = -STAND; at = (foot[0], foot[2]); ball(k("Joints", "Chrome", True), foot, 0.27, 18)
     pad.lathe([(E, y+0.40), (0.34, y+0.40), (0.42, y+0.32)], 36, at=at); pad.lathe([(0.42, y+0.32), (0.85, y+0.17), (1.05, y+0.20)], 36, at=at); pad.lathe([(1.05, y+0.20), (1.10, y+0.16), (1.02, y+0.05), (0.8, y), (E, y)], 36, at=at)
-    ribs = k("PadRibs", "Pad")
+    ribs = k("PadRibs", "Strut")
     for q in range(8): d = pol(1, 45*q); ribs.beam((at[0]+0.36*d[0], y+0.30, at[1]+0.36*d[2]), (at[0]+0.94*d[0], y+0.21, at[1]+0.94*d[2]), 0.035, 0.14)
 
 def ship():
     P = "/Ship"; k = Parts(); lo, hi = rad(DOOR), rad(360 - DOOR)
     hull = k("Hull", "Hull", True)
-    hull.lathe([(R, B), (R, DECK)], 96); hull.lathe([(R, DECK), (R, LINTEL)], 80, lo, hi); hull.lathe([(R, LINTEL), (R, BAND)], 96)
-    k("SolarBand", "Band", True).lathe([(R, BAND), (R, SHOULDER)] + run(SHOULDER, BAND_TOP, 6)[1:], 96)
-    k("Nose", "Hull", True).lathe(run(BAND_TOP, TOP-0.55, 26), 96)
-    trim = k("Trim", "Alloy")
-    for y in (BAND, BAND_TOP): ring(trim, y, ogive(y)-0.01, 0.10, 0.035, 96)
+    hull.lathe([(R, B), (R, BAND)], 96); hull.lathe([(R, BAND_TOP), (R, DECK)], 96); hull.lathe([(R, DECK), (R, LINTEL)], 80, lo, hi); hull.lathe([(R, LINTEL), (R, SHOULDER)], 96)
+    k("Nose", "Hull", True).lathe(run(SHOULDER, TOP-0.55, 34), 96)
     # The docking port at the tip, under its cover.
     port = k("Port", "Alloy", True); r = ogive(TOP-0.55); port.lathe([(r, TOP-0.55), (r+0.03, TOP-0.45)], 40); port.lathe([(r+0.03, TOP-0.45), (r*0.8, TOP-0.15), (r*0.4, TOP-0.03), (E, TOP)], 40)
-    # Raceways down the back, the heavy base ring, the engine bay.
+    # A flat raceway down the back, the black skirt, the engine bay.
     race = k("Raceways", "White")
-    for a, w, d in ((180, 0.75, 0.22), (114, 0.32, 0.14), (246, 0.32, 0.14)):
-        n = 9
-        for i in range(n): y0 = B + 1.9 + (BAND-2.3-B-0.6)*i/n; y1 = B + 1.9 + (BAND-2.3-B-0.6)*(i+1)/n - 0.025; race.beam(pol(R+d/2-0.02, a, y0), pol(R+d/2-0.02, a, y1), w, d)
-    base = k("BaseRing", "Grey", True)
+    for i in range(9): y0 = B + 2.4 + (BAND-B-3.0)*i/9; race.beam(pol(R+0.05, 180, y0), pol(R+0.05, 180, y0 + (BAND-B-3.0)/9 - 0.025), 0.75, 0.14)
+    base = k("BaseRing", "Coat", True)
     for q in (((R, B), (R+0.06, B)), ((R+0.06, B), (R+0.06, B+0.35)), ((R+0.06, B+0.35), (R, B+0.45))): base.lathe(list(q), 96)
-    shield = k("HeatSkirt", "Dark", True); shield.lathe([(R+0.05, B+0.45), (R+0.05, B+1.75)], 96); shield.lathe([(R+0.05, B+1.75), (R, B+1.80)], 96)
-    for y, w in ((B+2.02, 0.10), (B+2.22, 0.05)): k("Lines", "Safety", True).lathe([(R+0.012, y-w/2), (R+0.012, y+w/2)], 96)
-    for y in (LINTEL+0.42, DECK-0.45): k("Lines", "Safety", True).lathe([(R+0.012, y-0.04), (R+0.012, y+0.04)], 96)
+    shield = k("HeatSkirt", "Coat", True); shield.lathe([(R+0.016, B+0.45), (R+0.016, B+1.80)], 96)
     bay = k("Bay", "Dark", True); bay.lathe([(E, B+3.1), (2.2, B+2.95), (3.6, B+2.3), (R-0.10, B+1.1)], 64); bay.lathe([(R-0.10, B+1.1), (R-0.10, B)], 64); bay.lathe([(R-0.10, B), (R, B)], 96)
     for q in range(12): k("BayRibs", "Grey").beam(pol(R-0.13, 15+30*q, B+0.05), pol(3.3, 15+30*q, B+2.4), 0.07, 0.16)
     for i in range(3):
         x, _, z = pol(1.05, 90+120*i); bell(k, (x, z), B-0.35, 0.65, 0.12, 1.55)
         x, _, z = pol(2.85, 30+120*i); bell(k, (x, z), B-0.95, 1.18, 0.14, 2.55)
-    # The landing engines: a nozzle leaning out from under its own small fairing, all round the hull above the garage.
-    pods = k("JetRibs", "Alloy"); skirt = k("JetSkirt", "Dark", True)
-    skirt.lathe([(R+0.01, JET_Y+1.12), (R+0.10, JET_Y+1.00), (R+0.34, JET_Y+0.18), (R+0.40, JET_Y-0.10)], 96); skirt.lathe([(R+0.40, JET_Y-0.10), (R+0.40, JET_Y-0.20)], 96); skirt.lathe([(R+0.40, JET_Y-0.20), (R, JET_Y-0.12)], 96)
-    ring(k("Trim", "Alloy"), JET_Y-0.15, R+0.39, 0.10, 0.03, 96)
-    jets = k("JetNozzles", "Bell", True); dark = k("JetThroats", "Black", True)
+    # The landing engines: behind each opening of the black band a nozzle, cut off flush with the hull. It blows down and a
+    # little outwards, so the cut is a tall oval. White strips part the band into six.
+    coat = k("JetBand", "Coat", True); lip = k("JetNozzles", "Strut", True); deep = k("JetBells", "Coat", True); hoops = k("JetHoops", "Alloy", True); dark = k("JetThroats", "Black", True); rims = k("JetRims", "Alloy", True); step = 360/JETS
+    oval = lambda i, t, f, out: pol(R+out, step*i + math.degrees(0.29*f*math.cos(t)/R), JET_Y-0.12 + 0.66*f*math.sin(t))
+    def between(mesh, a, b): mesh.add(a + b, [[j, (j+1) % 40, 40+(j+1) % 40, 40+j] for j in range(40)])
     for i in range(JETS):
-        a = 360*i/JETS; o = pol(1, a); axis = add((0, -math.cos(CANT), 0), o, math.sin(CANT)); mouth = pol(R+0.47, a, JET_Y-0.55); top = add(mouth, axis, -0.72)
-        for s in (-0.5, 0.5): pods.beam(pol(R+0.40, a+s*360/JETS, JET_Y-0.10), pol(R+0.06, a+s*360/JETS, JET_Y+1.02), 0.07, 0.16)
-        curve = [(0, 0.10), (0.08, 0.085), (0.2, 0.14), (0.38, 0.215), (0.56, 0.27), (0.72, 0.31)]; turned(jets, top, mouth, curve, 24); turned(jets, top, mouth, [(0.72, 0.31), (0.72, 0.285)], 24); turned(dark, top, mouth, [(t, max(E, r-0.02)) for t, r in curve], 24)
+        gap = lambda side: 2.6 if (i + (side > 0)) % 4 == 2 else 0.0       # the last of four and the first of the next: a strip of hull between them
+        a0, a1 = step*(i-0.5) + gap(-1), step*(i+0.5) - gap(1); edge = []; ts = [2*math.pi*j/40 for j in range(40)]
+        for t in ts:                 # from the middle of the opening straight out to the edge of its panel
+            c, q = math.cos(t), math.sin(t); wide = math.radians(a1-step*i if c > 0 else step*i-a0)*R; high = (BAND_TOP-JET_Y+0.12) if q > 0 else (JET_Y-0.12-BAND); f = min(wide/max(abs(c), 1e-6), high/max(abs(q), 1e-6))
+            edge.append([f*c, f*q])
+        for x in (math.radians(a0-step*i)*R, math.radians(a1-step*i)*R):               # the panel's four corners: the nearest point moves there
+            for y in (BAND-JET_Y+0.12, BAND_TOP-JET_Y+0.12): edge[min(range(40), key=lambda j: math.dist(edge[j], (x, y)))] = [x, y]
+        edge = [pol(R, step*i + math.degrees(x/R), JET_Y-0.12 + y) for x, y in edge]
+        between(coat, edge, [oval(i, t, 1.0, 0.0) for t in ts]); between(rims, [oval(i, t, 1.10, 0.012) for t in ts], [oval(i, t, 1.0, 0.012) for t in ts])
+        neck = [add(pol(R-0.50 + 0.10*math.sin(t), step*i, JET_Y+0.52 + 0.04*math.sin(t)), pol(1, step*i+90), 0.10*math.cos(t)) for t in ts]; skin = [oval(i, t, 1.0, 0.0) for t in ts]
+        for f in (0.12, 0.26, 0.42, 0.60, 0.80, 1.0):       # a bell: wide at once behind its edge, narrow at the throat
+            deeper = [lerp(oval(i, t, 1.0, 0.0), q, f) for t, q in zip(ts, neck)]; deeper = [add(q, pol(1, step*i), -0.16*math.sin(math.pi*f)) for q in deeper]
+            between(lip if f < 0.2 else deep if f < 0.7 else dark, skin, deeper); skin = deeper
+            if f in (0.12, 0.26, 0.42, 0.60):                          # cooling hoops: they show how deep it goes
+                inner = [add(q, pol(1, step*i), 0.012) for q in deeper]; m0 = [sum(q[j] for q in inner)/40 for j in range(3)]; between(hoops, inner, [lerp(q, m0, 0.045) for q in inner])
+        dark.add(neck, [list(range(40))])
+        for side, a in ((-1, a0), (1, a1)):
+            if gap(side): hull.lathe([(R, BAND), (R, BAND_TOP)], 4, *sorted((rad(a), rad(step*(i+0.5*side)))))
     # Attitude thrusters in four pairs of blocks, antennas, cameras and lamps.
     for y, at in RCS:
         for a in at:
             r = ogive(y); block(k("Thrusters", "Alloy"), (0, 0, 0), (0.2, 0.5, 0.62), 0.05, lambda p, r=r, a=a, y=y: add(add(pol(r+0.06+p[0], a), pol(1, a+90), p[2]), (0, y+p[1], 0)))
             for s in (-0.18, 0.18): c = add(pol(r+0.14, a, y), pol(1, a+90), s); tube(dark, c, add(c, pol(0.045, a)), 0.065, 14)
-    for a in (15, 105, 195, 285): y = 23.6; r = ogive(y); block(k("Antennas", "Warm"), (0, 0, 0), (0.05, 0.62, 0.42), 0.02, lambda p, a=a, r=r: add(add(pol(r+0.01+p[0]-0.17*p[1], a), pol(1, a+90), p[2]), (0, 23.6+p[1], 0)))
+    for a in (60, 120, 195, 285): y = 24.2; r = ogive(y); block(k("Antennas", "Warm"), (0, 0, 0), (0.05, 0.62, 0.42), 0.02, lambda p, a=a, r=r: add(add(pol(r+0.01+p[0]-0.17*p[1], a), pol(1, a+90), p[2]), (0, 24.2+p[1], 0)))
     garage(k)
-    # The flight deck's windows, in one dark frame each.
-    for i in range(7):
-        a = (i-3)*9.5; y = 22.55
-        for name, mat, w, h, out in (("WindowFrames", "Dark", 0.30, 0.56, 0.012), ("Windows", "Window", 0.22, 0.46, 0.03)):
-            oval = [(w*math.copysign(abs(math.cos(t))**0.5, math.cos(t)), h*math.copysign(abs(math.sin(t))**0.5, math.sin(t))) for t in (2*math.pi*j/28 for j in range(28))]
-            k(name, mat).add([add(pol(ogive(y+dy)+out, a, y+dy), pol(1, a+90), dw) for dw, dy in oval], [list(range(28))])
+    # The flight deck's windows: a row of eleven.
+    for i in range(11):
+        a = (i-5)*6.4; y = 22.75
+        for name, mat, w, h, out in (("WindowFrames", "Dark", 0.215, 0.43, 0.010), ("Windows", "Window", 0.17, 0.375, 0.022)):
+            oval = [(w*math.copysign(abs(math.cos(t))**0.45, math.cos(t)), h*math.copysign(abs(math.sin(t))**0.45, math.sin(t))) for t in (2*math.pi*j/32 for j in range(32))]
+            k(name, mat).add([add(pol(ogive(y+dy)+out, a, y+dy), pol(1, a+90), dw) for dw, dy in oval], [list(range(32))])
     lettering(k("Lettering", "Dark"), "LUNCO", 72, 4.4, 1.95); lettering(k("LetteringBack", "Dark"), "LUNCO", 303, 4.4, 1.95)      # towards the last picture
     for a in LEG_AT: leg(k, a)
-    for a, y, name, mat in ((90, 6.2, "RedLight", "RedLamp"), (270, 6.2, "GreenLight", "GreenLamp")): ball(k(name, mat, True), pol(R+0.10, a, y), 0.09); tube(k("LampBases", "Alloy", True), pol(R-0.02, a, y), pol(R+0.07, a, y), 0.12)
+    for a, y, name, mat in ((90, 11.2, "RedLight", "RedLamp"), (270, 11.2, "GreenLight", "GreenLamp")): ball(k(name, mat, True), pol(R+0.10, a, y), 0.09); tube(k("LampBases", "Alloy", True), pol(R-0.02, a, y), pol(R+0.07, a, y), 0.12)
     return layer("Ship", prim("Xform", "Ship", k.model(P)), "Lunar Starship: shape only. Origin at the centre of mass, +Y the nose, garage to +X. After public renderings of the lunar lander; sizes are assumed (docs/MODEL.md).")
 
 def garage(k):
@@ -484,7 +498,7 @@ def leg_gap(out, half_width=PLAT[1]/2 + 0.06):
     x0, x1 = HOME + out - PLAT[0]/2 - 0.03, HOME + out + PLAT[0]/2 + 0.1; gap = 9.0
     for a in LEG_AT:
         foot = pol(8.4, a, -STAND+0.62); hip = pol(R+0.22, a, -10.2); on = lambda f: lerp(hip, foot, f)
-        bars = [(hip, on(0.6), 0.43), (on(0.6), foot, 0.27), (foot, foot, 1.1)] + [bar for s in (-15, 15) for bar in ((pol(R+0.05, a+s, B+0.75), on(0.57), 0.22), (pol(R+0.05, a+s*0.55, -12.6), on(0.42), 0.085))]
+        bars = [(hip, on(0.6), 0.35), (on(0.6), foot, 0.23), (foot, foot, 1.1)] + [bar for s in (-15, 15) for bar in ((pol(R+0.05, a+s, B+0.75), on(0.80), 0.2),)]
         for p, q, r in bars:
             for i in range(41):
                 c = lerp(p, q, i/40); gap = min(gap, math.hypot(max(x0-c[0], 0, c[0]-x1), max(abs(c[2])-half_width, 0)) - r)

@@ -208,7 +208,7 @@ def Xform "Landing" (
             token visibility = "invisible"
             bool physics:collisionEnabled = true
             rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (5.54242, -19.8, 4.9207)
+            double3 xformOp:translate = (5.2397, -19.8, 5.2397)
             double3 xformOp:scale = (0.2, 0.4, 0.2)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
         }
@@ -220,7 +220,7 @@ def Xform "Landing" (
             token visibility = "invisible"
             bool physics:collisionEnabled = true
             rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (6.94242, -19.8, 4.9207)
+            double3 xformOp:translate = (6.6397, -19.8, 5.2397)
             double3 xformOp:scale = (0.2, 0.4, 0.2)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
         }
@@ -232,7 +232,7 @@ def Xform "Landing" (
             token visibility = "invisible"
             bool physics:collisionEnabled = true
             rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (6.94242, -19.8, 6.3207)
+            double3 xformOp:translate = (6.6397, -19.8, 6.6397)
             double3 xformOp:scale = (0.2, 0.4, 0.2)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
         }
@@ -244,7 +244,7 @@ def Xform "Landing" (
             token visibility = "invisible"
             bool physics:collisionEnabled = true
             rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (5.54242, -19.8, 6.3207)
+            double3 xformOp:translate = (5.2397, -19.8, 6.6397)
             double3 xformOp:scale = (0.2, 0.4, 0.2)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
         }
@@ -256,7 +256,7 @@ def Xform "Landing" (
             token visibility = "invisible"
             bool physics:collisionEnabled = true
             rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (-0.7, -19.8, 7.7)
+            double3 xformOp:translate = (-6.6397, -19.8, 5.2397)
             double3 xformOp:scale = (0.2, 0.4, 0.2)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
         }
@@ -268,7 +268,7 @@ def Xform "Landing" (
             token visibility = "invisible"
             bool physics:collisionEnabled = true
             rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (0.7, -19.8, 7.7)
+            double3 xformOp:translate = (-5.2397, -19.8, 5.2397)
             double3 xformOp:scale = (0.2, 0.4, 0.2)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
         }
@@ -280,7 +280,7 @@ def Xform "Landing" (
             token visibility = "invisible"
             bool physics:collisionEnabled = true
             rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (0.7, -19.8, 9.1)
+            double3 xformOp:translate = (-5.2397, -19.8, 6.6397)
             double3 xformOp:scale = (0.2, 0.4, 0.2)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
         }
@@ -292,7 +292,7 @@ def Xform "Landing" (
             token visibility = "invisible"
             bool physics:collisionEnabled = true
             rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (-0.7, -19.8, 9.1)
+            double3 xformOp:translate = (-6.6397, -19.8, 6.6397)
             double3 xformOp:scale = (0.2, 0.4, 0.2)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
         }
@@ -304,7 +304,7 @@ def Xform "Landing" (
             token visibility = "invisible"
             bool physics:collisionEnabled = true
             rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (-6.94242, -19.8, 4.9207)
+            double3 xformOp:translate = (-6.6397, -19.8, -6.6397)
             double3 xformOp:scale = (0.2, 0.4, 0.2)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
         }
@@ -316,7 +316,7 @@ def Xform "Landing" (
             token visibility = "invisible"
             bool physics:collisionEnabled = true
             rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (-5.54242, -19.8, 4.9207)
+            double3 xformOp:translate = (-5.2397, -19.8, -6.6397)
             double3 xformOp:scale = (0.2, 0.4, 0.2)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
         }
@@ -328,7 +328,7 @@ def Xform "Landing" (
             token visibility = "invisible"
             bool physics:collisionEnabled = true
             rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (-5.54242, -19.8, 6.3207)
+            double3 xformOp:translate = (-5.2397, -19.8, -5.2397)
             double3 xformOp:scale = (0.2, 0.4, 0.2)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
         }
@@ -340,7 +340,7 @@ def Xform "Landing" (
             token visibility = "invisible"
             bool physics:collisionEnabled = true
             rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (-6.94242, -19.8, 6.3207)
+            double3 xformOp:translate = (-6.6397, -19.8, -5.2397)
             double3 xformOp:scale = (0.2, 0.4, 0.2)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
         }
@@ -352,7 +352,7 @@ def Xform "Landing" (
             token visibility = "invisible"
             bool physics:collisionEnabled = true
             rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (-6.94242, -19.8, -6.3207)
+            double3 xformOp:translate = (5.2397, -19.8, -6.6397)
             double3 xformOp:scale = (0.2, 0.4, 0.2)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
         }
@@ -364,7 +364,7 @@ def Xform "Landing" (
             token visibility = "invisible"
             bool physics:collisionEnabled = true
             rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (-5.54242, -19.8, -6.3207)
+            double3 xformOp:translate = (6.6397, -19.8, -6.6397)
             double3 xformOp:scale = (0.2, 0.4, 0.2)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
         }
@@ -376,7 +376,7 @@ def Xform "Landing" (
             token visibility = "invisible"
             bool physics:collisionEnabled = true
             rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (-5.54242, -19.8, -4.9207)
+            double3 xformOp:translate = (6.6397, -19.8, -5.2397)
             double3 xformOp:scale = (0.2, 0.4, 0.2)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
         }
@@ -388,103 +388,7 @@ def Xform "Landing" (
             token visibility = "invisible"
             bool physics:collisionEnabled = true
             rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (-6.94242, -19.8, -4.9207)
-            double3 xformOp:scale = (0.2, 0.4, 0.2)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        }
-        def Cube "Pad4a" (
-            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
-        )
-        {
-            double size = 1.0
-            token visibility = "invisible"
-            bool physics:collisionEnabled = true
-            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (-0.7, -19.8, -9.1)
-            double3 xformOp:scale = (0.2, 0.4, 0.2)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        }
-        def Cube "Pad4b" (
-            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
-        )
-        {
-            double size = 1.0
-            token visibility = "invisible"
-            bool physics:collisionEnabled = true
-            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (0.7, -19.8, -9.1)
-            double3 xformOp:scale = (0.2, 0.4, 0.2)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        }
-        def Cube "Pad4c" (
-            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
-        )
-        {
-            double size = 1.0
-            token visibility = "invisible"
-            bool physics:collisionEnabled = true
-            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (0.7, -19.8, -7.7)
-            double3 xformOp:scale = (0.2, 0.4, 0.2)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        }
-        def Cube "Pad4d" (
-            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
-        )
-        {
-            double size = 1.0
-            token visibility = "invisible"
-            bool physics:collisionEnabled = true
-            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (-0.7, -19.8, -7.7)
-            double3 xformOp:scale = (0.2, 0.4, 0.2)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        }
-        def Cube "Pad5a" (
-            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
-        )
-        {
-            double size = 1.0
-            token visibility = "invisible"
-            bool physics:collisionEnabled = true
-            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (5.54242, -19.8, -6.3207)
-            double3 xformOp:scale = (0.2, 0.4, 0.2)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        }
-        def Cube "Pad5b" (
-            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
-        )
-        {
-            double size = 1.0
-            token visibility = "invisible"
-            bool physics:collisionEnabled = true
-            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (6.94242, -19.8, -6.3207)
-            double3 xformOp:scale = (0.2, 0.4, 0.2)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        }
-        def Cube "Pad5c" (
-            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
-        )
-        {
-            double size = 1.0
-            token visibility = "invisible"
-            bool physics:collisionEnabled = true
-            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (6.94242, -19.8, -4.9207)
-            double3 xformOp:scale = (0.2, 0.4, 0.2)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        }
-        def Cube "Pad5d" (
-            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
-        )
-        {
-            double size = 1.0
-            token visibility = "invisible"
-            bool physics:collisionEnabled = true
-            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (5.54242, -19.8, -4.9207)
+            double3 xformOp:translate = (5.2397, -19.8, -5.2397)
             double3 xformOp:scale = (0.2, 0.4, 0.2)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
         }
@@ -615,7 +519,7 @@ def Xform "Landing" (
             prepend references = @lunco://components/propulsion/vacuum_exhaust.usda@
         )
         {
-            double3 xformOp:translate = (2.676, 21.25, 3.42512)
+            double3 xformOp:translate = (2.86836, 21.25, 3.67133)
             double3 xformOp:rotateXYZ = (-90.0, 38.0, 0.0)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
             over "Looks"
@@ -648,7 +552,7 @@ def Xform "Landing" (
             prepend references = @lunco://components/propulsion/vacuum_exhaust.usda@
         )
         {
-            double3 xformOp:translate = (-3.42512, 21.25, 2.676)
+            double3 xformOp:translate = (-3.67133, 21.25, 2.86836)
             double3 xformOp:rotateXYZ = (-90.0, -52.0, 0.0)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
             over "Looks"
@@ -681,7 +585,7 @@ def Xform "Landing" (
             prepend references = @lunco://components/propulsion/vacuum_exhaust.usda@
         )
         {
-            double3 xformOp:translate = (-3.42512, 21.25, -2.676)
+            double3 xformOp:translate = (-3.67133, 21.25, -2.86836)
             double3 xformOp:rotateXYZ = (-90.0, -128.0, 0.0)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
             over "Looks"
@@ -714,7 +618,7 @@ def Xform "Landing" (
             prepend references = @lunco://components/propulsion/vacuum_exhaust.usda@
         )
         {
-            double3 xformOp:translate = (2.676, 21.25, -3.42512)
+            double3 xformOp:translate = (2.86836, 21.25, -3.67133)
             double3 xformOp:rotateXYZ = (-90.0, -218.0, 0.0)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
             over "Looks"
@@ -879,7 +783,7 @@ def Xform "Landing" (
             prepend references = @lunco://components/propulsion/vacuum_exhaust.usda@
         )
         {
-            double3 xformOp:translate = (-3.58101, 21.25, 2.37901)
+            double3 xformOp:translate = (-3.82722, 21.25, 2.57137)
             double3 xformOp:rotateXYZ = (-90.0, -142.0, 0.0)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
             over "Looks"
@@ -912,7 +816,7 @@ def Xform "Landing" (
             prepend references = @lunco://components/propulsion/vacuum_exhaust.usda@
         )
         {
-            double3 xformOp:translate = (-3.17467, 21.25, 2.8991)
+            double3 xformOp:translate = (-3.42088, 21.25, 3.09146)
             double3 xformOp:rotateXYZ = (-90.0, 38.0, 0.0)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
             over "Looks"
@@ -945,7 +849,7 @@ def Xform "Landing" (
             prepend references = @lunco://components/propulsion/vacuum_exhaust.usda@
         )
         {
-            double3 xformOp:translate = (2.8991, 21.25, -3.17467)
+            double3 xformOp:translate = (3.09146, 21.25, -3.42088)
             double3 xformOp:rotateXYZ = (-90.0, -308.0, 0.0)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
             over "Looks"
@@ -978,7 +882,7 @@ def Xform "Landing" (
             prepend references = @lunco://components/propulsion/vacuum_exhaust.usda@
         )
         {
-            double3 xformOp:translate = (2.37901, 21.25, -3.58101)
+            double3 xformOp:translate = (2.57137, 21.25, -3.82722)
             double3 xformOp:rotateXYZ = (-90.0, -128.0, 0.0)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
             over "Looks"
@@ -1069,7 +973,7 @@ def Xform "Landing" (
                         float inputs:bound_m = 34.0
                         float inputs:length_m = 36.0
                         float inputs:count = 24.0
-                        float inputs:ring_m = 4.97
+                        float inputs:ring_m = 4.62
                         float inputs:cant = 0.24
                         float inputs:nozzle_m = 0.31
                         float inputs:luminance_cd_m2 = 700000.0
@@ -1113,7 +1017,7 @@ def Xform "Landing" (
             float inputs:radius = 0.3
             bool inputs:shadow:enable = false
             float lunco:light:range = 3000.0
-            double3 xformOp:translate = (0.5, 11.5, 0.0)
+            double3 xformOp:translate = (0.5, 19.7, 0.0)
             uniform token[] xformOpOrder = ["xformOp:translate"]
         }
     }
@@ -1134,7 +1038,7 @@ def Xform "Landing" (
             float physics:mass = 250.0
             float3 physics:diagonalInertia = (530.0, 190.0, 630.0)
             quatf physics:principalAxes = (1, 0, 0, 0)
-            point3f physics:centerOfMass = (4.24189, 9.5, 1.50213)
+            point3f physics:centerOfMass = (4.24189, 17.7, 1.50213)
             vector3f physics:velocity = (-22.1278, -119.1267, 0.0)
             double3 xformOp:translate = (-297.0, 2183.82791, -490.0)
             double3 xformOp:rotateXYZ = (0.0, 0.0, 41.3)
@@ -1148,8 +1052,8 @@ def Xform "Landing" (
         over "Joint"
         {
             rel physics:body0 = </Landing/Ship>
-            point3f physics:localPos0 = (0.0, 9.5, 0.0)
-            point3f physics:localPos1 = (0.0, 9.5, 0.0)
+            point3f physics:localPos0 = (0.0, 17.7, 0.0)
+            point3f physics:localPos1 = (0.0, 17.7, 0.0)
             float drive:angular:physics:stiffness = 2000000.0
             float drive:angular:physics:damping = 400000.0
             float drive:angular:physics:maxForce = 100000.0
@@ -1181,7 +1085,7 @@ def Xform "Landing" (
             float physics:mass = 250.0
             float3 physics:diagonalInertia = (530.0, 190.0, 630.0)
             quatf physics:principalAxes = (1, 0, 0, 0)
-            point3f physics:centerOfMass = (4.24189, 9.5, -1.50213)
+            point3f physics:centerOfMass = (4.24189, 17.7, -1.50213)
             vector3f physics:velocity = (-22.1278, -119.1267, 0.0)
             double3 xformOp:translate = (-297.0, 2183.82791, -490.0)
             double3 xformOp:rotateXYZ = (0.0, 0.0, 41.3)
@@ -1195,8 +1099,8 @@ def Xform "Landing" (
         over "Joint"
         {
             rel physics:body0 = </Landing/Ship>
-            point3f physics:localPos0 = (0.0, 9.5, 0.0)
-            point3f physics:localPos1 = (0.0, 9.5, 0.0)
+            point3f physics:localPos0 = (0.0, 17.7, 0.0)
+            point3f physics:localPos1 = (0.0, 17.7, 0.0)
             float drive:angular:physics:stiffness = 2000000.0
             float drive:angular:physics:damping = 400000.0
             float drive:angular:physics:maxForce = 100000.0
@@ -1227,7 +1131,7 @@ def Xform "Landing" (
             float physics:mass = 1500.0
             float3 physics:diagonalInertia = (3000.0, 9000.0, 9000.0)
             quatf physics:principalAxes = (1, 0, 0, 0)
-            point3f physics:centerOfMass = (-2.0, 11.5, 0.0)
+            point3f physics:centerOfMass = (-2.0, 19.7, 0.0)
             vector3f physics:velocity = (-22.1278, -119.1267, 0.0)
             double3 xformOp:translate = (-295.78295, 2184.89711, -490.0)
             double3 xformOp:rotateXYZ = (0.0, 0.0, 41.3)
@@ -1247,7 +1151,7 @@ def Xform "Landing" (
             quatf physics:principalAxes = (1, 0, 0, 0)
             point3f physics:centerOfMass = (0.0, 0.0, 0.0)
             vector3f physics:velocity = (-22.1278, -119.1267, 0.0)
-            double3 xformOp:translate = (-300.54816, 2190.32124, -490.0)
+            double3 xformOp:translate = (-305.96018, 2196.4816, -490.0)
             double3 xformOp:rotateXYZ = (0.0, 0.0, 41.3)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
             rel physics:filteredPairs = [</Landing/Ship>, </Landing/Hoist/Gantry>]
@@ -1387,8 +1291,8 @@ def Xform "Landing" (
         over "GantryJoint"
         {
             rel physics:body0 = </Landing/Ship>
-            point3f physics:localPos0 = (1.62, 11.5, 0.0)
-            point3f physics:localPos1 = (0.0, 11.5, 0.0)
+            point3f physics:localPos0 = (1.62, 19.7, 0.0)
+            point3f physics:localPos1 = (0.0, 19.7, 0.0)
             float physics:upperLimit = 6.2
             float drive:linear:physics:stiffness = 400000.0
             float drive:linear:physics:damping = 60000.0
@@ -1396,7 +1300,8 @@ def Xform "Landing" (
         }
         over "HoistJoint"
         {
-            point3f physics:localPos0 = (0.0, 7.22, 0.0)
+            point3f physics:localPos0 = (0.0, 15.42, 0.0)
+            float physics:lowerLimit = -36.2
             float drive:linear:physics:stiffness = 400000.0
             float drive:linear:physics:damping = 60000.0
             float drive:linear:physics:maxForce = 400000.0
@@ -1412,7 +1317,7 @@ def Xform "Landing" (
         }
         over "HoistMotor"
         {
-            custom double parameters:travel = -26.88
+            custom double parameters:travel = -35.080000000000005
             custom double parameters:speed = 1.4
             custom double parameters:accel = 0.5
             custom double parameters:rated = 10500.0
@@ -1444,7 +1349,7 @@ def Xform "Landing" (
             quatf physics:principalAxes = (1, 0, 0, 0)
             point3f physics:centerOfMass = (0.02, 1.5, 0.0)
             vector3f physics:velocity = (-22.1278, -119.1267, 0.0)
-            double3 xformOp:translate = (-298.85031, 2191.81284, -490.0)
+            double3 xformOp:translate = (-304.26232, 2197.97321, -490.0)
             double3 xformOp:rotateXYZ = (0.0, 0.0, 41.3)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
             rel physics:filteredPairs = [</Landing/Ship>, </Landing/Hoist/Gantry>, </Landing/Hoist/Platform>]
@@ -1517,7 +1422,7 @@ def Xform "Landing" (
         custom double outputs:quat_y = 0.0
         custom double outputs:quat_z = 0.0
         rel physics:filteredPairs = [</Landing/Ship>, </Landing/Hoist/Gantry>]
-        double3 xformOp:translate = (-301.03928, 2189.92572, -490.0)
+        double3 xformOp:translate = (-306.45129, 2196.08608, -490.0)
         double3 xformOp:rotateXYZ = (-1.1, -90.0, 41.3)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
         over "Geometry" (
@@ -2618,7 +2523,7 @@ def Xform "Landing" (
         quatf physics:principalAxes = (1, 0, 0, 0)
         point3f physics:centerOfMass = (0.0, 0.0, 0.0)
         vector3f physics:velocity = (-0.0, -119.1267, 22.1278)
-        double3 xformOp:translate = (-301.7993, 2194.31098, -490.0)
+        double3 xformOp:translate = (-307.21131, 2200.47134, -490.0)
         double3 xformOp:rotateXYZ = (-1.1, -90.0, 41.3)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
         def Xform "Shape" (
@@ -2636,7 +2541,7 @@ def Xform "Landing" (
         quatf physics:principalAxes = (1, 0, 0, 0)
         point3f physics:centerOfMass = (0.0, 0.0, 0.0)
         vector3f physics:velocity = (-0.0, -119.1267, 22.1278)
-        double3 xformOp:translate = (-301.66539, 2194.15252, -490.0)
+        double3 xformOp:translate = (-307.07741, 2200.31289, -490.0)
         double3 xformOp:rotateXYZ = (-1.1, -90.0, 41.3)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
         def Xform "Shape" (
@@ -2663,7 +2568,7 @@ def Xform "Landing" (
             quatf physics:principalAxes = (1, 0, 0, 0)
             point3f physics:centerOfMass = (0.0, 0.62, 0.0)
             vector3f physics:velocity = (-0.0, -119.1267, 22.1278)
-            double3 xformOp:translate = (-299.72092, 2191.85155, -490.0)
+            double3 xformOp:translate = (-305.13294, 2198.01192, -490.0)
             double3 xformOp:rotateXYZ = (-1.1, -90.0, 41.3)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
             custom double outputs:position_x = 0.0
@@ -2716,7 +2621,7 @@ def Xform "Landing" (
             quatf physics:principalAxes = (1, 0, 0, 0)
             point3f physics:centerOfMass = (0.0, 1.1, 0.0)
             vector3f physics:velocity = (-0.0, -119.1267, 22.1278)
-            double3 xformOp:translate = (-300.30184, 2192.53897, -490.0)
+            double3 xformOp:translate = (-305.71385, 2198.69933, -490.0)
             double3 xformOp:rotateXYZ = (-1.1, -90.0, 41.3)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
             def Xform "Shape" (
@@ -2734,7 +2639,7 @@ def Xform "Landing" (
             quatf physics:principalAxes = (1, 0, 0, 0)
             point3f physics:centerOfMass = (0.0, 1.1, 0.0)
             vector3f physics:velocity = (-0.0, -119.1267, 22.1278)
-            double3 xformOp:translate = (-300.30184, 2192.53897, -490.0)
+            double3 xformOp:translate = (-305.71385, 2198.69933, -490.0)
             double3 xformOp:rotateXYZ = (-1.1, -90.0, 41.3)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
             def Xform "Shape" (
@@ -2752,7 +2657,7 @@ def Xform "Landing" (
             quatf physics:principalAxes = (1, 0, 0, 0)
             point3f physics:centerOfMass = (0.0, 1.1, 0.0)
             vector3f physics:velocity = (-0.0, -119.1267, 22.1278)
-            double3 xformOp:translate = (-300.30184, 2192.53897, -490.0)
+            double3 xformOp:translate = (-305.71385, 2198.69933, -490.0)
             double3 xformOp:rotateXYZ = (-1.1, -90.0, 41.3)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
             def Xform "Shape" (
@@ -2770,7 +2675,7 @@ def Xform "Landing" (
             quatf physics:principalAxes = (1, 0, 0, 0)
             point3f physics:centerOfMass = (0.0, 1.1, 0.0)
             vector3f physics:velocity = (-0.0, -119.1267, 22.1278)
-            double3 xformOp:translate = (-300.30184, 2192.53897, -490.0)
+            double3 xformOp:translate = (-305.71385, 2198.69933, -490.0)
             double3 xformOp:rotateXYZ = (-1.1, -90.0, 41.3)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
             def Xform "Shape" (
@@ -2894,7 +2799,7 @@ def Xform "Landing" (
         point3f physics:centerOfMass = (0, 0.35, 0.3)
         float3 physics:diagonalInertia = (4, 5, 4)
         quatf physics:principalAxes = (1, 0, 0, 0)
-        double3 xformOp:translate = (-299.72092, 2191.85155, -490.0)
+        double3 xformOp:translate = (-305.13294, 2198.01192, -490.0)
         double3 xformOp:rotateXYZ = (-1.1, -90.0, 41.3)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
     }
@@ -3001,6 +2906,8 @@ def Xform "Landing" (
             custom double lunco:param:pad_x = 540.0
             custom double lunco:param:pad_y = -52.17047
             custom double lunco:param:pad_z = -490.0
+            custom double lunco:param:explained = 0.0
+            custom double lunco:param:trace = 0.0
         }
     }
     def Scope "Mission" (

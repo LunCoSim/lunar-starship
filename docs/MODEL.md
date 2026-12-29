@@ -40,7 +40,7 @@ Thrust is worked out from the gas: chamber pressure, throat, nozzle and temperat
 
 | | Raptor | Landing engines |
 |---|---|---|
-| Number, place | 1 lit, at the base, 1.05 m beside the axis | 24, in a ring 32.9 m above the ground |
+| Number, place | 1 lit, at the base, 1.05 m beside the axis | 24, behind openings in a black band round the hull, 32.9 m above the ground |
 | Chamber | 300 bar, 3600 K | 25 bar, 3300 K |
 | Nozzle | throat 0.234 m, area ratio 34.3 | throat 0.113 m, area ratio 30, turned out 13.5° |
 | Thrust in vacuum | 2.38 MN | 45 kN each, 1.05 MN together along the hull |
@@ -49,16 +49,22 @@ Thrust is worked out from the gas: chamber pressure, throat, nozzle and temperat
 
 - **Raptor:** pressure and area ratio are [published](https://en.wikipedia.org/wiki/SpaceX_Raptor); the throat is
   chosen so that thrust at sea level comes to the published 230 t. One engine is enough and is the gentlest.
-- **Landing engines:** SpaceX shows a ring high on the hull and says no more. Their thrust follows from the need: 1 MN is 2.4 times
+- **Landing engines:** SpaceX shows openings in a band high on the hull and says no more. Their thrust follows from the need: 1 MN is 2.4 times
   the ship's weight on the Moon. A pressure of 25 bar suits engines fed with gas from tanks.
 - The Raptor swivels to push through the centre of mass, so the ship leans 3.5° while it burns. Its small sideways force is left out.
 
 ## Shapes
 
-The two legs beside the garage stand 84° apart, the others 48°: the cargo platform passes between them with 0.59 m to spare, and
-`build_scenes.py` stops when it is less than half a metre. The spacing is our choice.
+The ship follows the pictures SpaceX published in October 2025
+([some of them](https://interestingengineering.com/photo-story/spacex-unveils-simpler-starship-lander)); no drawings are published.
+From them come the plain white hull, the row of windows, the cargo door above the band of the landing engines, the band itself
+with its openings, and four slim legs in black recesses. Earlier versions of this twin followed the picture of 2021, with a ring
+of solar cells, six legs and the door below the engines. The band sits 60 % of the way up the hull, as in the pictures.
 
-The models follow public pictures; no drawings are published. Hull seams are 1.83 m apart, as on Starships built so far.
+Assumed: the number and size of the openings, the size of the door, and the leg's reach of 8.4 m from the axis. The solar arrays
+of the ship are not shown, because the new pictures do not show them either. The legs stand 90° apart: the cargo platform passes
+between two of them with 0.78 m to spare, and `build_scenes.py` stops when it is less than half a metre.
+Hull seams are 1.83 m apart, as on Starships built so far.
 Everything else you see on the ship, the garage, the rover and the station is a plausible design of our own. Patterns
 such as seams, solar cells and the wire of the tyres are drawn by shaders that average them over each pixel, so they do
 not flicker from afar. The wheels are of woven metal, after those of Apollo's rover.
@@ -73,7 +79,7 @@ square of the distance and with the angle from its axis (Roberts, 1963). The sam
 - the soil lifted, the speed of its grains and how far the sheet has come,
 - the shape of what you see: the plume and dust shaders draw the computed density.
 
-**The landing engines do not blow like an engine under the ship.** They sit in a ring outside the hull, 33 m above the pads and
+**The landing engines do not blow like an engine under the ship.** They blow from a ring at the hull's skin, 33 m above the pads and
 tilted outwards, and the hull stands between them and the ground below. Their gas was simulated for this shape with the ship
 35, 20, 10, 5, 2 and 0 m up (`tools/dust/gas.c`: compressible flow, the same all round the axis, cells of 25 cm), and grains of
 6 to 150 µm radius were flown through it (`tools/dust/grains.py`: drag, gravity, a bounce off hull and ground). Result:
@@ -84,6 +90,19 @@ tilted outwards, and the hull stands between them and the ground below. Their ga
 - Inside, gas runs in along the ground at 1 to 1.7 km/s, meets under the ship, turns up and swirls against the hull's base. It
   holds a second, separate cloud there. At the ring itself there is little dust.
 - When the engines stop, nothing holds the dust: the sheet is gone in a second or two and the cloud falls.
+
+For comparison the same gas was sent, at the same 680 kN, out of one engine under the ship (`gas ... raptor`). Highest pressure on the ground:
+
+| Pads above the ground | Ring on the hull | One engine at the base |
+|---|---|---|
+| 20 m | 0.5 kPa | 1.1 kPa |
+| 10 m | 1.0 kPa | 3.7 kPa |
+| 5 m | 1.1 kPa | 11 kPa |
+
+Roberts' formula gives 10 kPa for the last one.
+
+In this gas run the ring starts 0.47 m outside the hull, not at its skin: with cells of 25 cm a ring any closer loses a sixth of its
+thrust into the wall. The gas meets the ground 12 to 19 m out, so the difference matters little there.
 
 The model and the shader use fits to these results. `tools/dust/run.sh` repeats them. The simulation leaves out friction at
 the ground, the gaps between the 24 jets, the legs, and the unevenness of the ground.
@@ -118,7 +137,7 @@ speed profile, stops when it is overloaded, and is held by its brake. Doors, gan
 reports that the joint *measures* its end. The masses are assumed: light alloy frames for a load of 1.5 t. The winch line is a stiff rail, so the platform
 cannot swing; the ropes are drawn between gantry and platform.
 
-The ramp is 3 m long. The loaded rover leans 9.8° on it; on one of 2 m it leaned 15.6°, and it would tip at about 20°. The
+The ramp is 3 m long. The loaded rover leans 8.4° on it; on one of 2 m it leaned 15.6°, and it would tip at about 20°. The
 deck reaches to the hinge and the ramp's end is thin, because LunCoSim feels the ground under a wheel along one line only: a
 gap or an edge that a real wheel rolls over makes such a wheel drop or jump.
 
@@ -204,7 +223,9 @@ planners would choose it. The look follows
 
 So the hills are real, and so are the craters over 90 m wide on the 8 km map; a single smaller crater in the film need not be. Each leg stands on four
 small feet at the corners of its pad; ground between them may reach a little into the pad, as it would into loose soil. The ship's legs cannot level it:
-set down among craters, it leans 3° and rocks for half a minute, so the test of a moved landing point has even ground there too. The landing point is even, and the rover's way was laid between the craters, as planners would do with a real map.
+set down among craters, it leans 3° and rocks for half a minute, so the test of a moved landing point has even ground there too. On the landing point itself two
+opposite legs carry nearly all the weight (about 240 and 205 kN of 439, measured on the earlier version with six legs), because nothing in a rigid leg gives way so that the others take their
+share. The sum is right to 1 %; the load on a single leg is not to be used. The landing point is even, and the rover's way was laid between the craters, as planners would do with a real map.
 
 ## Time
 

@@ -41,7 +41,11 @@ fn on_start(me, ctx) {
     this.panel = true; this.pad = [param(me, "pad_x", 0.0), param(me, "pad_y", 0.0), param(me, "pad_z", 0.0)];
     this.step = "descent"; this.since = 0.0; this.landed_at = -1.0; this.lowered = false;
     this.shot = ""; this.shot_at = 0.0; this.user = ""; this.shown_at = -1.0; this.drawn_at = -1.0;
-    this.views = views(); this.cuts = cuts(); for p in shots::problems(this.views, this.cuts) { print("[show] " + p); }
+    // The teaching film (tools/explain.py) has shots of its own, from the sunlit side with room for words, and needs to know where the camera is.
+    this.trace = param(me, "trace", 0.0) > 0.5;
+    this.views = views(); this.cuts = cuts();
+    if param(me, "explained", 0.0) > 0.5 { this.views = explained_views(); this.cuts = explained_cuts(); }
+    for p in shots::problems(this.views, this.cuts) { print("[show] " + p); }
     subscribe("TIMELINE_STEP"); subscribe("runtime.ui.action");
 }
 
@@ -66,8 +70,8 @@ fn views() {
         Approach: #{ camera: main, lens: 20.0, eye: [92.0, 40.0, 128.0], look_on: ship, look: [0.0, 2.0, 0.0], look_share: 0.72 },
         Touchdown: #{ camera: main, lens: 27.0, eye: [86.0, 46.0, 118.0], eye_rate: [-0.5, -1.7, 0.0], look_on: ship, look: [0.0, 20.0, 0.0], look_share: [1.0, 0.5, 1.0], look_add: [3.0, 0.0, 0.0] },
         Hero: #{ camera: main, lens: 26.0, orbit: #{ radius: 74.0, angle: 0.95, turn: -0.045, height: 3.0, rise: 0.9 }, look: [0.0, 23.0, 0.0] },
-        Garage: #{ camera: main, lens: 30.0, eye: [21.0, 33.0, 13.0], eye_rate: [-0.12, -0.1, -0.25], look: [3.6, 28.6, 0.0], look_rate: [0.12, 0.0, 0.0] },
-        Hoist: #{ camera: main, eye: [30.0, 14.0, 20.0], eye_rate: [0.0, -0.6, 0.0], look: [5.5, 24.0, 0.0], look_rate: [0.0, -0.75, 0.0] },
+        Garage: #{ camera: main, lens: 30.0, eye: [21.0, 41.2, 13.0], eye_rate: [-0.12, -0.1, -0.25], look: [3.6, 36.8, 0.0], look_rate: [0.12, 0.0, 0.0] },
+        Hoist: #{ camera: main, eye: [30.0, 22.2, 20.0], eye_rate: [0.0, -0.75, 0.0], look: [5.5, 32.2, 0.0], look_rate: [0.0, -0.75, 0.0] },
         Unload: #{ camera: main, lens: 22.0, eye: [27.0, 1.7, 13.0], eye_rate: [0.15, 0.0, 0.0], look_on: rover, look: [0.0, 1.4, 0.0] },
         Drive: #{ camera: main, lens: 22.0, eye_on: rover, orbit: #{ radius: 12.5, angle: 2.0708, turn: 0.013, height: 2.2 }, look_on: rover, look: [0.4, 1.9, 0.0] },
         Setdown: #{ camera: main, lens: 22.0, eye_on: base, orbit: #{ radius: 8.5, angle: 2.7208, turn: -0.012, height: 1.3 }, look_on: base, look: [-0.9, 1.4, 0.3] },
@@ -88,7 +92,7 @@ fn cuts() {
         #{ view: "Touchdown", steps: ["landed"], to: 3.0 },
         #{ view: "Hero", steps: ["landed"] },
         #{ view: "Garage", steps: ["doors", "gantry"] },
-        #{ view: "Hoist", steps: ["hoist"], to: 13.0 },
+        #{ view: "Hoist", steps: ["hoist"], to: 19.0 },
         #{ view: "Unload", steps: ["hoist", "ramp", "released"] },
         #{ view: "Drive", steps: ["drive"] },
         #{ view: "Setdown", steps: ["arrived", "pallet"] },
@@ -96,6 +100,33 @@ fn cuts() {
         #{ view: "Finale" },
     ]
 }
+
+// ---- the teaching film: square to the motion, so that arrows of force lie in the picture
+fn explained_views() {
+    let W = "/Landing"; let main = W + "/Rig/Main"; let ship = W + "/Ship"; let rover = W + "/Rover"; let base = W + "/Mast/Base";
+    #{
+        Side: #{ camera: main, eye_on: ship, orbit: #{ radius: 128.0, angle: 2.85, turn: 0.006, height: 9.0 }, look_on: ship, look: [33.0, 0.0, 0.0] },
+        Descend: #{ camera: main, eye: [36.0, 13.0, -142.0], look_on: ship, look: [36.0, 18.0, 0.0], look_share: [0.0, 0.8, 0.0] },
+        Legs: #{ camera: main, eye: [17.0, 3.6, -38.0], eye_rate: [-0.25, 0.0, 0.0], look: [6.0, 6.5, 0.0] },
+        GarageSide: #{ camera: main, eye: [25.0, 41.7, -15.0], eye_rate: [0.05, 0.0, -0.12], look: [6.4, 36.4, 3.2] },
+        HoistSide: #{ camera: main, eye: [30.0, 21.0, -60.0], eye_rate: [0.0, -0.2, 0.0], look: [21.0, 20.5, 0.0] },
+        RampSide: #{ camera: main, eye: [17.0, 1.7, -13.0], look_on: rover, look: [3.4, 1.3, 0.0] },
+        DriveSide: #{ camera: main, eye_on: rover, orbit: #{ radius: 10.0, angle: 2.75, turn: 0.012, height: 1.4 }, look_on: rover, look: [2.6, 0.9, 0.0] },
+        SetdownSide: #{ camera: main, eye_on: base, orbit: #{ radius: 9.5, angle: 2.75, turn: -0.01, height: 1.2 }, look_on: base, look: [1.6, 1.2, 0.0] },
+        ArraySide: #{ camera: main, eye_on: base, orbit: #{ radius: 27.0, angle: 3.40, turn: -0.004, height: 1.8 }, look_on: base, look: [6.8, 4.9, -1.8] },
+        Site: #{ camera: main, orbit: #{ center: [36.0, 0.0, -4.0], radius: 106.0, angle: 2.75, turn: 0.004, height: 7.0, rise: 0.2 }, look: [38.0, 24.0, -4.0] },
+    }
+}
+fn explained_cuts() {
+    let phase = "/Landing/Ship/Guidance.phase_out";
+    [
+        #{ view: "Side", steps: ["descent"], when: [[phase, "<", 1.5]] }, #{ view: "Descend", steps: ["descent"] }, #{ view: "Legs", steps: ["landed"] },
+        #{ view: "GarageSide", steps: ["doors", "gantry"] }, #{ view: "HoistSide", steps: ["hoist"] }, #{ view: "RampSide", steps: ["ramp", "released"] },
+        #{ view: "RampSide", steps: ["drive"], to: 7.0 }, #{ view: "DriveSide", steps: ["drive"] }, #{ view: "SetdownSide", steps: ["arrived", "pallet"] },
+        #{ view: "ArraySide", steps: ["clear", "array"] }, #{ view: "Site" },
+    ]
+}
+fn traced(v) { let out = ""; for x in v { out += " " + x; } out }
 
 fn show(now, g, e, h, r, a, d) {
     let ground = this.landed_at >= 0.0;
@@ -135,6 +166,7 @@ fn on_tick(me, ctx) {
     let state = if moved { query("QueryPhysicsState", #{ id: rover }) } else { #{} };
     if state.wheel_contacts != () { for w in state.wheel_contacts {
         let path = w.wheel_usd_prim_path; let n = path.sub_string(path.len() - 2); let left = n[1] == 'L';
+        if this.trace { print("[wheel] " + now + " " + n + traced([w.normal_force_n, w.suspension_compression_m]) + traced(w.tire_force_n) + traced(w.ray_origin)); }
         let a = asin(w.suspension_compression_m / 0.4);
         let arm = find_path(W + "/Rover/Arm" + n); if !known(arm) { continue; }
         check("Suspension", cmd("TransformEntity", #{ entity_id: arm, translation: [if left { -0.42 } else { 0.42 }, if n[0] == 'F' { 0.40349 } else { 0.38059 }, if n[0] == 'F' { -1.0625 } else { 1.0825 }], rotation: quat_mul(about_y(if left { PI() } else { 0.0 }), [0.0, 0.0, sin(a / 2.0), cos(a / 2.0)]) }));
@@ -148,7 +180,10 @@ fn on_tick(me, ctx) {
         let view = this.views[name];
         if name != this.shot { this.shot = name; this.shot_at = now; check("Camera", cmd(if is_unattended() { "SetActiveCamera" } else { "SetUserCamera" }, #{ name: if name == "Hull" { "Hull" } else { "Main" } })); }
         let f = shots::place(view, now - this.shot_at, now, this.pad, 24.0);
-        if f != () { check("Camera", shots::aim(view.camera, f.eye, f.look, 1.3)); }
+        if f != () {
+            check("Camera", shots::aim(view.camera, f.eye, f.look, 1.3));          // lifts f.eye off the ground where it must
+            if this.trace { let floor = terrain_height(f.eye[0], f.eye[2]); if floor != () && f.eye[1] < floor + 1.3 { f.eye[1] = floor + 1.3; } print("[camera] " + now + " " + name + traced(f.eye) + traced(f.look)); }
+        }
     } else { this.shot = name; }
     if now < this.shown_at + 0.1 && now >= this.shown_at { return; }
     this.shown_at = now; this.show(now, g, e, h, r, a, d);

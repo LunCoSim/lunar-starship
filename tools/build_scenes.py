@@ -12,7 +12,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from usd import ROOT, Mesh, Sim, indent, layer, num, prim, vec, xform   # noqa: E402
-from models import (ARM_IN, B, DECK, FOOT0, HALF, HEAD0, HOME, JET_Y, JETS, LEG_AT, LINTEL, leg_gap, ogive, PLAT, R, RAMP_KG, RAMP_L, RAMP_X, ROPE, RCS, SOCKET, STAGES, STAGE_H, STAGE_UP, STAND,   # noqa: E402
+from models import (ARM_IN, B, DECK, FOOT0, HALF, HEAD0, HOME, JET_R, JET_Y, JETS, LEG_AT, LINTEL, leg_gap, ogive, PLAT, R, RAMP_KG, RAMP_L, RAMP_X, ROPE, RCS, SOCKET, STAGES, STAGE_H, STAGE_UP, STAND,   # noqa: E402
     STATION_AT, TOP, WHEEL, WING, WING_L, door, fork, gantry, mats, platform, pol, rad, ramp, rover_arm, rover_body, rover_struts, rover_wheel, ship, station, tube)
 
 # ---------------------------------------------------------------- the site
@@ -203,7 +203,7 @@ def landing(start="descent"):
     solid += volume("RaptorPlume", EXHAUST, 45, -80, 0, {"level": e+"raptor_level", "spread": e+"raptor_spread"}, (0, RAPTOR_Y, 1.05), lamp("Light", (0.75, 0.82, 1.0), 1.2, (0, -4, 0), e+"raptor_light"), turn=(-math.degrees(TRIM), 0, 0),
         bound_m=45, length_m=80, nozzle_m=0.65, luminance_cd_m2=500000, core_m=6, steps=72)
     solid += volume("LandingPlumes", EXHAUST, 34, -36, 0, {"level": e+"landing_level", "spread": e+"ring_spread", "ground_m": f"{W}/Dust/Soil.outputs:ring_height_m"}, (0, JET_Y-0.55, 0), lamp("Light", (0.8, 0.85, 1.0), 2.0, (0, -12, 0), e+"landing_light"),
-        bound_m=34, length_m=36, count=JETS, ring_m=R+0.47, cant=0.24, nozzle_m=0.31, luminance_cd_m2=700000, core_m=3.2, steps=72)
+        bound_m=34, length_m=36, count=JETS, ring_m=JET_R, cant=0.24, nozzle_m=0.31, luminance_cd_m2=700000, core_m=3.2, steps=72)
     solid += lamp("GarageLight", (1.0, 0.86, 0.68), 0.3, (0.5, LINTEL-0.5, 0), None, 700000)
     m0 = 287000; b += body("Ship", "ship", "Ship", origin, (0, 0, tilt), own, m0, (m0*196, m0*10.24, m0*196), more, solid=solid)
     drive = lambda k, c, f, how="linear": f"float drive:{how}:physics:targetPosition = 0\nfloat drive:{how}:physics:stiffness = {num(k)}\nfloat drive:{how}:physics:damping = {num(c)}\nfloat drive:{how}:physics:maxForce = {num(f)}\n"
@@ -211,8 +211,8 @@ def landing(start="descent"):
     assert leg_gap(5.6) > 0.5, f"the cargo platform passes the legs by only {leg_gap(5.6):.2f} m"
     skip = lambda *who: "rel physics:filteredPairs = [" + ", ".join(f"<{W}/{w}>" for w in who) + "]\n"; H = W + "/Hoist"
     for n, sg in (("South", -1), ("North", 1)):      # door leaves: 250 kg each, turning round the ship's axis on a motor
-        b += part(f"Door{n}", "sliding_door", of_part("Leaf", f"door_{n.lower()}", f"Door{n}", origin, (0, 0, tilt), own, 250, (530, 190, 630), com=pol(4.5, -sg*19.5, 9.5))
-            + over("Joint", f"rel physics:body0 = <{S}>\npoint3f physics:localPos0 = {vec((0, 9.5, 0))}\npoint3f physics:localPos1 = {vec((0, 9.5, 0))}\n" + brake("angular", 2e6, 4e5, 1e5))
+        b += part(f"Door{n}", "sliding_door", of_part("Leaf", f"door_{n.lower()}", f"Door{n}", origin, (0, 0, tilt), own, 250, (530, 190, 630), com=pol(4.5, -sg*19.5, (DECK+LINTEL)/2))
+            + over("Joint", f"rel physics:body0 = <{S}>\npoint3f physics:localPos0 = {vec((0, (DECK+LINTEL)/2, 0))}\npoint3f physics:localPos1 = {vec((0, (DECK+LINTEL)/2, 0))}\n" + brake("angular", 2e6, 4e5, 1e5))
             + motor("Motor", travel=sg*0.7, speed=0.17, accel=0.12, rated=2300, friction=450, inertia=5300), track="curved")
     ropes = ""
     for i, (x, z) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1))):       # drawn 1 m long; the part's rope length stretches them
@@ -223,7 +223,7 @@ def landing(start="descent"):
     b += part("Hoist", "cargo_hoist", of_part("Gantry", "gantry", "Gantry", place((HOME, 0, 0)), (0, 0, tilt), own, 1500, (3000, 9000, 9000), com=(-2, LINTEL-0.5, 0))
         + of_part("Platform", "platform", "Platform", place((HOME, DECK+0.22, 0)), (0, 0, tilt), own, 1400, (2300, 4400, 2300), skip("Ship", "Hoist/Gantry"), solid=box("Deck", ((RAMP_X-PLAT[0]/2)/2, -0.1, 0), (PLAT[0]/2+RAMP_X, 0.2, PLAT[1]), grip) + ropes)
         + over("GantryJoint", f"rel physics:body0 = <{S}>\npoint3f physics:localPos0 = {vec((HOME, LINTEL-0.5, 0))}\npoint3f physics:localPos1 = {vec((0, LINTEL-0.5, 0))}\nfloat physics:upperLimit = 6.2\n" + brake("linear", 4e5, 6e4, 4e5))
-        + over("HoistJoint", f"point3f physics:localPos0 = {vec((0, DECK+0.22, 0))}\n" + brake("linear", 4e5, 6e4, 4e5))
+        + over("HoistJoint", f"point3f physics:localPos0 = {vec((0, DECK+0.22, 0))}\nfloat physics:lowerLimit = {num(-(DECK + STAND + 1))}\n" + brake("linear", 4e5, 6e4, 4e5))
         + motor("GantryMotor", travel=5.6, speed=0.8, accel=0.4, rated=5000, friction=450, inertia=1500+load)
         # The travel goes 20 cm further than the ground: there the winch goes slack.
         + motor("HoistMotor", travel=-(DECK + STAND - 0.32 + 0.2), speed=1.4, accel=0.5, rated=10500, weight=load*G, friction=300, inertia=load, lands_from=0.97) + motor("Ropes", rest_m=3.2))
@@ -259,7 +259,7 @@ def landing(start="descent"):
     b += volume("Dust", DUST, 170, 0, 26, {}, (px, gy, pz), inside=over("Soil", "".join(f"custom double parameters:{k} = {float(v)!r}\n" for k, v in soil.items()) + "".join(f"double inputs:{k}.connect = <{v}>\n" for k, v in feeds.items())), bound_m=170, top_m=26, scale=1)
     shots = dict(Main=24, Hull=13)
     b += prim("Xform", "Rig", xform((0, 0, 0)) + "".join(camera(n, f, (px+90, gy+12, pz+80), (px, gy+25, pz)) for n, f in shots.items())
-        + script("Show", "../scripts/show.rhai", f"custom double lunco:param:pad_x = {num(px)}\ncustom double lunco:param:pad_y = {num(gy)}\ncustom double lunco:param:pad_z = {num(pz)}\n"))
+        + script("Show", "../scripts/show.rhai", f"custom double lunco:param:pad_x = {num(px)}\ncustom double lunco:param:pad_y = {num(gy)}\ncustom double lunco:param:pad_z = {num(pz)}\ncustom double lunco:param:explained = 0.0\ncustom double lunco:param:trace = 0.0\n"))
     b += script("Mission", "../scripts/mission.rhai", "")
     b += prim("Camera", "Avatar", f"uniform bool lunco:avatar = true\ndouble3 lunco:cameraLookAt = {vec((px, gy+22, pz))}\nfloat focalLength = 24\nfloat2 clippingRange = (0.2, 4000000)\n" + xform((px+70, gy+10, pz+60)), ["LunCoCameraAPI", "LunCoAvatarAPI"], refs="@lunco://components/cameras/lunar_surface_camera.usda@</LunarSurfaceCamera>")
     doc = "A lunar Starship lands near Nobile crater at the Moon's south pole and does its first work there."

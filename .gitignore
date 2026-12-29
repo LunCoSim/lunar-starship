@@ -3,4 +3,11 @@
 __pycache__/
 target/
 *.log
-media/*.mp4
+# made by the tools: films, their raw takes and measurements, the narrator, subtitles, gas fields
+*.mp4
+*.part.mp4
+*-parts/
+*.csv
+*.srt
+media/voice/
+*.bin
