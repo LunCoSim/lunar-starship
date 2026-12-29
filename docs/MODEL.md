@@ -224,7 +224,7 @@ planners would choose it. The look follows
 So the hills are real, and so are the craters over 90 m wide on the 8 km map; a single smaller crater in the film need not be. Each leg stands on four
 small feet at the corners of its pad; ground between them may reach a little into the pad, as it would into loose soil. The ship's legs cannot level it:
 set down among craters, it leans 3° and rocks for half a minute, so the test of a moved landing point has even ground there too. On the landing point itself two
-opposite legs carry nearly all the weight (about 240 and 205 kN of 439, measured on the earlier version with six legs), because nothing in a rigid leg gives way so that the others take their
+opposite legs carry nearly all the weight (about 234 and 210 kN, for a weight of 439), because nothing in a rigid leg gives way so that the others take their
 share. The sum is right to 1 %; the load on a single leg is not to be used. The landing point is even, and the rover's way was laid between the craters, as planners would do with a real map.
 
 ## Time

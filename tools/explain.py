@@ -153,7 +153,7 @@ def _(p, f, t, i, T):
     y = p.para(LEFT, y, "Gas leaves the chamber through a throat where it reaches the speed of sound, then expands and speeds up in the bell.", 25, COL, seen(t, 0.8)) + 12
     p.formula(LEFT, y+30, "F  =  ṁ v_{e}  +  p_{e} A_{e}", seen(t, 3.5), 40); y = p.para(LEFT+20, y+76, "mass flow times exit speed, plus the pressure left at the exit times its area. In vacuum nothing pushes back.", 21, COL-20, seen(t, 4.2)) + 16
     y = p.facts(y+4, (("published", "300 bar in the chamber, exit 34 times the throat's area"), ("assumed", "Gas at 3600 K, and a throat of 23 cm"), ("computed", f"{n['F']/1e6:.2f} MN in vacuum, 346 s of specific impulse")), t, 7.5, 2.6, 23)
-    a = seen(t, 17.5); p.text(LEFT, y+18, "Set the unknown with a published number", 25, a, WHITE, "Medium"); p.para(LEFT, y+54, f"At sea level air pushes back on the exit. The throat is chosen so that the formula comes near the published 230 t there: {n['sea']/9806.65:.0f} t.", 23, COL, a)
+    a = seen(t, 17.5); p.text(LEFT, y+18, "Set the unknown with a published number", 25, a, WHITE, "Medium"); p.para(LEFT, y+54, f"We chose the throat so that thrust at sea level comes near the published 230 t. The formula gives {n['sea']/9806.65:.0f} t.", 23, COL, a)
     a = seen(t, 23); p.para(LEFT, y+136, "The descent needs 1.4 MN, so one Raptor at about 60 % is enough. Two could not throttle low enough.", 23, COL, a)
     # the nozzle, true to its area ratio
     cx, top, k = 1370, 170, 350.0; rt, re = n["throat"]/2*k, n["exit"]/2*k; L = 1.35*k
