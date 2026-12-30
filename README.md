@@ -72,7 +72,7 @@ export LUNCOSIM=/path/to/luncosim
 tools/test.sh                                           # moving parts run clear, and five cases: about five minutes
 tools/build.sh                                          # write the USD layers again after a change to tools/models.py or tools/build_scenes.py
 tools/shoot.sh landing out 9,33,41                      # stills at these seconds
-tools/film.sh raw.mp4 && tools/finish_film.py raw.mp4 film.mp4   # the whole film, 211 s, then the display, label and music
+tools/film.sh raw.mp4 && tools/finish_film.py raw.mp4 film.mp4   # the whole film, 196 s, as long as the music, then the display, label and music
 tools/make_ground.py                                    # make the terrain again from NASA's maps (fetches 160 MB)
 ```
 
