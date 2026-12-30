@@ -59,37 +59,16 @@ amount of soil blown away.
 
 ## Check and change it
 
-These tools need LunCoSim too, and Python 3 with NumPy and Pillow; the film also needs FFmpeg.
+These tools need LunCoSim too, and Python 3 with NumPy and Pillow.
 
 ```sh
 export LUNCOSIM=/path/to/luncosim
 tools/test.sh                                           # moving parts run clear, and five cases: about five minutes
 tools/build.sh                                          # write the USD layers again after a change to tools/models.py or tools/build_scenes.py
 tools/shoot.sh landing out 9,33,41                      # stills at these seconds
-tools/film.sh raw.mp4 && tools/finish_film.py raw.mp4 film.mp4   # the whole film, 196 s, as long as the music, then the display, label and music
 ```
 
-There is a second film, five minutes long, that explains how the landing is simulated: the equations, the data and the assumptions.
-A narrator can be added. It also needs pycairo and a C compiler:
-
-```sh
-tools/explain_take.sh land.mp4 57                                          # the landing from the side
-tools/explain_take.sh ground.mp4 160 3840x2160 surface                     # the work on the ground
-tools/nozzle_take.sh nozzle.mp4 24                                         # the gas inside the engine
-tools/dust/compare.sh gas                                                  # gas of one engine under the ship against the ring
-tools/explain.py land.mp4 ground.mp4 nozzle.mp4 gas explained.mp4                       # the film; SIZE=1280x720 QUICK=1 for a quick one
-tools/voiceover.py voice                                                   # the narrator; the words are in tools/voiceover.json
-VOICE=voice tools/explain.py land.mp4 ground.mp4 nozzle.mp4 gas explained.mp4           # the film with the narrator, and subtitles beside it
-```
-
-The voice is synthetic (MiniMax) and made through a LunCo service, for which `tools/voiceover.py` needs access. Without it, read the lines yourself and
-put them into the folder as `01.mp3`, `02.mp3` and so on; the script checks that they fit.
-
-Films, takes, measurements, voice and subtitles are not kept in this repository: the tools make them.
-
-The film is recorded at 3840 x 2160 and needs about 6 GB on the graphics card; for less, give the recording tools `1920x1080` and set `SIZE=1920x1080` for
-`tools/explain.py` and `tools/finish_film.py`. For the smoothest edges, set `camera_msaa` of the `high`
-profile to `"x4"` in LunCoSim's `assets/scripting/policy/render_quality_profiles.rhai`; it ships with `"x2"`.
+The films about this landing are made with tools that LunCo keeps with its films, not here.
 
 | Case | What it shows |
 |---|---|
