@@ -10,6 +10,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 def lines(): return json.loads((HERE/"voiceover.json").read_text())["lines"]
+def spoken(words):
+    """What the voice is sent: "say" in voiceover.json spells words so that it pronounces them right. Subtitles keep the real spelling."""
+    for written, say in json.loads((HERE/"voiceover.json").read_text()).get("say", {}).items(): words = words.replace(written, say)
+    return words
 def plan(folder):
     """(file, start in the film, length, words) of every line; stops when one runs into the next or over its chapter."""
     from explain import SCENES
@@ -41,6 +45,6 @@ def main(folder):
     out = Path(folder); out.mkdir(parents=True, exist_ok=True); tool = Path(os.environ.get("LUNCO_MARKETING", ""))/"pipeline"
     if os.environ.get("LUNCO_MARKETING"):
         sys.path.insert(0, str(tool)); import story; story.urllib.request.urlopen = patient(story.urllib.request.urlopen)
-        story.hd_voice({"beats": [{"id": f"{k+1:02d}", "line": words} for k, (_, _, words) in enumerate(lines())]}, None, out)
+        story.hd_voice({"beats": [{"id": f"{k+1:02d}", "line": spoken(words)} for k, (_, _, words) in enumerate(lines())]}, None, out)
     got = plan(out); print(f"{len(got)} lines, {sum(g[2] for g in got):.0f} s of speech")
 if __name__ == "__main__": main(sys.argv[1])

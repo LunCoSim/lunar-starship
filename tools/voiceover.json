@@ -1,4 +1,5 @@
 {"about": "What the narrator says in the teaching film: chapter, second of the chapter at which the line starts, words. tools/voiceover.py turns it into sound.",
+ "say": {"Modelica": "modelica"},
  "lines": [
 ["open", 0.8, "This is a simulation of Starship landing on the Moon, made in LunCoSim."],
 ["open", 6.5, "The ship slows down from eleven metres per second and touches down at zero point seven."],
