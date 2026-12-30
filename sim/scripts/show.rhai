@@ -114,6 +114,8 @@ fn explained_views() {
         DriveSide: #{ camera: main, eye_on: rover, orbit: #{ radius: 10.0, angle: 2.75, turn: 0.012, height: 1.4 }, look_on: rover, look: [2.6, 0.9, 0.0] },
         SetdownSide: #{ camera: main, eye_on: base, orbit: #{ radius: 9.5, angle: 2.75, turn: -0.01, height: 1.2 }, look_on: base, look: [1.6, 1.2, 0.0] },
         ArraySide: #{ camera: main, eye_on: base, orbit: #{ radius: 27.0, angle: 3.40, turn: -0.004, height: 1.8 }, look_on: base, look: [6.8, 4.9, -1.8] },
+        // Into the open garage, for the collision shape that is laid over the ship.
+        ShipSide: #{ camera: main, orbit: #{ center: [10.9, 0.0, 13.0], radius: 92.0, angle: 2.27, turn: -0.006, height: 8.0 }, look: [10.9, 25.0, 13.0] },
         Site: #{ camera: main, orbit: #{ center: [36.0, 0.0, -4.0], radius: 106.0, angle: 2.75, turn: 0.004, height: 7.0, rise: 0.2 }, look: [38.0, 24.0, -4.0] },
     }
 }
@@ -123,7 +125,7 @@ fn explained_cuts() {
         #{ view: "Side", steps: ["descent"], when: [[phase, "<", 1.5]] }, #{ view: "Descend", steps: ["descent"] }, #{ view: "Legs", steps: ["landed"] },
         #{ view: "GarageSide", steps: ["doors", "gantry"] }, #{ view: "HoistSide", steps: ["hoist"] }, #{ view: "RampSide", steps: ["ramp", "released"] },
         #{ view: "RampSide", steps: ["drive"], to: 7.0 }, #{ view: "DriveSide", steps: ["drive"] }, #{ view: "SetdownSide", steps: ["arrived", "pallet"] },
-        #{ view: "ArraySide", steps: ["clear", "array"] }, #{ view: "Site" },
+        #{ view: "ArraySide", steps: ["clear", "array"] }, #{ view: "ShipSide", steps: ["done"], to: 8.5 }, #{ view: "Site" },
     ]
 }
 fn traced(v) { let out = ""; for x in v { out += " " + x; } out }

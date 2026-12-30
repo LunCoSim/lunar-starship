@@ -22,6 +22,7 @@ From a command line, in this folder:
 ```sh
 luncosim --twin .                                       # the whole mission, from the descent
 luncosim --scene sim/scenes/surface.usda                # starts on the ground, before the garage opens
+luncosim --scene sim/scenes/nozzle.usda                 # the gas starting inside an engine cut open
 ```
 
 The panel shows the flight and the work on the ground, and switches cameras: *Film* cuts by itself, *Free* lets you
@@ -68,24 +69,25 @@ These tools need LunCoSim too, and Python 3 with NumPy and Pillow; the film also
 
 ```sh
 export LUNCOSIM=/path/to/luncosim
-tools/test.sh                                           # moving parts run clear, and four cases: two to four minutes
+tools/test.sh                                           # moving parts run clear, and five cases: about five minutes
 tools/build.sh                                          # write the USD layers again after a change to tools/models.py or tools/build_scenes.py
 tools/shoot.sh landing out 9,33,41                      # stills at these seconds
 tools/film.sh raw.mp4 && tools/finish_film.py raw.mp4 film.mp4   # the whole film, 211 s, then the display, label and music
 tools/make_ground.py                                    # make the terrain again from NASA's maps (fetches 160 MB)
 ```
 
-There is a second film that explains the model: the assumptions, the equations and the forces, drawn as arrows where the simulation
-measured them. A narrator can be added. It also needs pycairo and a C compiler:
+There is a second film, five minutes long: a landing that crashes, the one number that did it, and how the simulation gets from one to the other.
+A narrator can be added. It also needs pycairo and a C compiler:
 
 ```sh
-tools/explain_take.sh land.mp4 57                                          # the landing from the side, with every force
+tools/explain_take.sh land.mp4 57                                          # the landing from the side
 tools/explain_take.sh ground.mp4 160 3840x2160 surface                     # the work on the ground
 tools/explain_take.sh hard.mp4 42 3840x2160 tests/verify_hard_landing      # the landing that must fail
+tools/nozzle_take.sh nozzle.mp4 24                                         # the gas inside the engine
 tools/dust/compare.sh gas                                                  # gas of one engine under the ship against the ring
-tools/explain.py land.mp4 ground.mp4 hard.mp4 gas explained.mp4                       # the film; SIZE=1280x720 QUICK=1 for a quick one
+tools/explain.py land.mp4 ground.mp4 hard.mp4 nozzle.mp4 gas explained.mp4                       # the film; SIZE=1280x720 QUICK=1 for a quick one
 tools/voiceover.py voice                                                   # the narrator; the words are in tools/voiceover.json
-VOICE=voice tools/explain.py land.mp4 ground.mp4 hard.mp4 gas explained.mp4           # the film with the narrator, and subtitles beside it
+VOICE=voice tools/explain.py land.mp4 ground.mp4 hard.mp4 nozzle.mp4 gas explained.mp4           # the film with the narrator, and subtitles beside it
 ```
 
 The voice is synthetic (MiniMax) and made through a LunCo service, for which `tools/voiceover.py` needs access. Without it, read the lines yourself and
@@ -101,6 +103,7 @@ profile to `"x4"` in LunCoSim's `assets/scripting/policy/render_quality_profiles
 | SoftLanding | under 1 m/s, within 2 m, upright, at rest, propellant left |
 | DivertedLanding | the same with the aim point moved 40 m before the braking burn |
 | HardLandingIsFound | with a quarter of the landing thrust the ship hits at 14 m/s, and the check says so |
+| NozzleMatchesFormula | gas solved slice by slice through the engine gives the thrust of the formula the ship flies with, within 1.5 % |
 | SurfaceOperations | hoist and drive without tipping, wheels that travel without a jump, a gentle set-down, a mast that stands straight, cells on the Sun and at least 10 kW |
 
 `.usda` files are generated: change `tools/models.py` (shapes) and `tools/build_scenes.py` (bodies, motors, scenes), not the files.

@@ -115,6 +115,7 @@ MATS = dict(
     Band=shaded("Band", "cells", radius_m=R, cell_m=0.2, per_panel=6.0, seam_m=0.05), Cells=shaded("Cells", "cells", cell_m=0.16, per_panel=5.0),
     Room=made("Room", (0.50, 0.51, 0.53), 0.1, 0.6), Safety=made("Safety", (0.80, 0.36, 0.02), 0.0, 0.5, 0.7), Cloth=made("Cloth", (0.09, 0.10, 0.12), 0.0, 0.9, 0.5, 0.9), Glass=surface("Glass", (0.01, 0.014, 0.02), 0.0, 0.08),
     Body=made("Body", (0.72, 0.72, 0.70), rough=0.45, wear=0.4, dust=0.55, dust_y=0.75), Under=made("Under", (0.16, 0.17, 0.18), 0.5, 0.5, dust=0.6, dust_y=0.8), Weave=shaded("Weave", "weave"), Tread=made("Tread", (0.33, 0.33, 0.34), 0.7, 0.5, 0.9, 0.5),
+    HotGas=shaded("HotGas", "hot_gas", chamber_m=0.45, bell_m=1.70, luminance=9000.0, **{f"glow{k:02d}": 300.0 for k in range(1, 25)}),
     Lamp=emissive("Lamp", (1.0, 0.86, 0.66), 8000.0), Window=emissive("Window", (1.0, 0.8, 0.5), 3500.0), Screen=emissive("Screen", (0.35, 0.75, 1.0), 2500.0), Blue=emissive("Blue", (0.25, 0.6, 1.0), 7000.0), RedLamp=emissive("RedLamp", (1.0, 0.05, 0.03), 20000.0), GreenLamp=emissive("GreenLamp", (0.05, 1.0, 0.25), 20000.0))
 def mats(P, *names): return looks(P, *(MATS[n] for n in names))
 
@@ -169,6 +170,53 @@ def leg(k, a):
     pad.lathe([(E, y+0.40), (0.34, y+0.40), (0.42, y+0.32)], 36, at=at); pad.lathe([(0.42, y+0.32), (0.85, y+0.17), (1.05, y+0.20)], 36, at=at); pad.lathe([(1.05, y+0.20), (1.10, y+0.16), (1.02, y+0.05), (0.8, y), (E, y)], 36, at=at)
     ribs = k("PadRibs", "Strut")
     for q in range(8): d = pol(1, 45*q); ribs.beam((at[0]+0.36*d[0], y+0.30, at[1]+0.36*d[2]), (at[0]+0.94*d[0], y+0.21, at[1]+0.94*d[2]), 0.035, 0.14)
+
+# ---------------------------------------------------------------- a Raptor cut open: throat at Y = 0, gas downwards, the near half taken away
+NOZZLE = dict(throat=0.234, ratio=34.34, chamber=0.45, bell=1.70)               # as in NozzleFlow.mo
+def nozzle_r(x):
+    """Inner radius `x` metres behind the throat: the wall NozzleFlow.mo has."""
+    rt = NOZZLE["throat"]/2
+    if x < 0: c = min(1, -x/0.30); return rt*(1 + 0.6*c*c*(3-2*c))
+    b = min(1, x/NOZZLE["bell"]); return rt*(1 + (math.sqrt(NOZZLE["ratio"])-1)*(1.75*b - 0.75*b*b)*(1 - math.exp(-x/0.04)))
+def nozzle():
+    k = Parts(); xs = [-NOZZLE["chamber"] + NOZZLE["chamber"]*i/16 for i in range(16)] + [NOZZLE["bell"]*(i/60)**1.5 for i in range(61)]; wall = lambda x: 0.030 - 0.012*max(0, x)/NOZZLE["bell"]; back = (math.pi, 2*math.pi)
+    k("Gas", "HotGas", True).lathe([(nozzle_r(x), -x) for x in xs], 72, *back); k("Shell", "Steel", True).lathe([(nozzle_r(x)+wall(x), -x) for x in reversed(xs)], 72, *back)
+    cut = k("Cut", "White")
+    for s in (-1, 1):                # the faces of the saw cut
+        pts = [(s*(nozzle_r(x) + w), -x, 0.0) for x in xs for w in (0, wall(x))]; n = len(xs); cut.add(pts, [[2*i, 2*i+1, 2*i+3, 2*i+2] for i in range(n-1)])
+    top = NOZZLE["chamber"]; r = nozzle_r(-top)
+    cut.add([(-r-0.03, top, 0.0), (r+0.03, top, 0.0), (r+0.03, top+0.05, 0.0), (-r-0.03, top+0.05, 0.0)], [[0, 1, 2, 3]])
+    head = k("Head", "Steel", True); head.lathe([(r+0.03, top), (r+0.03, top+0.05)], 48, *back); head.lathe([(r+0.03, top+0.05), (E, top+0.05)], 48, *back); k("Injector", "Copper", True).lathe([(E, top), (r, top)], 48, *back)
+    hoops = k("Hoops", "Alloy", True)
+    for x in (0.25, 0.5, 0.8, 1.15, 1.67): r = nozzle_r(x)+wall(x)-0.004; hoops.lathe([(r, -x-0.02), (r+0.03, -x-0.012), (r+0.03, -x+0.012), (r, -x+0.02)], 72, *back)
+    return layer("Nozzle", prim("Xform", "Nozzle", k.model("/Nozzle")), "The engine of NozzleFlow.mo, cut open. Throat at Y = 0, the gas flows down.")
+
+def ship_solids():
+    """What the contact solver has of the ship: convex pieces that follow the drawn hull. [(name, points, edges)] and [(name, from, to, radius)].
+    The garage is a real room: floor, ceiling and a wall round the back, open at the door."""
+    def rings(rows, a0=0.0, a1=360.0, n=24, inner=None):
+        """Points of a turned piece, row by row (radius, height), and the edges worth drawing."""
+        whole = a1-a0 > 359; m = n if whole else n+1; pts, edges = [], []
+        for r, y in rows: pts += [pol(r, a0+(a1-a0)*j/n, y) for j in range(m)]
+        for i in range(len(rows)): edges += [(i*m+j, i*m+(j+1) % m) for j in range(n)]
+        for i in range(len(rows)-1): edges += [(i*m+j, (i+1)*m+j) for j in range(0, m, max(1, n//8))]
+        return pts, edges
+    out = [("Tank", *rings([(R, B), (R, DECK)]))]
+    heights = [LINTEL, SHOULDER] + [SHOULDER+(TOP-SHOULDER)*q for q in (0.2, 0.4, 0.58, 0.74, 0.87, 0.96)]
+    out.append(("Nose", *rings([(ogive(y), y) for y in heights] + [(0.05, TOP)])))
+    n = 8; a0, step = DOOR, (360-2*DOOR)/n
+    for i in range(n):               # the garage's wall, in eight bent plates
+        a, b = a0+step*i, a0+step*(i+1); pts = [pol(r, q, y) for y in (DECK, LINTEL) for r in (4.32, R) for q in (a, (a+b)/2, b)]
+        out.append((f"Garage{i}", pts, [(3, 4), (4, 5), (9, 10), (10, 11), (3, 9), (5, 11)]))
+    for i in range(3):
+        x, _, z = pol(1.05, 90+120*i); u, _, w = pol(2.85, 30+120*i)
+        for name, x, z, y, r, l in ((f"Raptor{i}", x, z, B-0.35, 0.65, 0.35), (f"RaptorVac{i}", u, w, B-0.95, 1.18, 0.95)):
+            pts, edges = rings([(r, y), (r*0.8, y+l)], n=12); out.append((name, [(q[0]+x, q[1], q[2]+z) for q in pts], edges))
+    bars = []
+    for i, a in enumerate(LEG_AT):   # the same places as in leg()
+        foot, hip = pol(8.4, a, -STAND+0.62), pol(R+0.22, a, -10.2); knee = lerp(hip, foot, 0.60); bars += [(f"Leg{i}", hip, knee, 0.32), (f"Piston{i}", knee, foot, 0.20)]
+        bars += [(f"Brace{i}{'ab'[k]}", pol(R+0.05, a+q, B+0.75), lerp(hip, foot, 0.80), 0.12) for k, q in enumerate((-15, 15))]
+    return out, bars
 
 def ship():
     P = "/Ship"; k = Parts(); lo, hi = rad(DOOR), rad(360 - DOOR)

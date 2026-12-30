@@ -1,0 +1,24 @@
+#usda 1.0
+(
+    defaultPrim = "Nozzle"
+    doc = "Test: the gas of the nozzle against the formula the lander flies with."
+    metersPerUnit = 1.0
+    upAxis = "Y"
+)
+
+def Xform "Nozzle" (
+    prepend references = @../nozzle.usda@
+)
+{
+    def Scope "Verification"
+    {
+        def Scope "Observer" (
+            prepend apiSchemas = ["LunCoProgramAPI"]
+        )
+        {
+            uniform token info:implementationSource = "sourceAsset"
+            uniform asset info:sourceAsset = @../../scripts/tests/verify_nozzle.rhai@
+            uniform bool lunco:program:realtimeSafe = false
+        }
+    }
+}

@@ -1,0 +1,171 @@
+#usda 1.0
+(
+    defaultPrim = "Nozzle"
+    doc = "The gas starts to flow through a Raptor cut open. One second here is a millisecond of the gas."
+    metersPerUnit = 1.0
+    upAxis = "Y"
+)
+
+def Xform "Nozzle"
+{
+    def LunCoEnvironment "Environment"
+    {
+        float lunco:env:exposureEv100 = 12.2
+        def DomeLight "Fill" (
+            prepend apiSchemas = ["LunCoDomeAPI"]
+        )
+        {
+            float inputs:intensity = 2200.0
+            color3f inputs:color = (0.8, 0.88, 1.0)
+            bool lunco:dome:skybox = false
+        }
+    }
+    def DistantLight "Key" (
+        prepend apiSchemas = ["ShadowAPI"]
+    )
+    {
+        float inputs:intensity = 60000
+        float inputs:angle = 1.0
+        double3 xformOp:rotateXYZ = (-35.0, 28.0, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:rotateXYZ"]
+    }
+    def Xform "Engine" (
+        prepend references = @../components/nozzle.usda@</Nozzle>
+    )
+    {
+        over "Gas"
+        {
+            custom double inputs:glow01 = 300
+            double inputs:glow01.connect = </Nozzle/Flow.outputs:glow01>
+            custom double inputs:glow02 = 300
+            double inputs:glow02.connect = </Nozzle/Flow.outputs:glow02>
+            custom double inputs:glow03 = 300
+            double inputs:glow03.connect = </Nozzle/Flow.outputs:glow03>
+            custom double inputs:glow04 = 300
+            double inputs:glow04.connect = </Nozzle/Flow.outputs:glow04>
+            custom double inputs:glow05 = 300
+            double inputs:glow05.connect = </Nozzle/Flow.outputs:glow05>
+            custom double inputs:glow06 = 300
+            double inputs:glow06.connect = </Nozzle/Flow.outputs:glow06>
+            custom double inputs:glow07 = 300
+            double inputs:glow07.connect = </Nozzle/Flow.outputs:glow07>
+            custom double inputs:glow08 = 300
+            double inputs:glow08.connect = </Nozzle/Flow.outputs:glow08>
+            custom double inputs:glow09 = 300
+            double inputs:glow09.connect = </Nozzle/Flow.outputs:glow09>
+            custom double inputs:glow10 = 300
+            double inputs:glow10.connect = </Nozzle/Flow.outputs:glow10>
+            custom double inputs:glow11 = 300
+            double inputs:glow11.connect = </Nozzle/Flow.outputs:glow11>
+            custom double inputs:glow12 = 300
+            double inputs:glow12.connect = </Nozzle/Flow.outputs:glow12>
+            custom double inputs:glow13 = 300
+            double inputs:glow13.connect = </Nozzle/Flow.outputs:glow13>
+            custom double inputs:glow14 = 300
+            double inputs:glow14.connect = </Nozzle/Flow.outputs:glow14>
+            custom double inputs:glow15 = 300
+            double inputs:glow15.connect = </Nozzle/Flow.outputs:glow15>
+            custom double inputs:glow16 = 300
+            double inputs:glow16.connect = </Nozzle/Flow.outputs:glow16>
+            custom double inputs:glow17 = 300
+            double inputs:glow17.connect = </Nozzle/Flow.outputs:glow17>
+            custom double inputs:glow18 = 300
+            double inputs:glow18.connect = </Nozzle/Flow.outputs:glow18>
+            custom double inputs:glow19 = 300
+            double inputs:glow19.connect = </Nozzle/Flow.outputs:glow19>
+            custom double inputs:glow20 = 300
+            double inputs:glow20.connect = </Nozzle/Flow.outputs:glow20>
+            custom double inputs:glow21 = 300
+            double inputs:glow21.connect = </Nozzle/Flow.outputs:glow21>
+            custom double inputs:glow22 = 300
+            double inputs:glow22.connect = </Nozzle/Flow.outputs:glow22>
+            custom double inputs:glow23 = 300
+            double inputs:glow23.connect = </Nozzle/Flow.outputs:glow23>
+            custom double inputs:glow24 = 300
+            double inputs:glow24.connect = </Nozzle/Flow.outputs:glow24>
+        }
+    }
+    def Scope "Flow" (
+        prepend apiSchemas = ["LunCoProgramAPI"]
+    )
+    {
+        uniform token info:implementationSource = "sourceAsset"
+        uniform asset info:sourceAsset = @../models/NozzleFlow.mo@
+        double outputs:thrust_exit_n
+        double outputs:thrust_wall_n
+        double outputs:flow_kgs
+        double outputs:chamber_bar
+        double outputs:exit_mps
+        double outputs:exit_bar
+        double outputs:gas_ms
+        double outputs:glow01
+        double outputs:glow02
+        double outputs:glow03
+        double outputs:glow04
+        double outputs:glow05
+        double outputs:glow06
+        double outputs:glow07
+        double outputs:glow08
+        double outputs:glow09
+        double outputs:glow10
+        double outputs:glow11
+        double outputs:glow12
+        double outputs:glow13
+        double outputs:glow14
+        double outputs:glow15
+        double outputs:glow16
+        double outputs:glow17
+        double outputs:glow18
+        double outputs:glow19
+        double outputs:glow20
+        double outputs:glow21
+        double outputs:glow22
+        double outputs:glow23
+        double outputs:glow24
+    }
+    def Scope "Formula" (
+        prepend apiSchemas = ["LunCoProgramAPI"]
+    )
+    {
+        uniform token info:implementationSource = "sourceAsset"
+        uniform asset info:sourceAsset = @../models/LandingEngines.mo@
+        double inputs:phase = 0.0
+        double outputs:force_x
+        double outputs:force_y
+        double outputs:force_z
+        double outputs:torque_x
+        double outputs:torque_y
+        double outputs:torque_z
+        double outputs:mass_kg
+        double outputs:inertia_long_kgm2
+        double outputs:inertia_roll_kgm2
+        double outputs:propellant_kg
+        double outputs:thrust_n
+        double outputs:raptor_level
+        double outputs:landing_level
+        double outputs:gravity_free_g
+        double outputs:raptor_light
+        double outputs:landing_light
+        double outputs:raptor_thrust_n
+        double outputs:ring_thrust_n
+        double outputs:raptor_exit_mps
+        double outputs:ring_exit_mps
+        double outputs:raptor_spread
+        double outputs:ring_spread
+        double outputs:legs_n
+        double outputs:raptor_isp_s
+        double outputs:ring_isp_s
+        double outputs:raptor_full_n
+        double outputs:landing_n
+    }
+    def Camera "Main" (
+        prepend apiSchemas = ["LunCoCameraAPI"]
+    )
+    {
+        float focalLength = 24.0
+        float2 clippingRange = (0.2, 4000000)
+        double3 lunco:cameraLookAt = (-1.0, -0.62, 0.0)
+        double3 xformOp:translate = (-1.0, -0.62, 4.4)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+    }
+}

@@ -33,3 +33,9 @@ name = "LunarStarship::SurfaceOperations"
 scene = "sim/scenes/tests/verify_operations.usda"
 script = "sim/scripts/tests/verify_operations.rhai"
 verdict_channel = "LUNAR_OPERATIONS"
+
+[[verification.cases]]
+name = "LunarStarship::NozzleMatchesFormula"
+scene = "sim/scenes/tests/verify_nozzle.usda"
+script = "sim/scripts/tests/verify_nozzle.rhai"
+verdict_channel = "NOZZLE_FLOW"

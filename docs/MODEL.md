@@ -38,6 +38,21 @@ The descent starts 2 km up. The long braking burn from orbit before it, on all e
 Thrust is worked out from the gas: chamber pressure, throat, nozzle and temperature, by isentropic flow
 (`LandingEngines.mo`).
 
+**The formula is checked against simulated gas.** `NozzleFlow.mo`, in the scene `sim/scenes/nozzle.usda`, splits the Raptor's chamber and bell into
+48 slices and balances mass, momentum and energy in each, a thousand times slower than life. It has no formula for thrust and is not told where the
+gas reaches the speed of sound. Once the flow is steady (after 5 ms of the gas's own time):
+
+| | Simulated gas | Formula |
+|---|---|---|
+| Thrust, before the 3 % the real nozzle loses | 2.47 MN | 2.455 MN |
+| Speed at the exit | 3,318 m/s | 3,315 m/s |
+| Speed of sound reached | at the throat, within 1 cm | at the throat |
+
+The pressure on injector and walls adds up to the same thrust as the momentum that leaves; 0.84 MN of it, a third, comes from the bell. What it leaves out: the gas
+is the same across each slice, it does not burn or change its make-up on the way, and there is no friction or heat lost at the wall. The chamber length, the bell's length (1.7 m)
+and its curve are assumed; they hardly change the thrust. The start in 3 ms is for show: a real engine takes much longer. The test `NozzleMatchesFormula` keeps the two within 1.5 %.
+The colours show the temperature on a scale chosen for the eye.
+
 | | Raptor | Landing engines |
 |---|---|---|
 | Number, place | 1 lit, at the base, 1.05 m beside the axis | 24, behind openings in a black band round the hull, 32.9 m above the ground |
@@ -64,6 +79,12 @@ of solar cells, six legs and the door below the engines. The band sits 60 % of t
 Assumed: the number and size of the openings, the size of the door, and the leg's reach of 8.4 m from the axis. The solar arrays
 of the ship are not shown, because the new pictures do not show them either. The legs stand 90° apart: the cargo platform passes
 between two of them with 0.78 m to spare, and `build_scenes.py` stops when it is less than half a metre.
+
+**What the ship is to the contact solver** is written by `ship_solids()` in `tools/models.py`: 48 solid pieces that follow the drawn hull. Tank and nose are turned hulls, the garage
+is eight wall plates round a real room that is open at the door, and there are six engine bells, 16 struts and the 16 small feet. Until December 2026 it was one capsule, which
+closed the garage and left out engines and legs. The landings come out the same, because only the feet touch the ground. The ship and the cargo gear that runs
+on it still do not collide with each other: joints and motors hold the gear, and the test's overlap check watches that nothing passes through anything.
+
 Hull seams are 1.83 m apart, as on Starships built so far.
 Everything else you see on the ship, the garage, the rover and the station is a plausible design of our own. Patterns
 such as seams, solar cells and the wire of the tyres are drawn by shaders that average them over each pixel, so they do

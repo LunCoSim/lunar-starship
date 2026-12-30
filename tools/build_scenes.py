@@ -12,7 +12,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from usd import ROOT, Mesh, Sim, indent, layer, num, prim, vec, xform   # noqa: E402
-from models import (ARM_IN, B, DECK, FOOT0, HALF, HEAD0, HOME, JET_R, JET_Y, JETS, LEG_AT, LINTEL, leg_gap, ogive, PLAT, R, RAMP_KG, RAMP_L, RAMP_X, ROPE, RCS, SOCKET, STAGES, STAGE_H, STAGE_UP, STAND,   # noqa: E402
+from models import (ARM_IN, B, DECK, FOOT0, HALF, HEAD0, HOME, JET_R, JET_Y, JETS, LEG_AT, LINTEL, leg_gap, ogive, PLAT, R, RAMP_KG, RAMP_L, RAMP_X, ROPE, RCS, ship_solids, nozzle, SOCKET, STAGES, STAGE_H, STAGE_UP, STAND,   # noqa: E402
     STATION_AT, TOP, WHEEL, WING, WING_L, door, fork, gantry, mats, platform, pol, rad, ramp, rover_arm, rover_body, rover_struts, rover_wheel, ship, station, tube)
 
 # ---------------------------------------------------------------- the site
@@ -75,7 +75,7 @@ def station_bodies(W, spot, r, v, grip, skip):
     return b + program("Station", "PowerMast", dict(sun_azimuth_deg=SUN_AZ, stage_m=STAGE_UP, length_m=WING_L, area_m2=2*WING*WING_L), {"lower": 0, "withdraw": 0, "deploy": 0}, wires)
 
 # ---------------------------------------------------------------- the scene
-def outputs(model): return re.findall(r"^  output Real (\w+)", (ROOT/f"sim/models/{model}.mo").read_text(), re.M)
+def outputs(model): return re.findall(r"^  output Real (\w+)\b(?!\[)", (ROOT/f"sim/models/{model}.mo").read_text(), re.M)
 def program(name, model, parameters=None, inputs=None, wires=None):
     b = f'uniform token info:implementationSource = "sourceAsset"\nuniform asset info:sourceAsset = @../models/{model}.mo@\n'
     for k, v in (parameters or {}).items(): b += f"custom double parameters:{k} = {float(v)!r}\n"
@@ -119,6 +119,17 @@ def part(name, file, inside, **variants):
 def of_part(*a, **k): return re.sub(r'^def Xform "', 'over "', body(*a, **k), count=1)          # a body of the part, with the twin's place, mass and shape
 def motor(name, **numbers): return over(name, "".join(f"custom double parameters:{k} = {float(v)!r}\n" for k, v in numbers.items()))
 def brake(how, k, c, f): return f"float drive:{how}:physics:stiffness = {num(k)}\nfloat drive:{how}:physics:damping = {num(c)}\nfloat drive:{how}:physics:maxForce = {num(f)}\n"
+
+def hull_contact():
+    """The ship's collision shape: LunCoSim makes a convex hull of each piece's points and a capsule of each strut."""
+    hulls, bars = ship_solids(); b = ""; hidden = 'token visibility = "invisible"\nbool physics:collisionEnabled = true\n'
+    for name, pts, _ in hulls:       # the surface only names the points; the solver takes their convex hull
+        n = len(pts); b += prim("Mesh", name, 'uniform token purpose = "proxy"\nuniform token subdivisionScheme = "none"\nuniform token physics:approximation = "convexHull"\n' + hidden
+            + "point3f[] points = [" + ", ".join(vec([round(c, 4) for c in q]) for q in pts) + "]\n" + f"int[] faceVertexCounts = [{', '.join(['3']*(n-2))}]\nint[] faceVertexIndices = [{', '.join(f'{k}, {k+1}, {k+2}' for k in range(n-2))}]\n", ["PhysicsCollisionAPI", "PhysicsMeshCollisionAPI"])
+    for name, p, q, r in bars:
+        d = [q[i]-p[i] for i in range(3)]; long = math.hypot(*d); d = [c/long for c in d]; k = [d[2], 0.0, -d[0]]; w = 1 + d[1]; m = math.sqrt(w*w + k[0]**2 + k[2]**2) or 1      # turns +Y into d
+        b += prim("Capsule", name, f'uniform token axis = "Y"\ndouble radius = {num(r)}\ndouble height = {num(round(long, 4))}\n' + hidden + f"double3 xformOp:translate = {vec([round((p[i]+q[i])/2, 4) for i in range(3)])}\nquatd xformOp:orient = ({w/m:.6f}, {k[0]/m:.6f}, 0, {k[2]/m:.6f})\n" + 'uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]\n', ["PhysicsCollisionAPI"])
+    return prim("Scope", "HullContact", b)
 
 TILT, PLAN = 41.3, dict(coast=3.5, burn=30.0, vx=62.0, vy=-104.1, gate=60.0, gate_speed=9.0)
 RAPTOR_Y = B - 0.5
@@ -182,7 +193,7 @@ def landing(start="descent"):
     S = W + "/Ship"; g, e = f"{S}/Guidance.outputs:", f"{S}/Engines.outputs:"
     more = sensed(True) + "".join(f"custom double inputs:{k}_{a}.connect = <{e}{k}_{a}>\n" for k in ("force", "torque") for a in "xyz")
     more += f"custom double inputs:mass.connect = <{e}mass_kg>\n" + "".join(f"custom double inputs:inertia_{a}.connect = <{e}inertia_{n}_kgm2>\n" for a, n in (("xx", "long"), ("yy", "roll"), ("zz", "long")))
-    solid = prim("Capsule", "HullContact", f'uniform token axis = "Y"\ndouble radius = 4.4\ndouble height = {num(TOP-B-8.8)}\ntoken visibility = "invisible"\nbool physics:collisionEnabled = true\n' + xform((0, (TOP+B)/2, 0)), ["PhysicsCollisionAPI"])
+    solid = hull_contact()
     # Each pad stands on four feet at its corners: over fine ground a flat plate touches a thousand triangles at once, which
     # slows the simulation six times and holds no better. A bump between the feet may reach into the pad, as into loose soil.
     for i, a in enumerate(LEG_AT):
@@ -265,6 +276,17 @@ def landing(start="descent"):
     doc = "A lunar Starship lands near Nobile crater at the Moon's south pole and does its first work there."
     return layer("Landing", prim("Xform", "Landing", b, ["LunCoAnchorAPI", "LunCoEpochAPI"]), doc)
 
+def engine():
+    """The gas inside one Raptor, a thousand times slower: NozzleFlow.mo beside the engine model the lander flies with."""
+    W = "/Nozzle"; glow = "".join(f"custom double inputs:glow{k:02d} = 300\ndouble inputs:glow{k:02d}.connect = <{W}/Flow.outputs:glow{k:02d}>\n" for k in range(1, 25))
+    b = prim("LunCoEnvironment", "Environment", "float lunco:env:exposureEv100 = 12.2\n" + prim("DomeLight", "Fill", "float inputs:intensity = 2200.0\ncolor3f inputs:color = (0.8, 0.88, 1.0)\nbool lunco:dome:skybox = false\n", ["LunCoDomeAPI"]))
+    b += prim("DistantLight", "Key", "float inputs:intensity = 60000\nfloat inputs:angle = 1.0\n" + xform(None, (-35, 28, 0)), ["ShadowAPI"])
+    b += prim("Xform", "Engine", over("Gas", glow), refs="@../components/nozzle.usda@</Nozzle>")
+    b += program("Flow", "NozzleFlow") + program("Formula", "LandingEngines", None, {"phase": 0})
+    b += camera("Main", 24, NOZZLE_EYE, NOZZLE_LOOK)
+    return layer("Nozzle", prim("Xform", "Nozzle", b), "The gas starts to flow through a Raptor cut open. One second here is a millisecond of the gas.")
+NOZZLE_EYE, NOZZLE_LOOK = (-1.0, -0.62, 4.4), (-1.0, -0.62, 0.0)          # as in explain.py
+
 def test(base, file, doc, changes=None, extra=""):
     """A test scene: `base` with an observer, and other parameters for one program of the ship."""
     over = "".join(prim("", name, "".join(f"custom double parameters:{k} = {float(v)!r}\n" for k, v in new.items()), over=True) for name, new in (changes or {}).items())
@@ -278,11 +300,13 @@ def divert():
 LAYERS = {"sim/components/ship.usda": ship, "sim/components/gantry.usda": gantry, "sim/components/platform.usda": platform, "sim/components/ramp.usda": ramp, "sim/components/station.usda": station, "sim/components/fork.usda": fork,
     "sim/components/rover_body.usda": rover_body, "sim/components/rover_wheel.usda": rover_wheel, "sim/components/rover_arm.usda": rover_arm,
     "sim/components/door_south.usda": lambda: door("DoorSouth", 1), "sim/components/door_north.usda": lambda: door("DoorNorth", -1),
-    "sim/scenes/landing.usda": landing, "sim/scenes/surface.usda": lambda: landing("ground")}
+    "sim/scenes/landing.usda": landing, "sim/scenes/surface.usda": lambda: landing("ground"),
+    "sim/components/nozzle.usda": nozzle, "sim/scenes/nozzle.usda": engine}
 TESTS = {"sim/scenes/tests/verify_landing.usda": lambda: test("landing", "verify_landing", "Test: the landing as planned."),
     "sim/scenes/tests/verify_divert.usda": divert,
     "sim/scenes/tests/verify_hard_landing.usda": lambda: test("landing", "verify_landing", "Test: landing engines with a quarter of their thrust. The ship must be found to land hard.", {"Engines": dict(ring_pc_pa=0.625e6)}, "custom double lunco:param:expect_hard = 1.0\n"),
-    "sim/scenes/tests/verify_operations.usda": lambda: test("surface", "verify_operations", "Test: unloading, driving and power.", None)}
+    "sim/scenes/tests/verify_operations.usda": lambda: test("surface", "verify_operations", "Test: unloading, driving and power.", None),
+    "sim/scenes/tests/verify_nozzle.usda": lambda: layer("Nozzle", prim("Xform", "Nozzle", prim("Scope", "Verification", script("Observer", "../../scripts/tests/verify_nozzle.rhai")), refs="@../nozzle.usda@"), "Test: the gas of the nozzle against the formula the lander flies with.")}
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0]); ap.add_argument("--api", type=int); ap.add_argument("--print", dest="show"); ap.add_argument("--only", default=""); a = ap.parse_args()

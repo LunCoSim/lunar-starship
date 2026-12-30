@@ -25,7 +25,7 @@ model LandingEngines
   parameter Real landing_min = 0.1 "Their lowest throttle";
   parameter Real landing_arm_m = 4.6 "Radius of their ring (m)";
   parameter Real leg_below_m = 32.85 "Pads below the landing engines (m)";
-  parameter Real leg_area_m2 = 27 "Six pads and their struts, seen from above (m2)";
+  parameter Real leg_area_m2 = 27 "Pads and struts seen from above (m2); measured on the earlier six legs, so too much rather than too little";
   parameter Real rcs_nm = 1.5e6 "Largest torque of the attitude thrusters (N.m)";
   parameter Real dry_kg = 257000 "Ship 120 t, propellant to fly home 136 t, supplies 1 t; rover and hoist are bodies of their own (kg)";
   parameter Real propellant_start_kg = 30000 "Landing propellant at the start (kg)";
