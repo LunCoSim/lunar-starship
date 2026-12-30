@@ -78,12 +78,17 @@ def station_bodies(W, spot, r, v, grip, skip):
 
 # ---------------------------------------------------------------- the scene
 def outputs(model): return re.findall(r"^  output Real (\w+)\b(?!\[)", (ROOT/f"sim/models/{model}.mo").read_text(), re.M)
-def program(name, model, parameters=None, inputs=None, wires=None):
-    b = f'uniform token info:implementationSource = "sourceAsset"\nuniform asset info:sourceAsset = @../models/{model}.mo@\n'
+# LunCoSim's guidance from the braking burn to engine cutoff, and what it gives.
+GUIDANCE = "lunco://models/LunCo/GNC/GatedLandingGuidance.mo"
+GUIDANCE_OUT = """phase_out trim_rad thrust_cmd_n torque_x_cmd torque_y_cmd torque_z_cmd height_m
+    speed_mps descent_mps miss_m tilt_deg touch_speed_mps touch_time_s""".split()
+def program(name, model, parameters=None, inputs=None, wires=None, out=None):
+    """A model of this twin by its name, or one of LunCoSim's by its address with the outputs it has."""
+    b = f'uniform token info:implementationSource = "sourceAsset"\nuniform asset info:sourceAsset = @{model if out else f"../models/{model}.mo"}@\n'
     for k, v in (parameters or {}).items(): b += f"custom double parameters:{k} = {float(v)!r}\n"
     for k, v in (inputs or {}).items(): b += f"double inputs:{k} = {num(v)}\n"
     for k, v in (wires or {}).items(): b += f"double inputs:{k}.connect = <{v}>\n"
-    return prim("Scope", name, b + "".join(f"double outputs:{k}\n" for k in outputs(model)), ["LunCoProgramAPI"])
+    return prim("Scope", name, b + "".join(f"double outputs:{k}\n" for k in out or outputs(model)), ["LunCoProgramAPI"])
 def script(name, file, extra=""):
     return prim("Scope", name, f'uniform token info:implementationSource = "sourceAsset"\nuniform asset info:sourceAsset = @{file}@\nuniform bool lunco:program:realtimeSafe = false\n' + extra, ["LunCoProgramAPI"])
 def volume(name, part, radius, low, high, wires, at=None, light="", turn=None, inside="", **inputs):
@@ -199,8 +204,8 @@ def landing(start="descent"):
     more += f"custom double inputs:mass.connect = <{e}body_kg>\n" + "".join(f"custom double inputs:inertia_{a}.connect = <{e}inertia_{n}_kgm2>\n" for a, n in (("xx", "long"), ("yy", "roll"), ("zz", "long")))
     solid = hull_contact()
     pose = {n: f"{S}.outputs:{n}" for n in BODY}; quat = {n: pose[n] for n in BODY[6:]}
-    solid += program("Guidance", "LandingGuidance", dict(pad_x_m=px, pad_y_m=gy, pad_z_m=pz, stand_m=STAND, ignition_s=1e9 if down else fall, burn_s=PLAN["burn"], gate_height_m=PLAN["gate"], gate_speed_mps=PLAN["gate_speed"], gravity=G, trim_full_rad=TRIM), None,
-        pose | {k: f"{S}.outputs:{v}" for k, v in RATES.items()} | {k: e+k for k in ("mass_kg", "inertia_long_kgm2", "inertia_roll_kgm2")})
+    solid += program("Guidance", GUIDANCE, dict(aim_x_start=-0.66, pad_x_m=px, pad_y_m=gy, pad_z_m=pz, stand_m=STAND, ignition_s=1e9 if down else fall, burn_s=PLAN["burn"], gate_height_m=PLAN["gate"], gate_speed_mps=PLAN["gate_speed"], gravity=G, trim_full_rad=TRIM), None,
+        pose | {k: f"{S}.outputs:{v}" for k, v in RATES.items()} | {k: e+k for k in ("mass_kg", "inertia_long_kgm2", "inertia_roll_kgm2")}, GUIDANCE_OUT)
     solid += program("Engines", "LandingEngines", None, None, quat | {"phase": g+"phase_out", "trim_rad": g+"trim_rad"} | {k: g+k for k in ("thrust_cmd_n", "torque_x_cmd", "torque_y_cmd", "torque_z_cmd")})
     # Attitude thrusters: a puff for each, blowing outwards; two pairs blow along the hull and roll the ship.
     solid += program("Thrusters", "AttitudeThrusters", {f"{n}{i+1}": a for n, (_, at) in zip("ul", RCS) for i, a in enumerate(at)}, None, quat | {k: e+k for k in ("torque_x", "torque_y", "torque_z")})

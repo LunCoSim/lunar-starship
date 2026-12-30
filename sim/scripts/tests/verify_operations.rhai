@@ -6,13 +6,7 @@ fn simulation_dependencies(me, ctx) {
     let ids = []; for n in ["Hoist/HoistMotor", "Pilot", "Ship/Guidance", "Station"] { ids.push(find_path(W + "/" + n)); }
     #{ modelica_entities: ids, entity_reads: ids + [find_path(W + "/Rover"), find_path(W + "/Hoist/Platform"), find_path(W + "/Mast/Base"), find_path(W + "/StationHead")], entity_writes: [], query_reads: ["ReadPorts", "TerrainHeight", "QueryPhysicsState"], required_inputs: [] }
 }
-fn read(id, names) {
-    let out = #{}; let record = read_ports(id, names);
-    if record == () || record.ports == () { return out; }
-    for p in record.ports { if !out.contains(p.name) { out[p.name] = p.value; } }
-    out
-}
-fn outputs(path, names) { read(find_path(path), names) }
+fn outputs(path, names) { port_map(find_path(path), names) }
 // Lean of a body, in degrees.
 fn leaning(b) { let up = 1.0 - 2.0 * (b.quat_x * b.quat_x + b.quat_z * b.quat_z); 57.29578 * acos(if up > 1.0 { 1.0 } else { up }) }
 fn on_start(me, ctx) { this.t = 0.0; this.done = false; this.fast = 0.0; this.lean = 0.0; this.down_at = (); this.up_at = (); this.over = 0.0; this.over_at = ""; this.drop = 0.0; this.sway = 0.0; this.springs = (); this.jump = 0.0; this.jump_at = ""; this.travel = 0.0; this.tied = 1.0; this.held = (); this.held_y = 0.0; this.open_at = 0.0; this.settle = 0.0; }
@@ -26,8 +20,8 @@ fn on_tick(me, ctx) {
     let root = find_path(W + "/Mast/Base"); let a = #{}; let base = #{}; let head = #{}; let top = #{};
     if root != () && root > 0 {
         let of = |n| find_path(W + "/Station" + n);
-        a = read(of.call(""), ["power_kw", "wings", "mast", "miss_deg", "arm_target_m", "set_down"]); base = read(root, ["position_x", "position_y", "position_z", "velocity_y", "quat_x", "quat_z"]);
-        head = read(of.call("Head"), ["position_y", "quat_x", "quat_z"]);
+        a = port_map(of.call(""), ["power_kw", "wings", "mast", "miss_deg", "arm_target_m", "set_down"]); base = port_map(root, ["position_x", "position_y", "position_z", "velocity_y", "quat_x", "quat_z"]);
+        head = port_map(of.call("Head"), ["position_y", "quat_x", "quat_z"]);
     }
     this.t += dt();
     if this.t > 2.0 && f.velocity_y.abs() > this.fast { this.fast = f.velocity_y.abs(); }

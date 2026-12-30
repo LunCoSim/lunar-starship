@@ -560,7 +560,8 @@ def Xform "Landing" (
         )
         {
             uniform token info:implementationSource = "sourceAsset"
-            uniform asset info:sourceAsset = @../models/LandingGuidance.mo@
+            uniform asset info:sourceAsset = @lunco://models/LunCo/GNC/GatedLandingGuidance.mo@
+            custom double parameters:aim_x_start = -0.66
             custom double parameters:pad_x_m = 540.0
             custom double parameters:pad_y_m = -52.174976501846686
             custom double parameters:pad_z_m = -490.0

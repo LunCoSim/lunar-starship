@@ -10,7 +10,7 @@ opens and simulates. The ground is measured by NASA and is downloaded once, as `
 ## Run it
 
 1. Install the newest nightly build of LunCoSim from the [downloads page](https://github.com/LunCoSim/lunco-sim-updates#readme).
-   It needs LunCoSim's part library 2.5.0 or later: a nightly build published after 30 December 2026.
+   It needs LunCoSim's part library 2.6.0 or later: a nightly build published after 30 December 2026.
 2. Get this repository: **Code > Download ZIP** and unpack it, or
    `git clone https://github.com/LunCoSim/lunar-starship.git`.
 3. In LunCoSim choose **File > Open Folder/Twin...** and pick the folder with `twin.toml` in it. The first time, LunCoSim

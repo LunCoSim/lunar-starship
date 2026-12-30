@@ -5,20 +5,7 @@ const W = "/Landing";
 
 fn known(id) { id != () && id > 0 }
 fn check(what, reply) { if reply.ok != true { print("[mission] " + what + " rejected: " + reply.to_string()); } }
-fn ports(path, names) {
-    let out = #{}; let id = find_path(path);
-    if !known(id) { return out; }
-    let record = read_ports(id, names);
-    if record == () || record.ports == () { return out; }
-    // A body lists the solver's value first and the attribute authored in the scene after it.
-    for p in record.ports { if !out.contains(p.name) { out[p.name] = p.value; } }
-    out
-}
 fn part(name) { find_path(W + "/Station" + name) }
-fn read(id, names) {
-    let out = #{}; if !known(id) { return out; } let record = read_ports(id, names); if record == () || record.ports == () { return out; }
-    for p in record.ports { if !out.contains(p.name) { out[p.name] = p.value; } } out
-}
 fn set_ports(path, writes) { let id = find_path(path); if known(id) { check(path, write_ports(id, writes)); } }
 
 fn about_x(a) { [sin(a / 2.0), 0.0, 0.0, cos(a / 2.0)] }
@@ -28,14 +15,6 @@ fn quat_mul(a, b) {
      a[3]*b[2] + a[0]*b[1] - a[1]*b[0] + a[2]*b[3], a[3]*b[3] - a[0]*b[0] - a[1]*b[1] - a[2]*b[2]]
 }
 fn clamp01(x) { if x < 0.0 { 0.0 } else if x > 1.0 { 1.0 } else { x } }
-fn fixed(v, digits) {
-    if v == () { return "-"; }
-    let k = if digits == 0 { 1.0 } else if digits == 1 { 10.0 } else { 100.0 };
-    let r = (v * k).round() / k;
-    if digits == 0 { "" + r.to_int() } else { "" + r }
-}
-
-fn clock_of(s) { let c = s.to_int(); let two = |x| if x < 10 { "0" + x } else { "" + x }; two.call(c / 3600) + ":" + two.call(c / 60 % 60) + ":" + two.call(c % 60) }
 fn on_start(me, ctx) {
     import "lunco://scripting/lib/shot_list.rhai" as shots;
     this.panel = true; this.pad = [param(me, "pad_x", 0.0), param(me, "pad_y", 0.0), param(me, "pad_z", 0.0)];
@@ -133,32 +112,32 @@ fn traced(v) { let out = ""; for x in v { out += " " + x; } out }
 fn show(now, g, e, h, r, a, d) {
     let ground = this.landed_at >= 0.0;
     let phase = if ground { this.task_text() } else if g.phase_out < 0.5 { "Falling towards the pole" } else if g.phase_out < 1.5 { "Braking burn" } else { "Landing engines" };
-    let clock = if ground { "T+" + clock_of(now - this.landed_at) } else { clock_of(now) };
-    let engines = if e.raptor_level > 0.02 { "Raptor " + fixed(e.raptor_level * 100.0, 0) + " %" } else if e.landing_level > 0.02 { "Ring " + fixed(e.landing_level * 100.0, 0) + " %" } else { "off" };
+    let clock = if ground { mission_clock(now - this.landed_at) } else { mission_clock(now).sub_string(2) };
+    let engines = if e.raptor_level > 0.02 { "Raptor " + fixed_text(e.raptor_level * 100.0, 0) + " %" } else if e.landing_level > 0.02 { "Ring " + fixed_text(e.landing_level * 100.0, 0) + " %" } else { "off" };
     if !this.panel { return; }                       // a run without a window has no panel
     let put = cmd("SetRuntimeUiValues", #{ namespace: "lunar", values: #{
         phase: #{ Text: phase }, clock: #{ Text: clock },
-        height: #{ Text: if g.height_m >= 1000.0 { fixed(g.height_m / 1000.0, 2) + " KM" } else { fixed(if g.height_m < 0.0 { 0.0 } else { g.height_m }, if g.height_m > 100.0 { 0 } else { 1 }) + " M" } }, speed: #{ Text: fixed(if ground { 0.0 } else { g.speed_mps * 3.6 }, 0) + " KM/H" }, descent: #{ Text: fixed(if ground { 0.0 } else { g.descent_mps }, 1) + " m/s" },
-        across: #{ Text: fixed(g.miss_m, if g.miss_m > 100.0 { 0 } else { 1 }) + " m" }, tilt: #{ Text: fixed(g.tilt_deg, 1) + " deg" },
-        engines: #{ Text: engines }, propellant: #{ Text: fixed(e.propellant_kg / 1000.0, 1) + " t" },
-        platform: #{ Text: fixed(27.0 + h.down, 1) + " m" }, rover: #{ Text: if r.driven_m < 0.01 { "aboard" } else { fixed(r.speed_mps.abs() * 3.6, 1) + " km/h, " + fixed(r.driven_m, 0) + " m" } },
-        pressure: #{ Text: fixed(d.pressure_pa, 0) + " Pa" }, soil: #{ Text: fixed(d.eroded_kg / 1000.0, 0) + " t" },
-        power: #{ Text: if !this.lowered { "stowed" } else { fixed(a.power_kw, 1) + " kW" } }, battery: #{ Text: if !this.lowered { "stowed" } else { fixed(a.battery * 100.0, 1) + " %" } } } });
+        height: #{ Text: if g.height_m >= 1000.0 { fixed_text(g.height_m / 1000.0, 2) + " KM" } else { fixed_text(if g.height_m < 0.0 { 0.0 } else { g.height_m }, if g.height_m > 100.0 { 0 } else { 1 }) + " M" } }, speed: #{ Text: fixed_text(if ground { 0.0 } else { g.speed_mps * 3.6 }, 0) + " KM/H" }, descent: #{ Text: fixed_text(if ground { 0.0 } else { g.descent_mps }, 1) + " m/s" },
+        across: #{ Text: fixed_text(g.miss_m, if g.miss_m > 100.0 { 0 } else { 1 }) + " m" }, tilt: #{ Text: fixed_text(g.tilt_deg, 1) + " deg" },
+        engines: #{ Text: engines }, propellant: #{ Text: fixed_text(e.propellant_kg / 1000.0, 1) + " t" },
+        platform: #{ Text: fixed_text(27.0 + h.down, 1) + " m" }, rover: #{ Text: if r.driven_m < 0.01 { "aboard" } else { fixed_text(r.speed_mps.abs() * 3.6, 1) + " km/h, " + fixed_text(r.driven_m, 0) + " m" } },
+        pressure: #{ Text: fixed_text(d.pressure_pa, 0) + " Pa" }, soil: #{ Text: fixed_text(d.eroded_kg / 1000.0, 0) + " t" },
+        power: #{ Text: if !this.lowered { "stowed" } else { fixed_text(a.power_kw, 1) + " kW" } }, battery: #{ Text: if !this.lowered { "stowed" } else { fixed_text(a.battery * 100.0, 1) + " %" } } } });
     if put.ok != true { check("Panel", put); if put.error.contains("not found") { this.panel = false; } }
 }
 
 fn on_tick(me, ctx) {
     let now = clock_snapshot().world_sim_s;
     let pose = ["position_x", "position_y", "position_z", "quat_x", "quat_y", "quat_z", "quat_w"];
-    let v = ports(W + "/Ship", pose);
-    let g = ports(W + "/Ship/Guidance", ["phase_out", "height_m", "speed_mps", "descent_mps", "miss_m", "tilt_deg"]);
-    let e = ports(W + "/Ship/Engines", ["raptor_level", "landing_level", "propellant_kg"]);
+    let v = port_map(find_path(W + "/Ship"), pose);
+    let g = port_map(find_path(W + "/Ship/Guidance"), ["phase_out", "height_m", "speed_mps", "descent_mps", "miss_m", "tilt_deg"]);
+    let e = port_map(find_path(W + "/Ship/Engines"), ["raptor_level", "landing_level", "propellant_kg"]);
     let h = #{};
-    h.down = ports(W + "/Hoist/HoistJoint", ["displacement"]).displacement;      // where the platform really is, from its joint
-    let d = ports(W + "/Dust/Soil", ["pressure_pa", "eroded_kg", "erosion_kg_s"]);
-    let r = ports(W + "/Pilot", ["speed_mps", "driven_m"]);
-    let a = read(part(""), ["mast", "wings", "power_kw", "battery", "set_down"]);
-    let c = ports(W + "/Rover", pose);
+    h.down = port_map(find_path(W + "/Hoist/HoistJoint"), ["displacement"]).displacement;      // where the platform really is, from its joint
+    let d = port_map(find_path(W + "/Dust/Soil"), ["pressure_pa", "eroded_kg", "erosion_kg_s"]);
+    let r = port_map(find_path(W + "/Pilot"), ["speed_mps", "driven_m"]);
+    let a = port_map(part(""), ["mast", "wings", "power_kw", "battery", "set_down"]);
+    let c = port_map(find_path(W + "/Rover"), pose);
     if v.quat_w == () || g.phase_out == () || e.propellant_kg == () || h.down == () || d.eroded_kg == () || r.driven_m == () || c.quat_w == () { return; }
 
     let rover = find_path(W + "/Rover");

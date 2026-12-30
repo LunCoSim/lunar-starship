@@ -217,7 +217,7 @@ the shadows of rocks and hills; here the *top* is 11 m up and the lower edge 2 m
 
 ## Guidance
 
-The braking burn follows Apollo's law: arrive over the point, at rest, with no sideways push left, so the ship comes
+LunCoSim's `GatedLandingGuidance` flies the ship; the numbers are in `tools/build_scenes.py`. The braking burn follows Apollo's law: arrive over the point, at rest, with no sideways push left, so the ship comes
 upright by itself. At 60 m the ring takes over and follows a speed profile down to 0.6 m/s. The engines stop at 12 cm, or
 when the ship stops sinking within a metre of the ground. Position, speed and attitude are known exactly: no
 sensors, no errors, no hazard avoidance.
