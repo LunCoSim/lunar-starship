@@ -3,15 +3,15 @@
 
 Draws a display in the manner of launch webcasts over the pictures: speed, height, clock, engines, tilt, propellant and
 the steps of the mission, all of it measured by the simulation (RAW.csv, RAW.mp4.log), and lays the music under it.
-Needs ffmpeg, numpy and Pillow.
+The film is 3840 x 2160; SIZE=1920x1080 makes it smaller. Needs ffmpeg, numpy and Pillow.
 """
-import csv, math, re, subprocess, sys
+import csv, math, os, re, subprocess, sys
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent; MUSIC = ROOT/"media/music/inevitable_vitalezzz_cc0.mp3"; LOGO = ROOT/"tools/lunco_logo.png"
-W, H, TOP, LEFT, RIGHT, Z = 1920, 1080, 890, 64, 1856, 2       # the display is laid out on 1920 x 1080 and drawn Z times as fine; the strip begins at TOP
+W, H, TOP, LEFT, RIGHT = 1920, 1080, 890, 64, 1856; Z = int(os.environ.get("SIZE", "3840x2160").split("x")[0])//W       # the display is laid out on 1920 x 1080 and drawn Z times as fine; the strip begins at TOP
 HOME_KG = 136000                    # propellant for the flight home, part of LandingEngines.dry_kg; the display shows all that is on board
 LABEL = "PHYSICS SIMULATION  ·  NOT AI VIDEO"
 # step: its name; those with a mark on the timeline

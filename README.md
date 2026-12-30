@@ -95,7 +95,8 @@ put them into the folder as `01.mp3`, `02.mp3` and so on; the script checks that
 
 Films, takes, measurements, voice and subtitles are not kept in this repository: the tools make them.
 
-The film is recorded at 3840 x 2160 and needs about 6 GB on the graphics card. For the smoothest edges, set `camera_msaa` of the `high`
+The film is recorded at 3840 x 2160 and needs about 6 GB on the graphics card; for less, give the recording tools `1920x1080` and set `SIZE=1920x1080` for
+`tools/explain.py` and `tools/finish_film.py`. For the smoothest edges, set `camera_msaa` of the `high`
 profile to `"x4"` in LunCoSim's `assets/scripting/policy/render_quality_profiles.rhai`; it ships with `"x2"`.
 
 | Case | What it shows |
