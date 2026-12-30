@@ -4,9 +4,8 @@ Copyright 2026 LunCo contributors. Licensed under the Apache License, Version 2.
 sim/components/crew_rover.usda and tools/usd.py come from LunCo's twin "nasa-plans" (Apache-2.0).
 The panel's style and several patterns of tools/build_scenes.py come from LunCo's twin "starship" (Apache-2.0).
 
-Terrain: LROC NAC digital terrain model and orthophoto NOBILE03, NASA/GSFC/Arizona State University;
+Terrain, downloaded from NASA's archives and not part of this repository: LROC NAC digital terrain model and orthophoto NOBILE03, NASA/GSFC/Arizona State University;
 LOLA polar map LDEM_80S_80M, NASA/GSFC. Small craters are made up (docs/MODEL.md).
-terrain/nobile_regional comes from an earlier twin of LunCo; its own source is not recorded.
 
 The look of ground and dust follows NASA's film of Blue Ghost's landing; nothing of it is included.
 

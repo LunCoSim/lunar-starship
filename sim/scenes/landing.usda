@@ -15,7 +15,7 @@ def Xform "Landing" (
     double lunco:anchor:lon = 29.14428685
     double lunco:anchor:height = 5187.322
     double lunco:time:epochJd = 2462072.500800723
-    custom double3 starship:pad = (540.0, -52.17047, -490.0)
+    custom double3 starship:pad = (540.0, -52.17498, -490.0)
     def DistantLight "Sun" (
         prepend references = @lunco://lighting/sun.usda@</Sun>
     )
@@ -88,7 +88,7 @@ def Xform "Landing" (
             int lunco:layer:colliderResolution = 65
             asset lunco:layer:regionalDemSource = @terrain/region@
             double lunco:layer:regionalBlendM = 500.0
-            double lunco:layer:regionalHeightOffsetM = 0.0
+            double lunco:layer:regionalHeightOffsetM = 0.25
             uniform token lunco:layer:localFrame = "MOON_ME"
         }
         def Xform "Craterlets" (
@@ -157,7 +157,7 @@ def Xform "Landing" (
         quatf physics:principalAxes = (1, 0, 0, 0)
         point3f physics:centerOfMass = (0.0, 0.0, 0.0)
         vector3f physics:velocity = (-22.1278, -119.1267, 0.0)
-        double3 xformOp:translate = (-297.0, 2183.82791, -490.0)
+        double3 xformOp:translate = (-297.0, 2183.8234, -490.0)
         double3 xformOp:rotateXYZ = (0.0, 0.0, 41.3)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
         custom double outputs:position_x = 0.0
@@ -562,7 +562,7 @@ def Xform "Landing" (
             uniform token info:implementationSource = "sourceAsset"
             uniform asset info:sourceAsset = @../models/LandingGuidance.mo@
             custom double parameters:pad_x_m = 540.0
-            custom double parameters:pad_y_m = -52.17046899953857
+            custom double parameters:pad_y_m = -52.174976501846686
             custom double parameters:pad_z_m = -490.0
             custom double parameters:stand_m = 20.0
             custom double parameters:ignition_s = 3.5
@@ -1195,7 +1195,7 @@ def Xform "Landing" (
         point3f physics:centerOfMass = (5.7315, -18.6456, 5.7315)
         vector3f physics:velocity = (-22.1278, -119.1267, 0.0)
         rel physics:filteredPairs = [</Landing/Ship>]
-        double3 xformOp:translate = (-297.0, 2183.82791, -490.0)
+        double3 xformOp:translate = (-297.0, 2183.8234, -490.0)
         double3 xformOp:rotateXYZ = (0.0, 0.0, 41.3)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
         def Xform "Shape" (
@@ -1285,7 +1285,7 @@ def Xform "Landing" (
         point3f physics:centerOfMass = (-5.7315, -18.6456, 5.7315)
         vector3f physics:velocity = (-22.1278, -119.1267, 0.0)
         rel physics:filteredPairs = [</Landing/Ship>]
-        double3 xformOp:translate = (-297.0, 2183.82791, -490.0)
+        double3 xformOp:translate = (-297.0, 2183.8234, -490.0)
         double3 xformOp:rotateXYZ = (0.0, 0.0, 41.3)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
         def Xform "Shape" (
@@ -1375,7 +1375,7 @@ def Xform "Landing" (
         point3f physics:centerOfMass = (-5.7315, -18.6456, -5.7315)
         vector3f physics:velocity = (-22.1278, -119.1267, 0.0)
         rel physics:filteredPairs = [</Landing/Ship>]
-        double3 xformOp:translate = (-297.0, 2183.82791, -490.0)
+        double3 xformOp:translate = (-297.0, 2183.8234, -490.0)
         double3 xformOp:rotateXYZ = (0.0, 0.0, 41.3)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
         def Xform "Shape" (
@@ -1465,7 +1465,7 @@ def Xform "Landing" (
         point3f physics:centerOfMass = (5.7315, -18.6456, -5.7315)
         vector3f physics:velocity = (-22.1278, -119.1267, 0.0)
         rel physics:filteredPairs = [</Landing/Ship>]
-        double3 xformOp:translate = (-297.0, 2183.82791, -490.0)
+        double3 xformOp:translate = (-297.0, 2183.8234, -490.0)
         double3 xformOp:rotateXYZ = (0.0, 0.0, 41.3)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
         def Xform "Shape" (
@@ -1564,7 +1564,7 @@ def Xform "Landing" (
             quatf physics:principalAxes = (1, 0, 0, 0)
             point3f physics:centerOfMass = (4.24189, 17.7, 1.50213)
             vector3f physics:velocity = (-22.1278, -119.1267, 0.0)
-            double3 xformOp:translate = (-297.0, 2183.82791, -490.0)
+            double3 xformOp:translate = (-297.0, 2183.8234, -490.0)
             double3 xformOp:rotateXYZ = (0.0, 0.0, 41.3)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
             def Xform "Shape" (
@@ -1611,7 +1611,7 @@ def Xform "Landing" (
             quatf physics:principalAxes = (1, 0, 0, 0)
             point3f physics:centerOfMass = (4.24189, 17.7, -1.50213)
             vector3f physics:velocity = (-22.1278, -119.1267, 0.0)
-            double3 xformOp:translate = (-297.0, 2183.82791, -490.0)
+            double3 xformOp:translate = (-297.0, 2183.8234, -490.0)
             double3 xformOp:rotateXYZ = (0.0, 0.0, 41.3)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
             def Xform "Shape" (
@@ -1657,7 +1657,7 @@ def Xform "Landing" (
             quatf physics:principalAxes = (1, 0, 0, 0)
             point3f physics:centerOfMass = (-2.0, 19.7, 0.0)
             vector3f physics:velocity = (-22.1278, -119.1267, 0.0)
-            double3 xformOp:translate = (-295.78295, 2184.89711, -490.0)
+            double3 xformOp:translate = (-295.78295, 2184.8926, -490.0)
             double3 xformOp:rotateXYZ = (0.0, 0.0, 41.3)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
             def Xform "Shape" (
@@ -1675,7 +1675,7 @@ def Xform "Landing" (
             quatf physics:principalAxes = (1, 0, 0, 0)
             point3f physics:centerOfMass = (0.0, 0.0, 0.0)
             vector3f physics:velocity = (-22.1278, -119.1267, 0.0)
-            double3 xformOp:translate = (-305.96018, 2196.4816, -490.0)
+            double3 xformOp:translate = (-305.96018, 2196.47709, -490.0)
             double3 xformOp:rotateXYZ = (0.0, 0.0, 41.3)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
             rel physics:filteredPairs = [</Landing/Ship>, </Landing/Hoist/Gantry>]
@@ -1873,7 +1873,7 @@ def Xform "Landing" (
             quatf physics:principalAxes = (1, 0, 0, 0)
             point3f physics:centerOfMass = (0.02, 1.5, 0.0)
             vector3f physics:velocity = (-22.1278, -119.1267, 0.0)
-            double3 xformOp:translate = (-304.26232, 2197.97321, -490.0)
+            double3 xformOp:translate = (-304.26232, 2197.9687, -490.0)
             double3 xformOp:rotateXYZ = (0.0, 0.0, 41.3)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
             rel physics:filteredPairs = [</Landing/Ship>, </Landing/Hoist/Gantry>, </Landing/Hoist/Platform>]
@@ -1946,7 +1946,7 @@ def Xform "Landing" (
         custom double outputs:quat_y = 0.0
         custom double outputs:quat_z = 0.0
         rel physics:filteredPairs = [</Landing/Ship>, </Landing/Hoist/Gantry>]
-        double3 xformOp:translate = (-306.45129, 2196.08608, -490.0)
+        double3 xformOp:translate = (-306.45129, 2196.08158, -490.0)
         double3 xformOp:rotateXYZ = (-1.1, -90.0, 41.3)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
         over "Geometry" (
@@ -3047,7 +3047,7 @@ def Xform "Landing" (
         quatf physics:principalAxes = (1, 0, 0, 0)
         point3f physics:centerOfMass = (0.0, 0.0, 0.0)
         vector3f physics:velocity = (-0.0, -119.1267, 22.1278)
-        double3 xformOp:translate = (-307.21131, 2200.47134, -490.0)
+        double3 xformOp:translate = (-307.21131, 2200.46683, -490.0)
         double3 xformOp:rotateXYZ = (-1.1, -90.0, 41.3)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
         def Xform "Shape" (
@@ -3065,7 +3065,7 @@ def Xform "Landing" (
         quatf physics:principalAxes = (1, 0, 0, 0)
         point3f physics:centerOfMass = (0.0, 0.0, 0.0)
         vector3f physics:velocity = (-0.0, -119.1267, 22.1278)
-        double3 xformOp:translate = (-307.07741, 2200.31289, -490.0)
+        double3 xformOp:translate = (-307.07741, 2200.30838, -490.0)
         double3 xformOp:rotateXYZ = (-1.1, -90.0, 41.3)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
         def Xform "Shape" (
@@ -3092,7 +3092,7 @@ def Xform "Landing" (
             quatf physics:principalAxes = (1, 0, 0, 0)
             point3f physics:centerOfMass = (0.0, 0.62, 0.0)
             vector3f physics:velocity = (-0.0, -119.1267, 22.1278)
-            double3 xformOp:translate = (-305.13294, 2198.01192, -490.0)
+            double3 xformOp:translate = (-305.13294, 2198.00741, -490.0)
             double3 xformOp:rotateXYZ = (-1.1, -90.0, 41.3)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
             custom double outputs:position_x = 0.0
@@ -3145,7 +3145,7 @@ def Xform "Landing" (
             quatf physics:principalAxes = (1, 0, 0, 0)
             point3f physics:centerOfMass = (0.0, 1.1, 0.0)
             vector3f physics:velocity = (-0.0, -119.1267, 22.1278)
-            double3 xformOp:translate = (-305.71385, 2198.69933, -490.0)
+            double3 xformOp:translate = (-305.71385, 2198.69483, -490.0)
             double3 xformOp:rotateXYZ = (-1.1, -90.0, 41.3)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
             def Xform "Shape" (
@@ -3163,7 +3163,7 @@ def Xform "Landing" (
             quatf physics:principalAxes = (1, 0, 0, 0)
             point3f physics:centerOfMass = (0.0, 1.1, 0.0)
             vector3f physics:velocity = (-0.0, -119.1267, 22.1278)
-            double3 xformOp:translate = (-305.71385, 2198.69933, -490.0)
+            double3 xformOp:translate = (-305.71385, 2198.69483, -490.0)
             double3 xformOp:rotateXYZ = (-1.1, -90.0, 41.3)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
             def Xform "Shape" (
@@ -3181,7 +3181,7 @@ def Xform "Landing" (
             quatf physics:principalAxes = (1, 0, 0, 0)
             point3f physics:centerOfMass = (0.0, 1.1, 0.0)
             vector3f physics:velocity = (-0.0, -119.1267, 22.1278)
-            double3 xformOp:translate = (-305.71385, 2198.69933, -490.0)
+            double3 xformOp:translate = (-305.71385, 2198.69483, -490.0)
             double3 xformOp:rotateXYZ = (-1.1, -90.0, 41.3)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
             def Xform "Shape" (
@@ -3199,7 +3199,7 @@ def Xform "Landing" (
             quatf physics:principalAxes = (1, 0, 0, 0)
             point3f physics:centerOfMass = (0.0, 1.1, 0.0)
             vector3f physics:velocity = (-0.0, -119.1267, 22.1278)
-            double3 xformOp:translate = (-305.71385, 2198.69933, -490.0)
+            double3 xformOp:translate = (-305.71385, 2198.69483, -490.0)
             double3 xformOp:rotateXYZ = (-1.1, -90.0, 41.3)
             uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
             def Xform "Shape" (
@@ -3323,7 +3323,7 @@ def Xform "Landing" (
         point3f physics:centerOfMass = (0, 0.35, 0.3)
         float3 physics:diagonalInertia = (4, 5, 4)
         quatf physics:principalAxes = (1, 0, 0, 0)
-        double3 xformOp:translate = (-305.13294, 2198.01192, -490.0)
+        double3 xformOp:translate = (-305.13294, 2198.00741, -490.0)
         double3 xformOp:rotateXYZ = (-1.1, -90.0, 41.3)
         uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
     }
@@ -3359,7 +3359,7 @@ def Xform "Landing" (
         prepend references = @lunco://components/environment/vacuum_dust.usda@
     )
     {
-        double3 xformOp:translate = (540.0, -52.17047, -490.0)
+        double3 xformOp:translate = (540.0, -52.17498, -490.0)
         uniform token[] xformOpOrder = ["xformOp:translate"]
         over "Soil"
         {
@@ -3406,8 +3406,8 @@ def Xform "Landing" (
         {
             float focalLength = 24.0
             float2 clippingRange = (0.2, 4000000)
-            double3 lunco:cameraLookAt = (540.0, -27.17047, -490.0)
-            double3 xformOp:translate = (630.0, -40.17047, -410.0)
+            double3 lunco:cameraLookAt = (540.0, -27.17498, -490.0)
+            double3 xformOp:translate = (630.0, -40.17498, -410.0)
             uniform token[] xformOpOrder = ["xformOp:translate"]
         }
         def Camera "Hull" (
@@ -3416,8 +3416,8 @@ def Xform "Landing" (
         {
             float focalLength = 13.0
             float2 clippingRange = (0.2, 4000000)
-            double3 lunco:cameraLookAt = (540.0, -27.17047, -490.0)
-            double3 xformOp:translate = (630.0, -40.17047, -410.0)
+            double3 lunco:cameraLookAt = (540.0, -27.17498, -490.0)
+            double3 xformOp:translate = (630.0, -40.17498, -410.0)
             uniform token[] xformOpOrder = ["xformOp:translate"]
         }
         def Scope "Show" (
@@ -3428,7 +3428,7 @@ def Xform "Landing" (
             uniform asset info:sourceAsset = @../scripts/show.rhai@
             uniform bool lunco:program:realtimeSafe = false
             custom double lunco:param:pad_x = 540.0
-            custom double lunco:param:pad_y = -52.17047
+            custom double lunco:param:pad_y = -52.17498
             custom double lunco:param:pad_z = -490.0
             custom double lunco:param:explained = 0.0
             custom double lunco:param:trace = 0.0
@@ -3448,10 +3448,10 @@ def Xform "Landing" (
     )
     {
         uniform bool lunco:avatar = true
-        double3 lunco:cameraLookAt = (540.0, -30.17047, -490.0)
+        double3 lunco:cameraLookAt = (540.0, -30.17498, -490.0)
         float focalLength = 24
         float2 clippingRange = (0.2, 4000000)
-        double3 xformOp:translate = (610.0, -42.17047, -430.0)
+        double3 xformOp:translate = (610.0, -42.17498, -430.0)
         uniform token[] xformOpOrder = ["xformOp:translate"]
     }
 }

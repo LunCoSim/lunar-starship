@@ -1,0 +1,131 @@
+# The ground of the twin: NASA's measured maps, downloaded and prepared by LunCoSim into .cache.
+#
+#   luncosim datasets fetch --twin .        (160 MB; LunCoSim also offers it when the twin is opened)
+#
+# terrain/site     8 km round the landing point, a height every 4 m, merged from two maps:
+#                    near    stereo pictures of the Lunar Reconnaissance Orbiter: a strip through the landing point
+#                    far     its laser altimeter, a height every 80 m, wherever the strip has nothing
+#                    rough   far, with invented craters of the sizes a height every 80 m cannot show
+# terrain/region   65 km, out to the horizon, from the altimeter alone
+# The scene adds the craters that are too small for the maps (docs/MODEL.md, "The place"). NASA data, free to use.
+
+[site]
+name = "Landing site, 8 km: NOBILE03, a height every 4 m, on LOLA (NASA, 157 MB)"
+url = "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/DATA/SDP/NAC_DTM/NOBILE03/NAC_DTM_NOBILE03.TIF"
+dest = "sources/nobile03/NAC_DTM_NOBILE03.TIF"
+sha256 = "952f4b898e03fc10e7cdda5ee8e95c8f7c20ba669b7cd5d3e20589d489081f02"
+recommended = true
+
+[site.process]
+kind = "pipeline"
+output = "terrain/site"
+center_lat = -84.72672255
+center_lon = 29.14428685
+window_m = 8192.0
+target_resolution = [2049, 2049]
+output_projection = "orthographic"
+frame = "MOON_ME"
+
+[site.process.pipeline]
+artifacts = [
+  { from = "height", source = "materials/textures/heightmap.tif", path = "materials/textures/heightmap.tif", kind = "dem", dimensions = [2049, 2049] },
+  { from = "colour", path = "materials/textures/albedo.png", kind = "image", dimensions = [8192, 8192] },
+]
+
+[site.process.pipeline.sources.photo]
+name = "The same ground as a picture, 0.9 m a pixel (LROC)"
+url = "https://pds.lroc.im-ldi.com/data/LRO-L-LROC-5-RDR-V1.0/LROLRC_2001/EXTRAS/BROWSE/NAC_DTM/NOBILE03/NAC_DTM_NOBILE03_M1101097181_90CM.TIF"
+dest = "sources/nobile03/NAC_DTM_NOBILE03_M1101097181_90CM.TIF"
+sha256 = "bf825b560c796d8507f9d05f2e646b572b58369ca553d59f407dd305d7d22dbc"
+
+[site.process.pipeline.sources.lola]
+name = "Moon round the site: LOLA, a height every 80 m (NASA)"
+url = "https://pds-geosciences.wustl.edu/lro/lro-l-lola-3-rdr-v1/lrolol_1xxx/data/lola_gdr/polar/img/ldem_80s_80m.img"
+dest = "sources/moon/ldem_80s_80m.img"
+sha256 = "e6591eeea35402ca5e124ca00f5bf0774381a2d4fa919144b455d82b8ff65fdc"
+
+[site.process.pipeline.sources.label]
+name = "Its description: projection and units (NASA)"
+url = "https://pds-geosciences.wustl.edu/lro/lro-l-lola-3-rdr-v1/lrolol_1xxx/data/lola_gdr/polar/img/ldem_80s_80m.lbl"
+dest = "sources/moon/ldem_80s_80m.lbl"
+sha256 = "107c7558cbf8832e4119d3c8c2b1b272623344275c85378a9b0e03c22876eb33"
+
+[[site.process.pipeline.steps]]
+id = "near"
+input = "source"
+kind = "dem"
+output = "near"
+source_height_offset_m = -5187.322
+voids = "keep"
+
+[[site.process.pipeline.steps]]
+id = "far"
+input = "lola"
+kind = "dem"
+output = "far"
+filter = "cubic"
+source_height_offset_m = -1742587.072    # as in the region, and 0.25 m up: LOLA lies that much below the strip
+
+[[site.process.pipeline.steps]]
+id = "rough"
+input = "far"
+kind = "dem_craters"
+output = "rough"
+crater_radius_m = [14.0, 120.0]
+crater_share = 0.2                       # as rough as the measured strip
+seed = 11
+
+[[site.process.pipeline.steps]]
+id = "height"
+input = "near"
+kind = "dem_merge"
+fill_from = ["rough"]
+feather_m = 100.0
+output = "height"
+
+[[site.process.pipeline.steps]]
+id = "colour"
+input = "photo"
+kind = "albedo"
+output = "albedo.png"
+target_resolution = [8192, 8192]
+max_void_fraction = 0.9
+albedo_base_linear = 0.13
+albedo_detail_strength = 0.6
+albedo_illumination_radius_m = 40.0
+
+[region]
+name = "Moon round the site: LOLA, a height every 80 m (NASA, 116 MB)"
+url = "https://pds-geosciences.wustl.edu/lro/lro-l-lola-3-rdr-v1/lrolol_1xxx/data/lola_gdr/polar/img/ldem_80s_80m.img"
+dest = "sources/moon/ldem_80s_80m.img"
+sha256 = "e6591eeea35402ca5e124ca00f5bf0774381a2d4fa919144b455d82b8ff65fdc"
+recommended = true
+
+[region.process]
+kind = "pipeline"
+output = "terrain/region"
+center_lat = -84.72672255
+center_lon = 29.14428685
+window_m = 65536.0
+target_resolution = [2049, 2049]
+source_height_offset_m = -1742587.322
+output_projection = "orthographic"
+frame = "MOON_ME"
+
+[region.process.pipeline]
+artifacts = [
+  { from = "height", source = "materials/textures/heightmap.tif", path = "materials/textures/heightmap.tif", kind = "dem", dimensions = [2049, 2049] },
+]
+
+[region.process.pipeline.sources.label]
+name = "Its description: projection and units (NASA)"
+url = "https://pds-geosciences.wustl.edu/lro/lro-l-lola-3-rdr-v1/lrolol_1xxx/data/lola_gdr/polar/img/ldem_80s_80m.lbl"
+dest = "sources/moon/ldem_80s_80m.lbl"
+sha256 = "107c7558cbf8832e4119d3c8c2b1b272623344275c85378a9b0e03c22876eb33"
+
+[[region.process.pipeline.steps]]
+id = "height"
+input = "source"
+kind = "dem"
+output = "height"
+filter = "cubic"

@@ -11,3 +11,5 @@ target/
 *.srt
 media/voice/
 *.bin
+# pictures
+*.jpg

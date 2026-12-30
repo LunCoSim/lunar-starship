@@ -191,7 +191,7 @@ Its springs are stiffer than in that model, to carry the station: 26 kN/m and 3.
 the rover until the platform is down. They fasten it to the deck without making the two one machine
 (`physics:excludeFromArticulation`), so it stands on loaded springs all the way down and nothing moves when they open. The hoist,
 doors, ramp, mast, small craters, exhaust and dust are LunCoSim library parts. They and the wheels that stand on a deck they are strapped to
-came to LunCoSim on 29 December 2026, so a nightly build of 30 December 2026 or later is needed. On the way
+came to LunCoSim on 29 December 2026, and the step that merges the maps on 30 December, so a nightly build of 31 December 2026 or later is needed. On the way
 off the ramp the front travels up to 10 cm, and the rear wheels hang free for a second. The arms you see follow the measured travel.
 `RoverPilot.mo` steers it.
 
@@ -238,32 +238,33 @@ crewed landing, Artemis IV, for [early 2028](https://en.wikipedia.org/wiki/Artem
 | Ground | Source |
 |---|---|
 | A strip through the landing point: 22 % of the 8 km map, and 99 % of the 2 km in its middle | LROC NAC DTM NOBILE03, a height every 4 m |
-| The rest of the 8 km map | `terrain/nobile_regional`, a height every 16 m, copied from an earlier twin of LunCo. **Its source is not recorded there.** It agrees with NOBILE03 to 0.8 m (standard deviation) where they overlap |
-| Out to 33 km | NASA LOLA, a height every 80 m (LDEM_80S_80M) |
+| The rest of the 8 km map, and out to 33 km | NASA LOLA, a height every 80 m (LDEM_80S_80M) |
 | Beyond | LunCoSim's smooth globe |
-| Brightness | LROC NAC orthophoto M1101097181 on the strip; made up elsewhere |
+| Brightness | LROC NAC orthophoto M1101097181 on the strip, with its light and shade evened out; one even tone elsewhere |
 
-`tools/make_ground.py` joins these into `terrain/site` (4 m) and `terrain/region` (32 m).
+`Assets.toml` names the maps; LunCoSim downloads them, checks them and prepares two in `.cache`: `terrain/site`, 8 km with a height every 4 m,
+and `terrain/region`, 65 km with a height every 32 m. In the first the strip lies on LOLA and fades into it over 100 m. Where they overlap, LOLA lies
+0.25 m lower (median; standard deviation 0.8 m), so it is raised by that much. The scene blends the site into the region over 500 m.
 
 **The maps miss small craters, so craters are made up** in the sizes each map cannot show. Without them the ground looks
-like dough. Their number follows the balance of old lunar ground, 0.08/D² of them wider than D per square metre (from memory,
-not from a source I checked), times 0.45 to 0.8. Most are old and shallow.
+like dough. Their number follows old lunar ground, which carries about 0.08/D² craters wider than D per square metre; the factor
+is approximate, and real ground often has fewer
+([Xiao and Werner, 2015](https://zendy.io/title/10.1002/2015je004860)). Most are old and shallow. With a fifth
+of that number the typical relief of the made-up ground, 24 to 100 m wide, comes within half of the relief measured on the strip.
 
 | Radius | Where | Made by |
 |---|---|---|
-| 60 to 260 m | beyond the 8 km map | `make_ground.py` |
-| 8 to 45 m | on the 8 km map off the strip | `make_ground.py` |
-| 8 to 15 m | on the strip, but none within 70 m of the landing point | `make_ground.py` |
-| 4 to 9 m, 0.5 to 3 m, and boulders | all of the 8 km map | LunCoSim |
+| 14 to 120 m | on the 8 km map off the strip, at a fifth of that number | `Assets.toml`, step `rough` |
+| 5 cm to 14 m | all of the 8 km map | LunCoSim, while the scene runs |
+| up to 150 m | beyond the 8 km map, for the eye only | LunCoSim, while the scene runs |
 
-Craters smaller than the 4 m grid shows, 5 cm to 14 m in radius, and the hummocks between them come from LunCoSim's `fine_craters`
-layer; beyond the 8 km map also up to 150 m, for the eye only. The shader draws each one for every pixel, and wheels and legs feel the
+The craters LunCoSim makes, and the hummocks between them, come from its `fine_craters` layer. The shader draws each one for every pixel, and wheels and legs feel the
 same shapes: the physics ground has a point every 6 cm. What the picture shows as a dip is a dip. Craters under 38 cm in radius are felt
 a little shallower than drawn. The landing point is kept free of craters over 35 cm in radius and the rover's way of those over 45 cm, as
 planners would choose it. The look follows
 [NASA's film of Blue Ghost's landing](https://www.nasa.gov/general/nasa-cameras-on-blue-ghost-capture-first-of-its-kind-moon-landing-footage/).
 
-So the hills are real, and so are the craters over 90 m wide on the 8 km map; a single smaller crater in the film need not be. The landing point is kept
+So the hills are real, and so are the craters over about 30 m wide on the strip; a single smaller crater, or one off the strip, need not be. The landing point is kept
 even, and the rover's way was laid between the craters, as planners would do with a real map.
 
 ## Time

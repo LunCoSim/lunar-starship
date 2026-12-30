@@ -3,23 +3,22 @@
 A [LunCoSim](https://github.com/LunCoSim/lunco-sim) twin: a lunar Starship lands near Nobile crater at the Moon's
 south pole, unloads a crew rover and sets up power.
 
-![The ship just above the ground on its landing engines, set in a band high on the hull](media/landing.jpg)
-
 **This is not a program of its own. To run it you need [LunCoSim](https://github.com/LunCoSim/lunco-sim)**, the free,
-open-source space mission simulator. This repository holds only the mission: models, scenes, terrain and scripts, which
-LunCoSim opens and simulates.
+open-source space mission simulator. This repository holds only the mission: models, scenes and scripts, which LunCoSim
+opens and simulates. The ground is measured by NASA and is downloaded once, as `Assets.toml` says.
 
 ## Run it
 
 1. Install the newest nightly build of LunCoSim from the [downloads page](https://github.com/LunCoSim/lunco-sim-updates#readme).
 2. Get this repository: **Code > Download ZIP** and unpack it, or
-   `git clone https://github.com/LunCoSim/lunar-starship.git` (about 130 MB; the terrain is included).
-3. In LunCoSim choose **File > Open Folder/Twin...** and pick the folder with `twin.toml` in it. The descent starts 2 km
-   above the ground.
+   `git clone https://github.com/LunCoSim/lunar-starship.git`.
+3. In LunCoSim choose **File > Open Folder/Twin...** and pick the folder with `twin.toml` in it. The first time, LunCoSim
+   offers to download the ground (about 160 MB, from NASA's archives) and prepares it. The descent starts 2 km up.
 
 From a command line, in this folder:
 
 ```sh
+luncosim datasets fetch --twin .                        # once: download the ground and prepare it
 luncosim --twin .                                       # the whole mission, from the descent
 luncosim --scene sim/scenes/surface.usda                # starts on the ground, before the garage opens
 luncosim --scene sim/scenes/nozzle.usda                 # the gas starting inside an engine cut open
@@ -27,11 +26,6 @@ luncosim --scene sim/scenes/nozzle.usda                 # the gas starting insid
 
 The panel shows the flight and the work on the ground, and switches cameras: *Film* cuts by itself, *Free* lets you
 fly around, *On the ground* skips the descent.
-
-| | |
-|---|---|
-| ![Braking over the craters](media/braking.jpg) | ![The rover leaves the garage 35 m up](media/garage.jpg) |
-| ![The rover on its way](media/rover.jpg) | ![The solar array is up](media/site.jpg) |
 
 ## What happens
 
@@ -73,7 +67,6 @@ tools/test.sh                                           # moving parts run clear
 tools/build.sh                                          # write the USD layers again after a change to tools/models.py or tools/build_scenes.py
 tools/shoot.sh landing out 9,33,41                      # stills at these seconds
 tools/film.sh raw.mp4 && tools/finish_film.py raw.mp4 film.mp4   # the whole film, 196 s, as long as the music, then the display, label and music
-tools/make_ground.py                                    # make the terrain again from NASA's maps (fetches 160 MB)
 ```
 
 There is a second film, five minutes long, that explains how the landing is simulated: the equations, the data and the assumptions.

@@ -26,7 +26,7 @@ def Xform "Landing" (
         over "Guidance"
         {
             custom double parameters:pad_z_m = -530.0
-            custom double parameters:pad_y_m = -52.30104005080648
+            custom double parameters:pad_y_m = -52.302244492806494
         }
     }
     over "Terrain"

@@ -197,7 +197,7 @@ KEEP = []
 
 # ---------------------------------------------------------------- the ground's maps
 def heights(name):
-    raw = (ROOT/f"terrain/{name}/materials/textures/heightmap.tif").read_bytes(); at = struct.unpack("<I", raw[4:8])[0]; t = {}
+    raw = (ROOT/f".cache/terrain/{name}/materials/textures/heightmap.tif").read_bytes(); at = struct.unpack("<I", raw[4:8])[0]; t = {}
     for k in range(struct.unpack("<H", raw[at:at+2])[0]):
         tag, kind, count, v = struct.unpack("<HHI4s", raw[at+2+12*k:at+14+12*k]); size, code = {2: (1, "B"), 3: (2, "H"), 4: (4, "I"), 5: (8, "Q"), 12: (8, "d")}[kind]; data = v[:size*count] if size*count <= 4 else raw[struct.unpack("<I", v)[0]:][:size*count]; t[tag] = struct.unpack(f"<{count}{code}", data)
     n = t[256][0]; return np.frombuffer(b"".join(raw[a:a+b] for a, b in zip(t[273], t[279])), "<f8").reshape(n, n)

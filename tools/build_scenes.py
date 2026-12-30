@@ -27,7 +27,9 @@ SEED = 29                             # of the small craters LunCoSim adds: one 
 class Ground:
     """Heights of the map as LunCoSim draws them: Catmull-Rom between samples, bent onto the Moon."""
     def __init__(self):
-        raw = (ROOT / "terrain/site/materials/textures/heightmap.tif").read_bytes()
+        path = ROOT / ".cache/terrain/site/materials/textures/heightmap.tif"
+        if not path.exists(): sys.exit("The ground is missing. Fetch it first: luncosim datasets fetch --twin .")
+        raw = path.read_bytes()
         at = struct.unpack("<I", raw[4:8])[0]; tags = {}
         for i in range(struct.unpack("<H", raw[at:at+2])[0]):
             tag, kind, count, v = struct.unpack("<HHI4s", raw[at+2+12*i:at+14+12*i])
@@ -181,7 +183,7 @@ def landing(start="descent"):
         'uniform token info:implementationSource = "sourceAsset"\nuniform asset info:wesl:sourceAsset = @lunco://shaders/terrain_layered.wesl@\nasset info:wesl:vertexAsset = @lunco://shaders/terrain_geomorph.wesl@\n'
         "color3f inputs:albedo = (0.13, 0.127, 0.122)\ncustom asset inputs:albedo_map = @terrain/site/materials/textures/albedo.png@\ncustom float inputs:weight_albedo = 1.0\ncustom float inputs:micro_albedo = 0.2\ncustom float inputs:macro_clump_scale = 4.0\ncustom float inputs:macro_bump = 0.015\ncustom float inputs:micro_bump = 0.0015\ncustom float inputs:regolith_detail_strength = 0.3\ntoken outputs:surface\n")))
     b += prim("Xform", "Terrain", f'string lunco:assetMode = "layered"\nint lunco:anchor:body = 301\ndouble lunco:anchor:lat = {LAT!r}\ndouble lunco:anchor:lon = {LON!r}\ndouble lunco:anchor:height = {HEIGHT!r}\nbool lunco:terrain:horizonShadows = true\nrel material:binding = <{W}/GroundLooks/Regolith>\n'
-        + prim("Xform", "Ground", 'uniform token lunco:layer = "dem"\nasset lunco:layer:demSource = @terrain/site@\nfloat lunco:layer:windowM = 8192.0\nint lunco:layer:targetRes = 2049\nbool lunco:layer:lodViz = true\nbool lunco:layer:colliderRing = true\nint lunco:layer:colliderDepth = 11\nint lunco:layer:colliderResolution = 65\nasset lunco:layer:regionalDemSource = @terrain/region@\ndouble lunco:layer:regionalBlendM = 500.0\ndouble lunco:layer:regionalHeightOffsetM = 0.0\nuniform token lunco:layer:localFrame = "MOON_ME"\n', ["LunCoTerrainLayerAPI"])
+        + prim("Xform", "Ground", 'uniform token lunco:layer = "dem"\nasset lunco:layer:demSource = @terrain/site@\nfloat lunco:layer:windowM = 8192.0\nint lunco:layer:targetRes = 2049\nbool lunco:layer:lodViz = true\nbool lunco:layer:colliderRing = true\nint lunco:layer:colliderDepth = 11\nint lunco:layer:colliderResolution = 65\nasset lunco:layer:regionalDemSource = @terrain/region@\ndouble lunco:layer:regionalBlendM = 500.0\ndouble lunco:layer:regionalHeightOffsetM = 0.25\nuniform token lunco:layer:localFrame = "MOON_ME"\n', ["LunCoTerrainLayerAPI"])
         + prim("Xform", "Craterlets", 'uniform token lunco:layer = "overzoom"\nfloat lunco:layer:amplitude = 0.02\nfloat lunco:layer:reliefScale = 14.0\nfloat lunco:layer:maxFeature = 3.0\nfloat lunco:layer:minFeature = 0.5\nfloat lunco:layer:density = 0\nint lunco:layer:seed = %d\n' % SEED, ["LunCoTerrainLayerAPI"])
         # Small craters and hummocks, for the picture and the wheels alike; none too large where the ship stands and the rover drives.
         + prim("Xform", "FineCraters", f'uniform token lunco:layer = "fine_craters"\nfloat lunco:layer:density = 0.62\nfloat lunco:layer:maxFeature = 14.0\nfloat lunco:layer:minFeature = 0.05\nfloat lunco:layer:outsideMaxFeature = 150.0\nfloat lunco:layer:depthRatio = 0.38\nfloat lunco:layer:depthRatioOld = 0.07\nfloat lunco:layer:amplitude = 0.05\nfloat lunco:layer:reliefScale = 2.0\nint64 lunco:layer:seed = {SEED}\n'
