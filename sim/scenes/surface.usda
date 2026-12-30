@@ -152,8 +152,8 @@ def Xform "Landing" (
         prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]
     )
     {
-        float physics:mass = 287000.0
-        float3 physics:diagonalInertia = (56252000.0, 2938880.0, 56252000.0)
+        float physics:mass = 281000.0
+        float3 physics:diagonalInertia = (55076000.0, 2877440.0, 55076000.0)
         quatf physics:principalAxes = (1, 0, 0, 0)
         point3f physics:centerOfMass = (0.0, 0.0, 0.0)
         vector3f physics:velocity = (0.0, 0.0, 0.0)
@@ -179,7 +179,7 @@ def Xform "Landing" (
         custom double inputs:torque_x.connect = </Landing/Ship/Engines.outputs:torque_x>
         custom double inputs:torque_y.connect = </Landing/Ship/Engines.outputs:torque_y>
         custom double inputs:torque_z.connect = </Landing/Ship/Engines.outputs:torque_z>
-        custom double inputs:mass.connect = </Landing/Ship/Engines.outputs:mass_kg>
+        custom double inputs:mass.connect = </Landing/Ship/Engines.outputs:body_kg>
         custom double inputs:inertia_xx.connect = </Landing/Ship/Engines.outputs:inertia_long_kgm2>
         custom double inputs:inertia_yy.connect = </Landing/Ship/Engines.outputs:inertia_roll_kgm2>
         custom double inputs:inertia_zz.connect = </Landing/Ship/Engines.outputs:inertia_long_kgm2>
@@ -411,30 +411,17 @@ def Xform "Landing" (
                 quatd xformOp:orient = (0.189476, 0.694298, 0, -0.694298)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
             }
-            def Capsule "Piston0" (
-                prepend apiSchemas = ["PhysicsCollisionAPI"]
-            )
-            {
-                uniform token axis = "Y"
-                double radius = 0.2
-                double height = 3.9561
-                token visibility = "invisible"
-                bool physics:collisionEnabled = true
-                double3 xformOp:translate = (5.4193, -17.544, 5.4193)
-                quatd xformOp:orient = (0.189476, 0.694298, 0, -0.694298)
-                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
-            }
             def Capsule "Brace0a" (
                 prepend apiSchemas = ["PhysicsCollisionAPI"]
             )
             {
                 uniform token axis = "Y"
                 double radius = 0.12
-                double height = 3.7078
+                double height = 2.815
                 token visibility = "invisible"
                 bool physics:collisionEnabled = true
-                double3 xformOp:translate = (4.6798, -16.897, 3.8471)
-                quatd xformOp:orient = (0.570529, 0.743180, 0, -0.349542)
+                double3 xformOp:translate = (4.3806, -15.8413, 3.5479)
+                quatd xformOp:orient = (0.803236, 0.562951, 0, -0.194675)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
             }
             def Capsule "Brace0b" (
@@ -443,11 +430,11 @@ def Xform "Landing" (
             {
                 uniform token axis = "Y"
                 double radius = 0.12
-                double height = 3.7078
+                double height = 2.815
                 token visibility = "invisible"
                 bool physics:collisionEnabled = true
-                double3 xformOp:translate = (3.8471, -16.897, 4.6798)
-                quatd xformOp:orient = (0.570529, 0.349542, 0, -0.743180)
+                double3 xformOp:translate = (3.5479, -15.8413, 4.3806)
+                quatd xformOp:orient = (0.803236, 0.194675, 0, -0.562951)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
             }
             def Capsule "Leg1" (
@@ -463,30 +450,17 @@ def Xform "Landing" (
                 quatd xformOp:orient = (0.189476, 0.694298, 0, 0.694298)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
             }
-            def Capsule "Piston1" (
-                prepend apiSchemas = ["PhysicsCollisionAPI"]
-            )
-            {
-                uniform token axis = "Y"
-                double radius = 0.2
-                double height = 3.9561
-                token visibility = "invisible"
-                bool physics:collisionEnabled = true
-                double3 xformOp:translate = (-5.4193, -17.544, 5.4193)
-                quatd xformOp:orient = (0.189476, 0.694298, 0, 0.694298)
-                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
-            }
             def Capsule "Brace1a" (
                 prepend apiSchemas = ["PhysicsCollisionAPI"]
             )
             {
                 uniform token axis = "Y"
                 double radius = 0.12
-                double height = 3.7078
+                double height = 2.815
                 token visibility = "invisible"
                 bool physics:collisionEnabled = true
-                double3 xformOp:translate = (-3.8471, -16.897, 4.6798)
-                quatd xformOp:orient = (0.570529, 0.349542, 0, 0.743180)
+                double3 xformOp:translate = (-3.5479, -15.8413, 4.3806)
+                quatd xformOp:orient = (0.803236, 0.194675, 0, 0.562951)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
             }
             def Capsule "Brace1b" (
@@ -495,11 +469,11 @@ def Xform "Landing" (
             {
                 uniform token axis = "Y"
                 double radius = 0.12
-                double height = 3.7078
+                double height = 2.815
                 token visibility = "invisible"
                 bool physics:collisionEnabled = true
-                double3 xformOp:translate = (-4.6798, -16.897, 3.8471)
-                quatd xformOp:orient = (0.570529, 0.743180, 0, 0.349542)
+                double3 xformOp:translate = (-4.3806, -15.8413, 3.5479)
+                quatd xformOp:orient = (0.803236, 0.562951, 0, 0.194675)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
             }
             def Capsule "Leg2" (
@@ -515,30 +489,17 @@ def Xform "Landing" (
                 quatd xformOp:orient = (0.189476, -0.694298, 0, 0.694298)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
             }
-            def Capsule "Piston2" (
-                prepend apiSchemas = ["PhysicsCollisionAPI"]
-            )
-            {
-                uniform token axis = "Y"
-                double radius = 0.2
-                double height = 3.9561
-                token visibility = "invisible"
-                bool physics:collisionEnabled = true
-                double3 xformOp:translate = (-5.4193, -17.544, -5.4193)
-                quatd xformOp:orient = (0.189476, -0.694298, 0, 0.694298)
-                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
-            }
             def Capsule "Brace2a" (
                 prepend apiSchemas = ["PhysicsCollisionAPI"]
             )
             {
                 uniform token axis = "Y"
                 double radius = 0.12
-                double height = 3.7078
+                double height = 2.815
                 token visibility = "invisible"
                 bool physics:collisionEnabled = true
-                double3 xformOp:translate = (-4.6798, -16.897, -3.8471)
-                quatd xformOp:orient = (0.570529, -0.743180, 0, 0.349542)
+                double3 xformOp:translate = (-4.3806, -15.8413, -3.5479)
+                quatd xformOp:orient = (0.803236, -0.562951, 0, 0.194675)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
             }
             def Capsule "Brace2b" (
@@ -547,11 +508,11 @@ def Xform "Landing" (
             {
                 uniform token axis = "Y"
                 double radius = 0.12
-                double height = 3.7078
+                double height = 2.815
                 token visibility = "invisible"
                 bool physics:collisionEnabled = true
-                double3 xformOp:translate = (-3.8471, -16.897, -4.6798)
-                quatd xformOp:orient = (0.570529, -0.349542, 0, 0.743180)
+                double3 xformOp:translate = (-3.5479, -15.8413, -4.3806)
+                quatd xformOp:orient = (0.803236, -0.194675, 0, 0.562951)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
             }
             def Capsule "Leg3" (
@@ -567,30 +528,17 @@ def Xform "Landing" (
                 quatd xformOp:orient = (0.189476, -0.694298, 0, -0.694298)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
             }
-            def Capsule "Piston3" (
-                prepend apiSchemas = ["PhysicsCollisionAPI"]
-            )
-            {
-                uniform token axis = "Y"
-                double radius = 0.2
-                double height = 3.9561
-                token visibility = "invisible"
-                bool physics:collisionEnabled = true
-                double3 xformOp:translate = (5.4193, -17.544, -5.4193)
-                quatd xformOp:orient = (0.189476, -0.694298, 0, -0.694298)
-                uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
-            }
             def Capsule "Brace3a" (
                 prepend apiSchemas = ["PhysicsCollisionAPI"]
             )
             {
                 uniform token axis = "Y"
                 double radius = 0.12
-                double height = 3.7078
+                double height = 2.815
                 token visibility = "invisible"
                 bool physics:collisionEnabled = true
-                double3 xformOp:translate = (3.8471, -16.897, -4.6798)
-                quatd xformOp:orient = (0.570529, -0.349542, 0, -0.743180)
+                double3 xformOp:translate = (3.5479, -15.8413, -4.3806)
+                quatd xformOp:orient = (0.803236, -0.194675, 0, -0.562951)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
             }
             def Capsule "Brace3b" (
@@ -599,205 +547,13 @@ def Xform "Landing" (
             {
                 uniform token axis = "Y"
                 double radius = 0.12
-                double height = 3.7078
+                double height = 2.815
                 token visibility = "invisible"
                 bool physics:collisionEnabled = true
-                double3 xformOp:translate = (4.6798, -16.897, -3.8471)
-                quatd xformOp:orient = (0.570529, -0.743180, 0, -0.349542)
+                double3 xformOp:translate = (4.3806, -15.8413, -3.5479)
+                quatd xformOp:orient = (0.803236, -0.562951, 0, -0.194675)
                 uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient"]
             }
-        }
-        def Cube "Pad0a" (
-            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
-        )
-        {
-            double size = 1.0
-            token visibility = "invisible"
-            bool physics:collisionEnabled = true
-            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (5.2397, -19.8, 5.2397)
-            double3 xformOp:scale = (0.2, 0.4, 0.2)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        }
-        def Cube "Pad0b" (
-            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
-        )
-        {
-            double size = 1.0
-            token visibility = "invisible"
-            bool physics:collisionEnabled = true
-            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (6.6397, -19.8, 5.2397)
-            double3 xformOp:scale = (0.2, 0.4, 0.2)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        }
-        def Cube "Pad0c" (
-            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
-        )
-        {
-            double size = 1.0
-            token visibility = "invisible"
-            bool physics:collisionEnabled = true
-            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (6.6397, -19.8, 6.6397)
-            double3 xformOp:scale = (0.2, 0.4, 0.2)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        }
-        def Cube "Pad0d" (
-            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
-        )
-        {
-            double size = 1.0
-            token visibility = "invisible"
-            bool physics:collisionEnabled = true
-            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (5.2397, -19.8, 6.6397)
-            double3 xformOp:scale = (0.2, 0.4, 0.2)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        }
-        def Cube "Pad1a" (
-            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
-        )
-        {
-            double size = 1.0
-            token visibility = "invisible"
-            bool physics:collisionEnabled = true
-            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (-6.6397, -19.8, 5.2397)
-            double3 xformOp:scale = (0.2, 0.4, 0.2)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        }
-        def Cube "Pad1b" (
-            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
-        )
-        {
-            double size = 1.0
-            token visibility = "invisible"
-            bool physics:collisionEnabled = true
-            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (-5.2397, -19.8, 5.2397)
-            double3 xformOp:scale = (0.2, 0.4, 0.2)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        }
-        def Cube "Pad1c" (
-            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
-        )
-        {
-            double size = 1.0
-            token visibility = "invisible"
-            bool physics:collisionEnabled = true
-            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (-5.2397, -19.8, 6.6397)
-            double3 xformOp:scale = (0.2, 0.4, 0.2)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        }
-        def Cube "Pad1d" (
-            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
-        )
-        {
-            double size = 1.0
-            token visibility = "invisible"
-            bool physics:collisionEnabled = true
-            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (-6.6397, -19.8, 6.6397)
-            double3 xformOp:scale = (0.2, 0.4, 0.2)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        }
-        def Cube "Pad2a" (
-            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
-        )
-        {
-            double size = 1.0
-            token visibility = "invisible"
-            bool physics:collisionEnabled = true
-            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (-6.6397, -19.8, -6.6397)
-            double3 xformOp:scale = (0.2, 0.4, 0.2)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        }
-        def Cube "Pad2b" (
-            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
-        )
-        {
-            double size = 1.0
-            token visibility = "invisible"
-            bool physics:collisionEnabled = true
-            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (-5.2397, -19.8, -6.6397)
-            double3 xformOp:scale = (0.2, 0.4, 0.2)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        }
-        def Cube "Pad2c" (
-            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
-        )
-        {
-            double size = 1.0
-            token visibility = "invisible"
-            bool physics:collisionEnabled = true
-            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (-5.2397, -19.8, -5.2397)
-            double3 xformOp:scale = (0.2, 0.4, 0.2)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        }
-        def Cube "Pad2d" (
-            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
-        )
-        {
-            double size = 1.0
-            token visibility = "invisible"
-            bool physics:collisionEnabled = true
-            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (-6.6397, -19.8, -5.2397)
-            double3 xformOp:scale = (0.2, 0.4, 0.2)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        }
-        def Cube "Pad3a" (
-            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
-        )
-        {
-            double size = 1.0
-            token visibility = "invisible"
-            bool physics:collisionEnabled = true
-            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (5.2397, -19.8, -6.6397)
-            double3 xformOp:scale = (0.2, 0.4, 0.2)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        }
-        def Cube "Pad3b" (
-            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
-        )
-        {
-            double size = 1.0
-            token visibility = "invisible"
-            bool physics:collisionEnabled = true
-            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (6.6397, -19.8, -6.6397)
-            double3 xformOp:scale = (0.2, 0.4, 0.2)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        }
-        def Cube "Pad3c" (
-            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
-        )
-        {
-            double size = 1.0
-            token visibility = "invisible"
-            bool physics:collisionEnabled = true
-            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (6.6397, -19.8, -5.2397)
-            double3 xformOp:scale = (0.2, 0.4, 0.2)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
-        }
-        def Cube "Pad3d" (
-            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
-        )
-        {
-            double size = 1.0
-            token visibility = "invisible"
-            bool physics:collisionEnabled = true
-            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
-            double3 xformOp:translate = (5.2397, -19.8, -5.2397)
-            double3 xformOp:scale = (0.2, 0.4, 0.2)
-            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
         }
         def Scope "Guidance" (
             prepend apiSchemas = ["LunCoProgramAPI"]
@@ -868,6 +624,7 @@ def Xform "Landing" (
             double outputs:torque_y
             double outputs:torque_z
             double outputs:mass_kg
+            double outputs:body_kg
             double outputs:inertia_long_kgm2
             double outputs:inertia_roll_kgm2
             double outputs:propellant_kg
@@ -1427,6 +1184,366 @@ def Xform "Landing" (
             double3 xformOp:translate = (0.5, 19.7, 0.0)
             uniform token[] xformOpOrder = ["xformOp:translate"]
         }
+    }
+    def Xform "Foot0" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysicsFilteredPairsAPI"]
+    )
+    {
+        float physics:mass = 1500.0
+        float3 physics:diagonalInertia = (1800, 900, 1800)
+        quatf physics:principalAxes = (1, 0, 0, 0)
+        point3f physics:centerOfMass = (5.7315, -18.6456, 5.7315)
+        vector3f physics:velocity = (0.0, 0.0, 0.0)
+        rel physics:filteredPairs = [</Landing/Ship>]
+        double3 xformOp:translate = (540.0, -32.12047, -490.0)
+        double3 xformOp:rotateXYZ = (0.0, 0.0, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+        def Xform "Shape" (
+            prepend references = @../components/foot.usda@</Foot>
+        )
+        {
+            double3 xformOp:translate = (0.0, 0.0, 0.0)
+            double3 xformOp:rotateXYZ = (0.0, -45.0, 0.0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+        }
+        def Cube "Pada" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            double size = 1.0
+            token visibility = "invisible"
+            bool physics:collisionEnabled = true
+            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
+            double3 xformOp:translate = (5.2397, -19.8, 5.2397)
+            double3 xformOp:scale = (0.2, 0.4, 0.2)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+        def Cube "Padb" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            double size = 1.0
+            token visibility = "invisible"
+            bool physics:collisionEnabled = true
+            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
+            double3 xformOp:translate = (6.6397, -19.8, 5.2397)
+            double3 xformOp:scale = (0.2, 0.4, 0.2)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+        def Cube "Padc" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            double size = 1.0
+            token visibility = "invisible"
+            bool physics:collisionEnabled = true
+            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
+            double3 xformOp:translate = (6.6397, -19.8, 6.6397)
+            double3 xformOp:scale = (0.2, 0.4, 0.2)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+        def Cube "Padd" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            double size = 1.0
+            token visibility = "invisible"
+            bool physics:collisionEnabled = true
+            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
+            double3 xformOp:translate = (5.2397, -19.8, 6.6397)
+            double3 xformOp:scale = (0.2, 0.4, 0.2)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+    }
+    def PhysicsPrismaticJoint "Leg0" (
+        prepend apiSchemas = ["PhysicsDriveAPI:linear"]
+    )
+    {
+        rel physics:body0 = </Landing/Ship>
+        rel physics:body1 = </Landing/Foot0>
+        uniform token physics:axis = "Y"
+        point3f physics:localPos0 = (4.8988, -15.708, 4.8988)
+        point3f physics:localPos1 = (4.8988, -15.708, 4.8988)
+        quatf physics:localRot0 = (0.18948, 0.6943, 0.0, -0.6943)
+        quatf physics:localRot1 = (0.18948, 0.6943, 0.0, -0.6943)
+        float physics:lowerLimit = -0.8
+        float physics:upperLimit = 0
+        uniform token drive:linear:physics:type = "force"
+        float drive:linear:physics:targetPosition = 0
+        float drive:linear:physics:stiffness = 1000000.0
+        float drive:linear:physics:damping = 300000.0
+        float drive:linear:physics:maxForce = 1500000.0
+        custom double outputs:displacement = 0
+    }
+    def Xform "Foot1" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysicsFilteredPairsAPI"]
+    )
+    {
+        float physics:mass = 1500.0
+        float3 physics:diagonalInertia = (1800, 900, 1800)
+        quatf physics:principalAxes = (1, 0, 0, 0)
+        point3f physics:centerOfMass = (-5.7315, -18.6456, 5.7315)
+        vector3f physics:velocity = (0.0, 0.0, 0.0)
+        rel physics:filteredPairs = [</Landing/Ship>]
+        double3 xformOp:translate = (540.0, -32.12047, -490.0)
+        double3 xformOp:rotateXYZ = (0.0, 0.0, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+        def Xform "Shape" (
+            prepend references = @../components/foot.usda@</Foot>
+        )
+        {
+            double3 xformOp:translate = (0.0, 0.0, 0.0)
+            double3 xformOp:rotateXYZ = (0.0, -135.0, 0.0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+        }
+        def Cube "Pada" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            double size = 1.0
+            token visibility = "invisible"
+            bool physics:collisionEnabled = true
+            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
+            double3 xformOp:translate = (-6.6397, -19.8, 5.2397)
+            double3 xformOp:scale = (0.2, 0.4, 0.2)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+        def Cube "Padb" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            double size = 1.0
+            token visibility = "invisible"
+            bool physics:collisionEnabled = true
+            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
+            double3 xformOp:translate = (-5.2397, -19.8, 5.2397)
+            double3 xformOp:scale = (0.2, 0.4, 0.2)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+        def Cube "Padc" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            double size = 1.0
+            token visibility = "invisible"
+            bool physics:collisionEnabled = true
+            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
+            double3 xformOp:translate = (-5.2397, -19.8, 6.6397)
+            double3 xformOp:scale = (0.2, 0.4, 0.2)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+        def Cube "Padd" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            double size = 1.0
+            token visibility = "invisible"
+            bool physics:collisionEnabled = true
+            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
+            double3 xformOp:translate = (-6.6397, -19.8, 6.6397)
+            double3 xformOp:scale = (0.2, 0.4, 0.2)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+    }
+    def PhysicsPrismaticJoint "Leg1" (
+        prepend apiSchemas = ["PhysicsDriveAPI:linear"]
+    )
+    {
+        rel physics:body0 = </Landing/Ship>
+        rel physics:body1 = </Landing/Foot1>
+        uniform token physics:axis = "Y"
+        point3f physics:localPos0 = (-4.8988, -15.708, 4.8988)
+        point3f physics:localPos1 = (-4.8988, -15.708, 4.8988)
+        quatf physics:localRot0 = (0.18948, 0.6943, 0.0, 0.6943)
+        quatf physics:localRot1 = (0.18948, 0.6943, 0.0, 0.6943)
+        float physics:lowerLimit = -0.8
+        float physics:upperLimit = 0
+        uniform token drive:linear:physics:type = "force"
+        float drive:linear:physics:targetPosition = 0
+        float drive:linear:physics:stiffness = 1000000.0
+        float drive:linear:physics:damping = 300000.0
+        float drive:linear:physics:maxForce = 1500000.0
+        custom double outputs:displacement = 0
+    }
+    def Xform "Foot2" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysicsFilteredPairsAPI"]
+    )
+    {
+        float physics:mass = 1500.0
+        float3 physics:diagonalInertia = (1800, 900, 1800)
+        quatf physics:principalAxes = (1, 0, 0, 0)
+        point3f physics:centerOfMass = (-5.7315, -18.6456, -5.7315)
+        vector3f physics:velocity = (0.0, 0.0, 0.0)
+        rel physics:filteredPairs = [</Landing/Ship>]
+        double3 xformOp:translate = (540.0, -32.12047, -490.0)
+        double3 xformOp:rotateXYZ = (0.0, 0.0, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+        def Xform "Shape" (
+            prepend references = @../components/foot.usda@</Foot>
+        )
+        {
+            double3 xformOp:translate = (0.0, 0.0, 0.0)
+            double3 xformOp:rotateXYZ = (0.0, -225.0, 0.0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+        }
+        def Cube "Pada" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            double size = 1.0
+            token visibility = "invisible"
+            bool physics:collisionEnabled = true
+            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
+            double3 xformOp:translate = (-6.6397, -19.8, -6.6397)
+            double3 xformOp:scale = (0.2, 0.4, 0.2)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+        def Cube "Padb" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            double size = 1.0
+            token visibility = "invisible"
+            bool physics:collisionEnabled = true
+            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
+            double3 xformOp:translate = (-5.2397, -19.8, -6.6397)
+            double3 xformOp:scale = (0.2, 0.4, 0.2)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+        def Cube "Padc" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            double size = 1.0
+            token visibility = "invisible"
+            bool physics:collisionEnabled = true
+            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
+            double3 xformOp:translate = (-5.2397, -19.8, -5.2397)
+            double3 xformOp:scale = (0.2, 0.4, 0.2)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+        def Cube "Padd" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            double size = 1.0
+            token visibility = "invisible"
+            bool physics:collisionEnabled = true
+            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
+            double3 xformOp:translate = (-6.6397, -19.8, -5.2397)
+            double3 xformOp:scale = (0.2, 0.4, 0.2)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+    }
+    def PhysicsPrismaticJoint "Leg2" (
+        prepend apiSchemas = ["PhysicsDriveAPI:linear"]
+    )
+    {
+        rel physics:body0 = </Landing/Ship>
+        rel physics:body1 = </Landing/Foot2>
+        uniform token physics:axis = "Y"
+        point3f physics:localPos0 = (-4.8988, -15.708, -4.8988)
+        point3f physics:localPos1 = (-4.8988, -15.708, -4.8988)
+        quatf physics:localRot0 = (0.18948, -0.6943, 0.0, 0.6943)
+        quatf physics:localRot1 = (0.18948, -0.6943, 0.0, 0.6943)
+        float physics:lowerLimit = -0.8
+        float physics:upperLimit = 0
+        uniform token drive:linear:physics:type = "force"
+        float drive:linear:physics:targetPosition = 0
+        float drive:linear:physics:stiffness = 1000000.0
+        float drive:linear:physics:damping = 300000.0
+        float drive:linear:physics:maxForce = 1500000.0
+        custom double outputs:displacement = 0
+    }
+    def Xform "Foot3" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysicsFilteredPairsAPI"]
+    )
+    {
+        float physics:mass = 1500.0
+        float3 physics:diagonalInertia = (1800, 900, 1800)
+        quatf physics:principalAxes = (1, 0, 0, 0)
+        point3f physics:centerOfMass = (5.7315, -18.6456, -5.7315)
+        vector3f physics:velocity = (0.0, 0.0, 0.0)
+        rel physics:filteredPairs = [</Landing/Ship>]
+        double3 xformOp:translate = (540.0, -32.12047, -490.0)
+        double3 xformOp:rotateXYZ = (0.0, 0.0, 0.0)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+        def Xform "Shape" (
+            prepend references = @../components/foot.usda@</Foot>
+        )
+        {
+            double3 xformOp:translate = (0.0, 0.0, 0.0)
+            double3 xformOp:rotateXYZ = (0.0, -315.0, 0.0)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:rotateXYZ"]
+        }
+        def Cube "Pada" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            double size = 1.0
+            token visibility = "invisible"
+            bool physics:collisionEnabled = true
+            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
+            double3 xformOp:translate = (5.2397, -19.8, -6.6397)
+            double3 xformOp:scale = (0.2, 0.4, 0.2)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+        def Cube "Padb" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            double size = 1.0
+            token visibility = "invisible"
+            bool physics:collisionEnabled = true
+            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
+            double3 xformOp:translate = (6.6397, -19.8, -6.6397)
+            double3 xformOp:scale = (0.2, 0.4, 0.2)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+        def Cube "Padc" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            double size = 1.0
+            token visibility = "invisible"
+            bool physics:collisionEnabled = true
+            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
+            double3 xformOp:translate = (6.6397, -19.8, -5.2397)
+            double3 xformOp:scale = (0.2, 0.4, 0.2)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+        def Cube "Padd" (
+            prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI"]
+        )
+        {
+            double size = 1.0
+            token visibility = "invisible"
+            bool physics:collisionEnabled = true
+            rel material:binding:physics = </Landing/PhysicsMaterials/Pads>
+            double3 xformOp:translate = (5.2397, -19.8, -5.2397)
+            double3 xformOp:scale = (0.2, 0.4, 0.2)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:scale"]
+        }
+    }
+    def PhysicsPrismaticJoint "Leg3" (
+        prepend apiSchemas = ["PhysicsDriveAPI:linear"]
+    )
+    {
+        rel physics:body0 = </Landing/Ship>
+        rel physics:body1 = </Landing/Foot3>
+        uniform token physics:axis = "Y"
+        point3f physics:localPos0 = (4.8988, -15.708, -4.8988)
+        point3f physics:localPos1 = (4.8988, -15.708, -4.8988)
+        quatf physics:localRot0 = (0.18948, -0.6943, 0.0, -0.6943)
+        quatf physics:localRot1 = (0.18948, -0.6943, 0.0, -0.6943)
+        float physics:lowerLimit = -0.8
+        float physics:upperLimit = 0
+        uniform token drive:linear:physics:type = "force"
+        float drive:linear:physics:targetPosition = 0
+        float drive:linear:physics:stiffness = 1000000.0
+        float drive:linear:physics:damping = 300000.0
+        float drive:linear:physics:maxForce = 1500000.0
+        custom double outputs:displacement = 0
     }
     def Xform "DoorSouth" (
         variants = {

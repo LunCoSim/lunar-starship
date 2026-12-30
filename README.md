@@ -76,18 +76,17 @@ tools/film.sh raw.mp4 && tools/finish_film.py raw.mp4 film.mp4   # the whole fil
 tools/make_ground.py                                    # make the terrain again from NASA's maps (fetches 160 MB)
 ```
 
-There is a second film, five minutes long: a landing that crashes, the one number that did it, and how the simulation gets from one to the other.
+There is a second film, five minutes long, that explains how the landing is simulated: the equations, the data and the assumptions.
 A narrator can be added. It also needs pycairo and a C compiler:
 
 ```sh
 tools/explain_take.sh land.mp4 57                                          # the landing from the side
 tools/explain_take.sh ground.mp4 160 3840x2160 surface                     # the work on the ground
-tools/explain_take.sh hard.mp4 42 3840x2160 tests/verify_hard_landing      # the landing that must fail
 tools/nozzle_take.sh nozzle.mp4 24                                         # the gas inside the engine
 tools/dust/compare.sh gas                                                  # gas of one engine under the ship against the ring
-tools/explain.py land.mp4 ground.mp4 hard.mp4 nozzle.mp4 gas explained.mp4                       # the film; SIZE=1280x720 QUICK=1 for a quick one
+tools/explain.py land.mp4 ground.mp4 nozzle.mp4 gas explained.mp4                       # the film; SIZE=1280x720 QUICK=1 for a quick one
 tools/voiceover.py voice                                                   # the narrator; the words are in tools/voiceover.json
-VOICE=voice tools/explain.py land.mp4 ground.mp4 hard.mp4 nozzle.mp4 gas explained.mp4           # the film with the narrator, and subtitles beside it
+VOICE=voice tools/explain.py land.mp4 ground.mp4 nozzle.mp4 gas explained.mp4           # the film with the narrator, and subtitles beside it
 ```
 
 The voice is synthetic (MiniMax) and made through a LunCo service, for which `tools/voiceover.py` needs access. Without it, read the lines yourself and

@@ -137,6 +137,7 @@ def Xform "Nozzle"
         double outputs:torque_y
         double outputs:torque_z
         double outputs:mass_kg
+        double outputs:body_kg
         double outputs:inertia_long_kgm2
         double outputs:inertia_roll_kgm2
         double outputs:propellant_kg

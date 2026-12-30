@@ -11,7 +11,7 @@ add Ship/Guidance height_m descent_mps phase_out tilt_deg speed_mps miss_m trim_
 add Ship/Engines propellant_kg raptor_level landing_level mass_kg raptor_thrust_n ring_thrust_n legs_n force_x force_y force_z torque_x torque_y torque_z raptor_isp_s ring_isp_s raptor_full_n landing_n raptor_exit_mps
 add Ship/Thrusters up1 up2 up3 up4 low1 low2 low3 low4 roll_plus roll_minus thruster_n
 add Dust/Soil pressure_pa erosion_kg_s eroded_kg grain_mps ring_m
-for n in 0 1 2 3; do for c in a b c d; do add Ship/Pad$n$c contact_force; done; done
+for n in 0 1 2 3; do for c in a b c d; do add Foot$n/Pad$c contact_force; done; add Leg$n displacement; done
 add Hoist/HoistJoint displacement velocity; add Hoist/HoistMotor effort reached; add Hoist/GantryMotor effort reached; add Hoist/GantryJoint displacement
 add DoorSouth/Motor effort reached; add DoorNorth/Motor effort reached; add Ramp/Motor effort reached
 add Pilot speed_mps driven_m leg_out throttle steer brake; add Station power_kw miss_deg mast wings battery set_down

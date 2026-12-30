@@ -48,7 +48,9 @@ model LandingEngines
   output Real torque_x "Torque on the ship, scene axes (N.m)";
   output Real torque_y;
   output Real torque_z;
-  output Real mass_kg;
+  parameter Real feet_kg = 6000 "Pistons and feet of the legs, bodies of their own but part of dry_kg (kg)";
+  output Real mass_kg "All of the ship";
+  output Real body_kg "Without the feet";
   output Real inertia_long_kgm2;
   output Real inertia_roll_kgm2;
   output Real propellant_kg;
@@ -130,6 +132,7 @@ equation
   torque_y = ty;
   torque_z = tz;
   mass_kg = dry_kg + propellant_kg;
+  body_kg = mass_kg - feet_kg;
   inertia_long_kgm2 = mass_kg*gyration_long_m^2;
   inertia_roll_kgm2 = mass_kg*gyration_roll_m^2;
   // Never below zero: rounding leaves the last of the decay a hair under it, and a light refuses that.

@@ -152,7 +152,7 @@ def bell(k, at, y, exit_r, throat, length, skirt="Bell"):
     for a in (110, 290): o = pol(throat*2.2, a); bent(k("Pipes", "Copper", True), [add(P(top+0.9), o), add(P(top+0.1), o), add(P(top-0.15), o, 0.7)], 0.035)
 
 def leg(k, a):
-    """Outer cylinder and piston, two braces from the skirt, a dished foot on a ball joint, and the black recess the leg folds into."""
+    """What stays with the hull: the outer cylinder, two braces from the skirt, and the black recess the leg folds into. The piston and its foot are foot()."""
     foot = pol(8.4, a, -STAND+0.62); hip = pol(R+0.22, a, -10.2); knee = lerp(hip, foot, 0.60); dark = k("Legs", "Strut", True); steel = k("Braces", "Strut", True)
     # The black recess in the hull: narrow and round at the top, wider at the foot where it runs into the black skirt.
     coat = k("Recesses", "Coat", True); y0, y1 = B+1.75, -9.3; pts = []; rows, n = 40, 14
@@ -162,14 +162,27 @@ def leg(k, a):
     coat.add(pts, [[i*(n+1)+j, i*(n+1)+j+1, (i+1)*(n+1)+j+1, (i+1)*(n+1)+j] for i in range(rows) for j in range(n)])
     l = math.dist(hip, knee); turned(dark, hip, knee, corners([(0, E), (0, 0.20), (0.35, 0.29), (l-0.45, 0.29), (l-0.45, 0.35), (l, 0.35), (l, 0.19)]), 28); ball(steel, hip, 0.27, 18)
     for t in (0.22, 0.5, 0.78): turned(k("LegBands", "Alloy", True), lerp(hip, knee, t), lerp(hip, knee, t+0.012), corners([(0, 0.28), (0, 0.305), (0.06, 0.305), (0.06, 0.28)]), 28)
-    tube(k("Pistons", "Chrome", True), knee, foot, 0.17, 24); tube(dark, lerp(knee, foot, 0.62), lerp(knee, foot, 0.97), 0.23, 22)
-    bent(k("Hoses", "Dark", True), [add(hip, pol(0.31, a-90)), add(knee, pol(0.39, a-90)), add(lerp(knee, foot, 0.66), pol(0.25, a-90))], 0.035)
+    bent(k("Hoses", "Dark", True), [add(hip, pol(0.31, a-90)), add(knee, pol(0.39, a-90))], 0.035)
     for s in (-15, 15):
-        root = pol(R+0.05, a+s, B+0.75); end = lerp(hip, foot, 0.80); tube(steel, root, end, 0.12, 16); ball(steel, root, 0.2); ball(steel, end, 0.17)
+        root = pol(R+0.05, a+s, B+0.75); end = brace_end(hip, foot, root); tube(steel, root, end, 0.12, 16); ball(steel, root, 0.2); ball(steel, end, 0.17)
+
+BRACE_AT, LEG_STROKE = 0.57, 0.8     # where the braces hold the cylinder, as a part of the way from hip to foot; travel of the piston (m)
+def brace_end(hip, foot, root):
+    """Where a brace from `root` holds the cylinder: on its outside, clear of the piston that slides within."""
+    on = lerp(hip, foot, BRACE_AT); axis = [foot[i]-hip[i] for i in range(3)]; to = [root[i]-on[i] for i in range(3)]
+    f = sum(p*q for p, q in zip(axis, to))/sum(p*p for p in axis); side = [p-f*q for p, q in zip(to, axis)]; n = math.hypot(*side); return tuple(on[i] + 0.37*side[i]/n for i in range(3))
+def strut(a):
+    """Hip, lower end of the cylinder and foot of the leg at `a` degrees."""
+    foot, hip = pol(8.4, a, -STAND+0.62), pol(R+0.22, a, -10.2); return hip, lerp(hip, foot, 0.60), foot
+def foot():
+    """The piston and a dished foot on a ball joint, of the leg at 0 degrees. It slides into the cylinder of leg()."""
+    P = "/Foot"; k = Parts(); hip, knee, foot = strut(0); dark = k("Boots", "Strut", True)
+    tube(k("Pistons", "Chrome", True), lerp(hip, foot, 0.48), foot, 0.17, 24); tube(dark, lerp(knee, foot, 0.62), lerp(knee, foot, 0.97), 0.23, 22)
     pad = k("Pads", "Strut", True); y = -STAND; at = (foot[0], foot[2]); ball(k("Joints", "Chrome", True), foot, 0.27, 18)
     pad.lathe([(E, y+0.40), (0.34, y+0.40), (0.42, y+0.32)], 36, at=at); pad.lathe([(0.42, y+0.32), (0.85, y+0.17), (1.05, y+0.20)], 36, at=at); pad.lathe([(1.05, y+0.20), (1.10, y+0.16), (1.02, y+0.05), (0.8, y), (E, y)], 36, at=at)
     ribs = k("PadRibs", "Strut")
     for q in range(8): d = pol(1, 45*q); ribs.beam((at[0]+0.36*d[0], y+0.30, at[1]+0.36*d[2]), (at[0]+0.94*d[0], y+0.21, at[1]+0.94*d[2]), 0.035, 0.14)
+    return layer("Foot", prim("Xform", "Foot", k.model(P)), "Piston and foot of a landing leg: shape only. Origin at the ship's centre of mass.")
 
 # ---------------------------------------------------------------- a Raptor cut open: throat at Y = 0, gas downwards, the near half taken away
 NOZZLE = dict(throat=0.234, ratio=34.34, chamber=0.45, bell=1.70)               # as in NozzleFlow.mo
@@ -214,8 +227,8 @@ def ship_solids():
             pts, edges = rings([(r, y), (r*0.8, y+l)], n=12); out.append((name, [(q[0]+x, q[1], q[2]+z) for q in pts], edges))
     bars = []
     for i, a in enumerate(LEG_AT):   # the same places as in leg()
-        foot, hip = pol(8.4, a, -STAND+0.62), pol(R+0.22, a, -10.2); knee = lerp(hip, foot, 0.60); bars += [(f"Leg{i}", hip, knee, 0.32), (f"Piston{i}", knee, foot, 0.20)]
-        bars += [(f"Brace{i}{'ab'[k]}", pol(R+0.05, a+q, B+0.75), lerp(hip, foot, 0.80), 0.12) for k, q in enumerate((-15, 15))]
+        foot, hip = pol(8.4, a, -STAND+0.62), pol(R+0.22, a, -10.2); knee = lerp(hip, foot, 0.60); bars.append((f"Leg{i}", hip, knee, 0.32))
+        bars += [(f"Brace{i}{'ab'[k]}", pol(R+0.05, a+q, B+0.75), lerp(hip, foot, BRACE_AT), 0.12) for k, q in enumerate((-15, 15))]
     return out, bars
 
 def ship():
@@ -546,7 +559,7 @@ def leg_gap(out, half_width=PLAT[1]/2 + 0.06):
     x0, x1 = HOME + out - PLAT[0]/2 - 0.03, HOME + out + PLAT[0]/2 + 0.1; gap = 9.0
     for a in LEG_AT:
         foot = pol(8.4, a, -STAND+0.62); hip = pol(R+0.22, a, -10.2); on = lambda f: lerp(hip, foot, f)
-        bars = [(hip, on(0.6), 0.35), (on(0.6), foot, 0.23), (foot, foot, 1.1)] + [bar for s in (-15, 15) for bar in ((pol(R+0.05, a+s, B+0.75), on(0.80), 0.2),)]
+        bars = [(hip, on(0.6), 0.35), (on(0.6), foot, 0.23), (foot, foot, 1.1)] + [bar for s in (-15, 15) for bar in ((pol(R+0.05, a+s, B+0.75), on(BRACE_AT), 0.2),)]
         for p, q, r in bars:
             for i in range(41):
                 c = lerp(p, q, i/40); gap = min(gap, math.hypot(max(x0-c[0], 0, c[0]-x1), max(abs(c[2])-half_width, 0)) - r)

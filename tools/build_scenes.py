@@ -12,7 +12,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from usd import ROOT, Mesh, Sim, indent, layer, num, prim, vec, xform   # noqa: E402
-from models import (ARM_IN, B, DECK, FOOT0, HALF, HEAD0, HOME, JET_R, JET_Y, JETS, LEG_AT, LINTEL, leg_gap, ogive, PLAT, R, RAMP_KG, RAMP_L, RAMP_X, ROPE, RCS, ship_solids, nozzle, SOCKET, STAGES, STAGE_H, STAGE_UP, STAND,   # noqa: E402
+from models import (ARM_IN, B, DECK, FOOT0, HALF, HEAD0, HOME, JET_R, JET_Y, JETS, LEG_AT, lerp, LINTEL, leg_gap, LEG_STROKE, ogive, PLAT, R, RAMP_KG, RAMP_L, RAMP_X, ROPE, RCS, ship_solids, strut, foot, nozzle, SOCKET, STAGES, STAGE_H, STAGE_UP, STAND,   # noqa: E402
     STATION_AT, TOP, WHEEL, WING, WING_L, door, fork, gantry, mats, platform, pol, rad, ramp, rover_arm, rover_body, rover_struts, rover_wheel, ship, station, tube)
 
 # ---------------------------------------------------------------- the site
@@ -133,6 +133,8 @@ def hull_contact():
 
 TILT, PLAN = 41.3, dict(coast=3.5, burn=30.0, vx=62.0, vy=-104.1, gate=60.0, gate_speed=9.0)
 RAPTOR_Y = B - 0.5
+# A leg: 1 MN/m over 0.8 m of travel. The four take up a touchdown at 3 m/s, the speed Apollo's legs were made for (docs/MODEL.md, "Legs").
+FOOT_LEG_KG, LEG_SPRING, LEG_DAMPER = 1500, 1.0e6, 3.0e5
 TRIM = math.atan(1.05/17.2)         # the Raptor stands 1.05 m beside the axis and pushes through the centre of mass
 def spin(v, a):      # about Z
     c, s = math.cos(rad(a)), math.sin(rad(a)); return (c*v[0]-s*v[1], s*v[0]+c*v[1], v[2])
@@ -192,13 +194,8 @@ def landing(start="descent"):
     # ---- the ship
     S = W + "/Ship"; g, e = f"{S}/Guidance.outputs:", f"{S}/Engines.outputs:"
     more = sensed(True) + "".join(f"custom double inputs:{k}_{a}.connect = <{e}{k}_{a}>\n" for k in ("force", "torque") for a in "xyz")
-    more += f"custom double inputs:mass.connect = <{e}mass_kg>\n" + "".join(f"custom double inputs:inertia_{a}.connect = <{e}inertia_{n}_kgm2>\n" for a, n in (("xx", "long"), ("yy", "roll"), ("zz", "long")))
+    more += f"custom double inputs:mass.connect = <{e}body_kg>\n" + "".join(f"custom double inputs:inertia_{a}.connect = <{e}inertia_{n}_kgm2>\n" for a, n in (("xx", "long"), ("yy", "roll"), ("zz", "long")))
     solid = hull_contact()
-    # Each pad stands on four feet at its corners: over fine ground a flat plate touches a thousand triangles at once, which
-    # slows the simulation six times and holds no better. A bump between the feet may reach into the pad, as into loose soil.
-    for i, a in enumerate(LEG_AT):
-        x, _, z = pol(8.4, a)
-        for j, (dx, dz) in enumerate(((-1, -1), (1, -1), (1, 1), (-1, 1))): solid += box(f"Pad{i}{'abcd'[j]}", (x+0.7*dx, -STAND+0.2, z+0.7*dz), (0.2, 0.4, 0.2), grip)
     pose = {n: f"{S}.outputs:{n}" for n in BODY}; quat = {n: pose[n] for n in BODY[6:]}
     solid += program("Guidance", "LandingGuidance", dict(pad_x_m=px, pad_y_m=gy, pad_z_m=pz, stand_m=STAND, ignition_s=1e9 if down else fall, burn_s=PLAN["burn"], gate_height_m=PLAN["gate"], gate_speed_mps=PLAN["gate_speed"], gravity=G, trim_full_rad=TRIM), None,
         pose | {k: f"{S}.outputs:{v}" for k, v in RATES.items()} | {k: e+k for k in ("mass_kg", "inertia_long_kgm2", "inertia_roll_kgm2")})
@@ -216,8 +213,19 @@ def landing(start="descent"):
     solid += volume("LandingPlumes", EXHAUST, 34, -36, 0, {"level": e+"landing_level", "spread": e+"ring_spread", "ground_m": f"{W}/Dust/Soil.outputs:ring_height_m"}, (0, JET_Y-0.55, 0), lamp("Light", (0.8, 0.85, 1.0), 2.0, (0, -12, 0), e+"landing_light"),
         bound_m=34, length_m=36, count=JETS, ring_m=JET_R, cant=0.24, nozzle_m=0.31, luminance_cd_m2=700000, core_m=3.2, steps=72)
     solid += lamp("GarageLight", (1.0, 0.86, 0.68), 0.3, (0.5, LINTEL-0.5, 0), None, 700000)
-    m0 = 287000; b += body("Ship", "ship", "Ship", origin, (0, 0, tilt), own, m0, (m0*196, m0*10.24, m0*196), more, solid=solid)
+    m0 = 287000 - 4*FOOT_LEG_KG; b += body("Ship", "ship", "Ship", origin, (0, 0, tilt), own, m0, (m0*196, m0*10.24, m0*196), more, solid=solid)
     drive = lambda k, c, f, how="linear": f"float drive:{how}:physics:targetPosition = 0\nfloat drive:{how}:physics:stiffness = {num(k)}\nfloat drive:{how}:physics:damping = {num(c)}\nfloat drive:{how}:physics:maxForce = {num(f)}\n"
+    # ---- the legs: each piston with its foot is a body of its own and slides along the strut on a spring and a damper. A foot stands on four
+    # small blocks at its corners: over fine ground a flat plate touches a thousand triangles at once, which slows the simulation six times and
+    # holds no better. A bump between the blocks may reach into the foot, as into loose soil.
+    for i, a in enumerate(LEG_AT):
+        hip, knee, end = strut(a); d = [end[q]-hip[q] for q in range(3)]; long = math.hypot(*d); d = [q/long for q in d]; w = 1 + d[1]; q = (w, d[2], 0.0, -d[0]); n = math.hypot(*q); along = vec([round(c/n, 7) for c in q])       # turns +Y into the strut's way down
+        solid = "".join(box(f"Pad{c}", (end[0]+0.7*dx, -STAND+0.2, end[2]+0.7*dz), (0.2, 0.4, 0.2), grip) for c, (dx, dz) in zip("abcd", ((-1, -1), (1, -1), (1, 1), (-1, 1))))
+        b += prim("Xform", f"Foot{i}", f"float physics:mass = {num(FOOT_LEG_KG)}\nfloat3 physics:diagonalInertia = (1800, 900, 1800)\nquatf physics:principalAxes = (1, 0, 0, 0)\npoint3f physics:centerOfMass = {vec([round(c, 4) for c in lerp(knee, end, 0.8)])}\nvector3f physics:velocity = {vec(own)}\n" + f"rel physics:filteredPairs = [<{S}>]\n" + xform(origin, (0, 0, tilt))
+            + prim("Xform", "Shape", xform((0, 0, 0), (0, -a, 0)), refs="@../components/foot.usda@</Foot>") + solid, ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysicsFilteredPairsAPI"])
+        at = vec([round(c, 4) for c in knee])
+        b += prim("PhysicsPrismaticJoint", f"Leg{i}", f'rel physics:body0 = <{S}>\nrel physics:body1 = <{W}/Foot{i}>\nuniform token physics:axis = "Y"\npoint3f physics:localPos0 = {at}\npoint3f physics:localPos1 = {at}\nquatf physics:localRot0 = {along}\nquatf physics:localRot1 = {along}\nfloat physics:lowerLimit = {-LEG_STROKE}\nfloat physics:upperLimit = 0\n'
+            + 'uniform token drive:linear:physics:type = "force"\n' + drive(LEG_SPRING, LEG_DAMPER, 1.5e6) + "custom double outputs:displacement = 0\n", ["PhysicsDriveAPI:linear"])
     # ---- garage gear: the gantry slides out along the ship's X, the platform hangs from it and slides along Y
     assert leg_gap(5.6) > 0.5, f"the cargo platform passes the legs by only {leg_gap(5.6):.2f} m"
     skip = lambda *who: "rel physics:filteredPairs = [" + ", ".join(f"<{W}/{w}>" for w in who) + "]\n"; H = W + "/Hoist"
@@ -297,7 +305,7 @@ def divert():
     clear = f"double2 lunco:layer:clearFrom = ({x}, {z})\ndouble2 lunco:layer:clearTo = ({x}, {z})\n"          # the free ground goes with the landing point
     return t.rstrip()[:-1] + indent(over("Terrain", over("FineCraters", clear))) + "\n}\n"
 
-LAYERS = {"sim/components/ship.usda": ship, "sim/components/gantry.usda": gantry, "sim/components/platform.usda": platform, "sim/components/ramp.usda": ramp, "sim/components/station.usda": station, "sim/components/fork.usda": fork,
+LAYERS = {"sim/components/ship.usda": ship, "sim/components/foot.usda": foot, "sim/components/gantry.usda": gantry, "sim/components/platform.usda": platform, "sim/components/ramp.usda": ramp, "sim/components/station.usda": station, "sim/components/fork.usda": fork,
     "sim/components/rover_body.usda": rover_body, "sim/components/rover_wheel.usda": rover_wheel, "sim/components/rover_arm.usda": rover_arm,
     "sim/components/door_south.usda": lambda: door("DoorSouth", 1), "sim/components/door_north.usda": lambda: door("DoorNorth", -1),
     "sim/scenes/landing.usda": landing, "sim/scenes/surface.usda": lambda: landing("ground"),

@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""The teaching film, five minutes: a landing that crashes, the one number that did it, and how the simulation gets from one to the other.
+"""The teaching film, five minutes: how the lunar landing is simulated, with the equations, the data and the assumptions behind it.
 
     tools/explain_take.sh LANDING.mp4 57                                       the landing from the teaching cameras
     tools/explain_take.sh GROUND.mp4 160 3840x2160 surface                     the work on the ground, from the scene that starts there
-    tools/explain_take.sh HARD.mp4 42 3840x2160 tests/verify_hard_landing      the landing that must fail
     tools/nozzle_take.sh NOZZLE.mp4 24                                         the gas inside the engine
     tools/dust/compare.sh GAS_DIR                                              the gas of both kinds of engine
-    tools/explain.py LANDING.mp4 GROUND.mp4 HARD.mp4 NOZZLE.mp4 GAS_DIR OUT.mp4                      the film
-    tools/explain.py LANDING.mp4 GROUND.mp4 HARD.mp4 NOZZLE.mp4 GAS_DIR OUT_DIR/ braking:12,power:9  stills: scene and second
+    tools/explain.py LANDING.mp4 GROUND.mp4 NOZZLE.mp4 GAS_DIR OUT.mp4                      the film
+    tools/explain.py LANDING.mp4 GROUND.mp4 NOZZLE.mp4 GAS_DIR OUT_DIR/ braking:12,power:9  stills: scene and second
 
 Every mark, plot and live number comes from the takes' CSV and log. What is said in words stands in docs/MODEL.md.
 VOICE=DIR adds the narrator (tools/voiceover.py DIR) and writes subtitles beside the film. SIZE=1280x720 makes a quick one. JOBS sets how many scenes are made at once (3).
@@ -24,8 +23,8 @@ LABEL = "PHYSICS SIMULATION  ·  NOT AI VIDEO"
 kN = lambda n: f"{n/1e3:.0f} kN" if n < 0.9995e6 else f"{n/1e6:.2f} MN"
 
 class Film:
-    def __init__(self, landing, ground, hard, nozzle, gas):
-        self.a, self.c, self.b, self.n, self.gas_dir = Take(landing), Take(ground), Take(hard), Take(nozzle), Path(gas); self.cache = {}
+    def __init__(self, landing, ground, nozzle, gas):
+        self.a, self.c, self.n, self.gas_dir = Take(landing), Take(ground), Take(nozzle), Path(gas); self.cache = {}
         self.late = 56.3 - self.c.step["doors"]                                  # the ground's clock against the whole mission's, which the scenes are written in
         self.c.sim = self.c.sim + self.late; self.c.step = {k: v + self.late for k, v in self.c.step.items()}
         self.n.camera = lambda i: np.array(NOZZLE_CAMERA, float)                  # it stands still
@@ -50,14 +49,25 @@ def code(p, x, y, lines, a, size=21, w=COL):
     return y+h
 
 # ---------------------------------------------------------------- 0
-@scene("open", 17, ("b", [(0, 30.5), (8.4, 38.9), (11.3, 41.8), (17, 41.8)]))
+@scene("open", 16, ("a", [(0, 32.6), (16, 48.6)]))
 def _(p, f, t, i, T):
-    a = seen(t, 0.3); p.scrim(0.70*a, 1150); v = T.get("Ship/Guidance.descent_mps", i) if t < 8.4 else 14.2; h = max(T.get("Ship/Guidance.height_m", i), 0) if t < 8.4 else 0
-    big(p, LEFT, 800, f"{h:.0f} m", "ABOVE THE GROUND", a); big(p, LEFT+260, 800, f"{v:.1f} m/s", "AT THE GROUND" if t >= 8.4 else "COMING DOWN", a)
-    a = seen(t, 9.2); p.spaced(LEFT, 340, "LUNCOSIM  ·  HOW IT IS BUILT", 17, a, ORANGE, 3); p.text(LEFT, 424, "One number", 78, a); p.text(LEFT, 510, "from a crash", 78, a)
-    a = seen(t, 11.6); p.text(LEFT, 590, "Pressure in the landing engines", 25, a, SOFT); p.text(LEFT, 640, "25 bar", 40, a); p.text(LEFT+140, 640, "lands", 25, a, SOFT); p.text(LEFT+270, 640, "6.25 bar", 40, a, ORANGE); p.text(LEFT+446, 640, "does this", 25, a, SOFT)
+    a = seen(t, 0.3); p.scrim(0.70*a, 1150); down = T.sim[i] >= T.step["landed"]; v = 0.7 if down else T.get("Ship/Guidance.descent_mps", i); h = 0 if down else max(T.get("Ship/Guidance.height_m", i), 0)
+    big(p, LEFT, 800, f"{h:.0f} m", "HEIGHT", a); big(p, LEFT+260, 800, f"{v:.1f} m/s", "TOUCHDOWN SPEED" if down else "DESCENT SPEED", a)
+    a = seen(t, 0.9); p.spaced(LEFT, 340, "LUNCOSIM", 17, a, ORANGE, 3); p.text(LEFT, 420, "How we simulated", 66, a); p.text(LEFT, 498, "a Starship landing", 66, a)
 
 # ---------------------------------------------------------------- 1
+@scene("braking", 34, ("a", [(0, 0.3), (34, 32.3)]))
+def _(p, f, t, i, T):
+    p.scrim(); sim = T.sim[i]; G_ = lambda n: T.get(f"Ship/Guidance.{n}", i); h = G_("height_m"); y = p.head(t, "1", "DESCENT", "Braking and guidance")
+    a = seen(t, 0.8, 10.4); big(p, LEFT, y+30, f"{T.get('Ship/Engines.mass_kg', i)/1000:.0f} t", "MASS", a); big(p, LEFT+290, y+30, f"{G_('speed_mps'):.0f} m/s", "SPEED", a)
+    p.facts(y+120, (("assumed", "Ship 120 t, propellant for landing 30 t, propellant for the flight back 136 t"),), t, 2.5, 1, 23) if t < 10.6 else None
+    a = seen(t, 11.0, 20.8); big(p, LEFT, y+30, f"{T.get('Ship/Engines.raptor_level', i)*100:.0f} %", "THRUST OF ONE RAPTOR", a)
+    if 11 < t < 21: p.facts(y+120, (("published", "Raptor: 2.3 MN of thrust at sea level"), ("assumed", "One engine. Two would be too strong, even at their minimum of 40 % each")), t, 12.5, 1.5, 23)
+    a = seen(t, 21.3); p.formula(LEFT, y+20, "a  =  12 d / T^{2}  −  6 v / T", a, 38); p.para(LEFT, y+66, "a: acceleration that the guidance asks for\nd: distance to the landing point\nv: horizontal speed\nT: time left", 23, COL, a*seen(t, 22.4))
+    p.para(LEFT, y+212, "Form of the Apollo descent guidance (Klumpp, 1974), solved 60 times per second. The vertical direction uses a similar equation.", 22, COL, a*seen(t, 26.0))
+    a = seen(t, 2.0); k = T.sim <= 47.4; ts = T.sim[k]; marks = ((3.5, "Raptor on"), (32.7, "landing engines")); p.plot(LEFT, 680, COL, 100, ts, T.v["Ship/Guidance.height_m"][k], sim, "HEIGHT", f"{h/1000:.2f} km" if h >= 1000 else f"{h:.0f} m", 2300, a, marks=marks); p.plot(LEFT, 860, COL, 100, ts, T.v["Ship/Guidance.speed_mps"][k], sim, "SPEED", f"{G_('speed_mps'):.0f} m/s", 140, a, marks=marks)
+
+# ---------------------------------------------------------------- 2
 NOZZLE_PACE = 0.5                    # milliseconds of the gas for a second of the film
 def parcels(T, knots, seconds, count=420):
     """Grains carried by the speeds the simulation has, picture by picture: distance behind the throat (m), speed there (m/s), place across (-1 to 1).
@@ -67,43 +77,30 @@ def parcels(T, knots, seconds, count=420):
     for n in range(round(seconds*FPS)):
         i = T.at(sim_at(knots, n/FPS)); gone += (sim_at(knots, (n+1)/FPS) - sim_at(knots, n/FPS))/1000*min(1, max(0, T.v["/Nozzle/Flow.flow_kgs"][i]/full)); x = np.interp((phase*time[-1] + gone) % time[-1], time, grid); out.append((x, np.interp(x, x_at, now("speed_mps", i))))
     return across, out
-NOZZLE_KNOTS = [(0, 0.0), (2.0, 0.0), (42.0, 20.0)]
-@scene("nozzle", 42, ("n", NOZZLE_KNOTS))
+NOZZLE_KNOTS = [(0, 0.0), (2.0, 0.0), (45.0, 21.5)]
+@scene("nozzle", 45, ("n", NOZZLE_KNOTS))
 def _(p, f, t, i, T):
     F = lambda n: T.get(f"/Nozzle/Flow.{n}", i); row = lambda n: np.array([F(f"{n}[{k}]") for k in range(1, 49)]); r = ship_shape.nozzle_r; at = lambda x, y: T.project(i, (x, -y, 0.0)); xs = row("x_m")
-    across, drift = f.once("parcels", lambda: parcels(T, NOZZLE_KNOTS, 42)); x, u = drift[min(round(t*FPS), len(drift)-1)]; a = seen(t, 1.5)
+    across, drift = f.once("parcels", lambda: parcels(T, NOZZLE_KNOTS, 45)); x, u = drift[min(round(t*FPS), len(drift)-1)]; a = seen(t, 1.5)
     for q, z, v in zip(across, x, u):
         if v < 25: continue
         long = v*2.6e-5; z1 = z - long; w0, w1 = (r(min(k, 1.70)) + max(0, k-1.70)*0.45 for k in (z, z1)); p.line([at(q*w1, z1), at(q*w0, z)], WHITE, a*0.55*(1 if z < 1.7 else max(0, 1-(z-1.7)/0.6)), 1.9)
-    s = seen(t, 9.6, 19.5, 0.8)                                                  # the slices the balances are kept for
+    s = seen(t, 16.0, 23.8, 0.8)                                                  # the slices the balances are kept for
     for k in range(48):
-        z = (xs[k]+xs[k-1])/2 if k else -0.45; p.line([at(-r(z), z), at(r(z), z)], WHITE, 0.5*s*ease((t-9.6)*14-k*0.6), 1.3)
-    M = row("mach"); a = seen(t, 21.0)
+        z = (xs[k]+xs[k-1])/2 if k else -0.45; p.line([at(-r(z), z), at(r(z), z)], WHITE, 0.5*s*ease((t-16.0)*14-k*0.6), 1.3)
+    M = row("mach"); a = seen(t, 24.6)
     if (M > 1).any() and a > 0:
-        k = int(np.argmax(M > 1)); z = xs[k-1] + (1-M[k-1])/(M[k]-M[k-1])*(xs[k]-xs[k-1]) if k else xs[0]; p.line([at(-r(z)-0.10, z), at(r(z)+0.16, z)], ORANGE, a, 3); e = at(r(z)+0.19, z); p.text(e[0], e[1]+2, "speed of sound", 24, a, WHITE, "Medium"); p.text(e[0], e[1]+30, "found, not set", 19, a, SOFT)
-    e = at(0.30, -0.36); a = seen(t, 4); p.text(e[0], e[1], f"{F('pressure_bar[1]'):.0f} bar", 27, a, WHITE, "Medium", steady=True); e = at(0.78, 1.56); p.text(e[0], e[1], f"{F('exit_mps')/1000:.1f} km/s" if F("exit_mps") > 50 else "", 27, a, WHITE, "Medium"); p.text(e[0], e[1]+30, f"{F('exit_bar'):.2f} bar left" if F("exit_mps") > 50 else "", 20, a, SOFT)
-    y = p.head(t, "1", "THE ENGINE", "Thrust, from 48 slices of gas"); a = seen(t, 3, 19.6); p.para(LEFT, y, f"One Raptor, cut open and solved in LunCoSim, 2000 times slower than life. {F('gas_ms'):.1f} ms since the start.", 25, COL, a)
-    a = seen(t, 10.5, 19.6); p.para(LEFT, y+100, "Each slice keeps three accounts: mass, momentum, energy. The one for momentum:", 25, COL, a)
-    code(p, LEFT, y+186, ("der(mom[i]) = (f2[i]*A[i]", "  - f2[i+1]*A[i+1]", "  + p[i]*(A[i+1] - A[i]))/V[i]"), a); p.para(LEFT, y+350, "in, minus out, plus the push of the wall", 21, COL, a)
-    a = seen(t, 20.4); yy = p.facts(y+4, (("published", "300 bar in the chamber, an exit of 34 times the throat's area"), ("assumed", "Throat of 23 cm, chosen to give the published 230 t at sea level")), t, 20.4, 2.4, 23)
-    k = T.sim <= 12; wall, out = T.v["/Nozzle/Flow.thrust_wall_n"]/1e6, T.v["/Nozzle/Flow.thrust_exit_n"]/1e6; ideal = T.get("/Nozzle/Formula.raptor_full_n", i)/0.97e6; px, py, w, h, top = LEFT, 560, COL, 170, 2.9; a = seen(t, 20.4)
-    p.plot(px, py, w, h, T.sim[k], wall[k], min(T.sim[i], 11.9), "PRESSURE ON ALL WALLS, ADDED UP", f"{F('thrust_wall_n')/1e6:.2f} MN", top, a, level=(ideal, f"textbook formula {ideal:.2f} MN") if t > 33.5 else None)
-    a = seen(t, 28.5); share = 0.84/2.47; yy = 830; p.ink(WHITE, 0.85*a); p.c.rectangle(LEFT, yy, COL*(1-share)*ease((t-28.5)/0.8), 26); p.c.fill(); p.ink(ORANGE, a); p.c.rectangle(LEFT+COL*(1-share)+3, yy, (COL*share-3)*ease((t-29.4)/0.8), 26); p.c.fill()
-    p.text(LEFT, yy+56, "chamber, down to the throat", 21, a, SOFT); p.text(LEFT+COL, yy+56, "bell 0.84 MN", 21, a, WHITE, "Medium", "r")
-
-# ---------------------------------------------------------------- 2
-@scene("braking", 34, ("a", [(0, 1.8), (34, 32.3)]))
-def _(p, f, t, i, T):
-    p.scrim(); sim = T.sim[i]; G_ = lambda n: T.get(f"Ship/Guidance.{n}", i); h = G_("height_m"); y = p.head(t, "2", "BRAKING", "One engine, a metre off centre")
-    a = seen(t, 0.8, 9.2); big(p, LEFT, y+26, f"{T.get('Ship/Engines.raptor_level', i)*100:.0f} %", "OF ONE RAPTOR", a); p.para(LEFT, y+100, "A Raptor cannot go below about 40 %. Two of them would push harder than this burn ever needs.", 25, COL, a*seen(t, 3.5))
-    a = seen(t, 9.6, 19.0); p.formula(LEFT, y+20, "a  =  −12 d / T^{2}  −  6 v / T", a, 38); p.para(LEFT+20, y+66, "d: how far off the target.  v: speed across the ground.  T: time left. Solved again 60 times a second.", 22, COL-20, a*seen(t, 10.6))
-    a = seen(t, 19.4)
-    if a > 0:                                                                    # the crookedness is towards the camera: a side view, true to scale
-        b = seen(t, 19.6, 28.2); k, cx, cy = 10.0, LEFT+COL-60, 400; X = lambda x, yy: (cx + x*k, cy - yy*k); w = p.para(LEFT, y, "Lower half of the ship, seen from the side. The engine stands 1.05 m off the axis, 17 m below the centre of mass.", 25, 420, b); p.para(LEFT, w+16, "So the push is 3.5° crooked, and so is the flight.", 25, 420, b*seen(t, 22.0), WHITE)
-        p.line([X(-4.5, 14), X(-4.5, -17), X(4.5, -17), X(4.5, 14)], WHITE, b, 2.4); p.line([X(0, 14), X(0, -20)], WHITE, 0.7*b, 1.6, [8, 7]); p.line([X(1.05-0.45, -16.5), X(1.05-0.65*1.6, -19), X(1.05+0.65*1.6, -19), X(1.05+0.45, -16.5)], WHITE, b, 2.4, None, True)
-        c = seen(t, 21.4)*b; s_ = 1.05/17.2; p.arrow(X(1.05+s_*2.0, -19.2), X(-s_*13, 13), ORANGE, c, 5); p.centre(X(0, 0), 12, b)
-        p.para(LEFT, y, "Nothing in the code says “stand up”. The last sideways speed is gone, and with it the reason to lean.", 25, COL, seen(t, 28.6))
-    a = seen(t, 2.0); k = T.sim <= 47.4; ts = T.sim[k]; marks = ((3.5, "Raptor"), (32.7, "ring")); p.plot(LEFT, 660, COL, 110, ts, T.v["Ship/Guidance.height_m"][k], sim, "HEIGHT", f"{h/1000:.2f} km" if h >= 1000 else f"{h:.0f} m", 2200, a, marks=marks); p.plot(LEFT, 850, COL, 110, ts, T.v["Ship/Guidance.tilt_deg"][k], sim, "LEAN", f"{G_('tilt_deg'):.0f}°", 45, a, marks=marks)
+        k = int(np.argmax(M > 1)); z = xs[k-1] + (1-M[k-1])/(M[k]-M[k-1])*(xs[k]-xs[k-1]) if k else xs[0]; p.line([at(-r(z)-0.10, z), at(r(z)+0.16, z)], ORANGE, a, 3); e = at(r(z)+0.19, z); p.text(e[0], e[1]+2, "throat", 24, a, WHITE, "Medium"); p.text(e[0], e[1]+30, "speed of sound", 19, a, SOFT)
+    e = at(0.30, -0.36); a = seen(t, 4); p.text(e[0], e[1], f"{F('pressure_bar[1]')/10:.0f} MPa", 27, a, WHITE, "Medium", steady=True); e = at(0.78, 1.56); p.text(e[0], e[1], f"{F('exit_mps')/1000:.1f} km/s" if F("exit_mps") > 50 else "", 27, a, WHITE, "Medium"); p.text(e[0], e[1]+30, f"{F('exit_bar')*100:.0f} kPa" if F("exit_mps") > 50 else "", 20, a, SOFT)
+    y = p.head(t, "2", "ENGINE", "Rocket thrust equation"); a = seen(t, 0.8); p.formula(LEFT, y+16, "F  =  ṁ · v  +  p · A", a, 38)
+    b = seen(t, 3.0, 11.6); p.para(LEFT, y+62, "F: thrust\nṁ: gas leaving the engine, kg per second\nv: speed of the gas at the exit\np, A: pressure and area at the exit", 23, COL, b); p.facts(y+212, (("published", "Pressure in the chamber 30 MPa, 300 times the air pressure on Earth"), ("assumed", "Throat 23 cm wide, gas at 3300 °C")), t, 5.0, 1.5, 23) if t < 11.8 else None
+    b = seen(t, 12.0, 23.8); p.para(LEFT, y+62, "Gas simulation with the Euler equations, the standard equations for gas flow without friction. Momentum in one slice:", 24, COL, b); code(p, LEFT, y+178, ("der(mom[i]) = (f2[i]*A[i]", "  - f2[i+1]*A[i+1]", "  + p[i]*(A[i+1] - A[i]))/V[i]"), b*seen(t, 14.0))
+    p.para(LEFT, y+340, "Change = flow in − flow out + push of the wall", 22, COL, b*seen(t, 15.5), WHITE); p.para(LEFT, y+392, f"Shown 2000 times slower. Time since engine start: {F('gas_ms'):.1f} ms", 21, COL, b)
+    a = seen(t, 24.4); p.para(LEFT, y+62, "Gas simulation after the flow becomes steady:", 24, COL, a)
+    for n, (name, value) in enumerate((("Mass flow", f"{F('flow_kgs'):.0f} kg/s"), ("Exhaust speed", f"{F('exit_mps'):.0f} m/s"), ("Exit pressure", f"{F('exit_bar')*100:.0f} kPa"))): b = a*seen(t, 25.2+0.8*n); p.text(LEFT, y+118+44*n, name, 24, b, SOFT); p.text(LEFT+COL, y+118+44*n, value, 24, b, WHITE, "Medium", "r")
+    k = T.sim <= 12; ideal = T.get("/Nozzle/Formula.raptor_full_n", i)/0.97e6
+    p.plot(LEFT, 620, COL, 170, T.sim[k], (T.v["/Nozzle/Flow.thrust_wall_n"]/1e6)[k], min(T.sim[i], 11.9), "THRUST, GAS SIMULATION", f"{F('thrust_wall_n')/1e6:.2f} MN", 2.9, a, level=(ideal, f"thrust equation {ideal:.2f} MN") if t > 37 else None)
+    p.para(LEFT, 850, "Difference 0.7 %. The landing uses the equation, minus 3 % for losses in a real nozzle.", 24, COL, seen(t, 40), WHITE)
 
 # ---------------------------------------------------------------- 3
 def gas_fields(where):
@@ -136,21 +133,21 @@ def trails(g, kind, h):
             if r > 49.6 or g[j, i, 0] < 0: break
         if len(path) > 30: out.append((rng.random(), path))
     return out
-@scene("gas", 28)
+@scene("gas", 35)
 def _(p, f, t, i, T):
-    h = 10 if t < 10.5 else 5; y = p.head(t, "3", "THE LAST 60 METRES", "Why the last engines sit 33 m up"); p.para(LEFT, y, "Same thrust, 680 kN. Gas solved around the ship's axis, legs " + f"{h} m above the ground.", 24, COL*2+420, seen(t, 0.8)); fade = seen(t, 0.6, 10.3, 0.3) if t < 10.5 else seen(t, 10.5, soft=0.3); peak = {}
-    for kind, x, name in (("under", LEFT, "ONE ENGINE UNDER THE SHIP"), ("ring", 984, "24 ENGINES ON A RING")):
+    h = 10 if t < 13.9 else 5; y = p.head(t, "3", "LANDING ENGINES", "Exhaust pressure on the ground"); p.para(LEFT, y, f"Gas simulation, 680 kN of thrust in both cases, feet {h} m above the ground", 24, COL*2+420, seen(t, 0.8)); fade = seen(t, 0.6, 13.7, 0.3) if t < 13.9 else seen(t, 13.9, soft=0.3); peak = {}
+    for kind, x, name in (("under", LEFT, "ONE ENGINE UNDER THE SHIP"), ("ring", 984, "24 ENGINES, 33 M ABOVE THE FEET")):
         press = gas_panel(p, f, kind, h, x, 330, 852, 390, fade, t); peak[kind] = float(press.max()); p.spaced(x, 316, name, 15, seen(t, 0.6)); r = (np.arange(200)+0.5)*0.25; k = 8.52; a = fade*seen(t, 3.5); top = 12000.0
         pts = [(x+426+s*q*k, 880 - 130*v/top) for s, sel in ((-1, slice(None, None, -1)), (1, slice(None))) for q, v in zip(r[sel], press[:200][sel])]; p.line([(x, 880), (x+852, 880)], GREY, a*0.7, 1.2); p.line(pts, ORANGE, a, 3); p.spaced(x, 748, "PRESSURE ON THE GROUND", 14, a); j = int(press.argmax()); px = x+426+(j+0.5)*0.25*k; p.text(px+16, max(880-130*press[j]/top+8, 774), f"{press[j]/1000:.1f} kPa", 27, a, WHITE, "Medium", halo=0.5)
-    p.text(LEFT, 950, f"{peak['under']/peak['ring']:.0f} times the pressure, on one spot", 34, seen(t, 12.5, 19.5), WHITE)
-    p.facts(950, (("assumed", "24 engines of 45 kN each, tilted 13.5° outwards. SpaceX has shown where they sit, not what they do."), ("", "Left out: friction at the ground, the gaps between the jets, the legs.")), t, 20.0, 2.6, 24, width=1750, gap=16)
+    p.text(LEFT, 950, f"{peak['under']/peak['ring']:.0f} times higher maximum pressure with one engine", 34, seen(t, 23.9, 28.2), WHITE)
+    p.facts(950, (("assumed", "24 engines, 45 kN each, tilted 13.5° outwards"), ("", "Not included: friction at the ground, the gaps between the 24 jets, the legs")), t, 28.6, 1.6, 24, width=1750, gap=16)
 
 # ---------------------------------------------------------------- 4
-@scene("dust", 19, ("a", [(0, 36.0), (11.3, 47.3), (14, 50.0), (19, 50.0)]))
+@scene("dust", 21, ("a", [(0, 36.0), (11.3, 47.3), (14, 50.0), (21, 50.0)]))
 def _(p, f, t, i, T):
-    p.scrim(0.86); y = p.head(t, "4", "DUST", "42 tonnes of soil, very roughly"); D = lambda n: T.get(f"Dust/Soil.{n}", i); a = seen(t, 0.8)
-    big(p, LEFT, y+30, f"{D('erosion_kg_s')/1000:.1f} t/s", "LIFTED NOW", a); big(p, LEFT+290, y+30, f"{D('eroded_kg')/1000:.0f} t", "SO FAR", a)
-    p.facts(y+130, (("published", "Lift grows with the gas's density times its speed squared (Metzger, 2024)"), ("assumed", "It starts at 8 Pa: that makes a small lander stir dust from 13 m up. Blue Ghost filmed it at 14 to 17 m")), t, 3.0, 3.0, 23)
+    p.scrim(0.86); y = p.head(t, "4", "DUST", "Soil lifted by the exhaust"); D = lambda n: T.get(f"Dust/Soil.{n}", i); a = seen(t, 0.8)
+    big(p, LEFT, y+30, f"{D('erosion_kg_s')/1000:.1f} t/s", "RATE", a); big(p, LEFT+290, y+30, f"{D('eroded_kg')/1000:.0f} t", "TOTAL", a)
+    p.facts(y+130, (("published", "Soil lifted grows with gas density times speed squared (Metzger, 2024)"), ("assumed", "Soil starts to move at a pressure of 8 Pa. With this value a small lander lifts dust from 13 m. Blue Ghost saw it at 14 to 17 m")), t, 3.0, 3.0, 23)
 
 # ---------------------------------------------------------------- 5
 def ship_solids(p, T, i, a, t):
@@ -161,35 +158,40 @@ def ship_solids(p, T, i, a, t):
         if b <= 0: continue
         see = [at(q) for q in pts]; near = [np.dot(rot(T.turn("Ship", i), np.array(q) - mid)*(1, 0, 1), eye - T.place("Ship", i)) > 0 for q in pts]
         for m, n in edges: p.line([see[m], see[n]], col, b*(0.95 if near[m] or near[n] else 0.25), 1.8)
+    slid = []
+    for n, ang in enumerate(ship_shape.LEG_AT): hip, knee, foot = (np.array(q) for q in ship_shape.strut(ang)); slid.append((foot-hip)/np.linalg.norm(foot-hip)*T.get(f"Leg{n}.displacement", i)); bars.append((f"Piston{n}", knee, foot + slid[n], 0.2))
     for k, (name, u, v, r) in enumerate(bars): p.line([at(u), at(v)], WHITE, 0.9*a*ease((t-4.6-0.1*k)/0.5), 3.4 if r > 0.15 else 2)
     for n, ang in enumerate(ship_shape.LEG_AT):
         x, _, z = ship_shape.pol(8.4, ang, 0)
-        for dx, dz in ((-1, -1), (1, -1), (1, 1), (-1, 1)): q = at((x+0.7*dx, -19.8, z+0.7*dz)); q and p.dot(q, 3.6, ORANGE, a*ease((t-6.4-0.2*n)/0.4))
-@scene("shape", 19, ("c", [(0, LATER+181.4), (19, LATER+189.2)]))
+        for dx, dz in ((-1, -1), (1, -1), (1, 1), (-1, 1)): q = at(np.array((x+0.7*dx, -19.8, z+0.7*dz)) + slid[n]); q and p.dot(q, 3.6, ORANGE, a*ease((t-6.4-0.2*n)/0.4))
+@scene("shape", 24, ("c", [(0, LATER+181.4), (24, LATER+189.2)]))
 def _(p, f, t, i, T):
-    p.dim(0.66*seen(t, 0.5, soft=1.2)); p.scrim(); ship_solids(p, T, i, seen(t, 0.6), t); y = p.head(t, "5", "CONTACT", "What the ship is to the physics: 48 solids")
-    y = p.para(LEFT, y, "Tank, nose, six engine bells, 16 struts, 16 feet. The garage is eight wall plates round a real room, open at the door.", 25, COL, seen(t, 1.4)) + 26
-    p.facts(y, (("published", "Ground heights every 4 m, from pictures taken in orbit"), ("assumed", "Craters smaller than that, in the numbers found on old lunar ground: wheels and feet touch the ones you see")), t, 9.0, 3.2, 23)
+    p.dim(0.66*seen(t, 0.5, soft=1.2)); p.scrim(); ship_solids(p, T, i, seen(t, 0.6), t); y = p.head(t, "5", "GROUND CONTACT", "Collision shape and terrain")
+    y = p.para(LEFT, y, "48 solid parts. The contact forces are calculated on them.", 25, COL, seen(t, 1.4)) + 26
+    p.facts(y, (("published", "Heights every 4 m around the landing point, from the Lunar Reconnaissance Orbiter"), ("assumed", "Smaller craters, added by us. Wheels and feet touch them")), t, 14.8, 3.6, 23)
 
 # ---------------------------------------------------------------- 6
-@scene("legs", 20, ("a", [(0, 46.6), (9.4, 56.0), (20, 56.0)]))
+@scene("legs", 27, ("a", [(0, 46.6), (4, 48.0), (16, 56.1), (27, 56.1)]))
 def _(p, f, t, i, T):
-    p.scrim(); m = T.get("Ship/Engines.mass_kg", i); show = seen(t, 0.6); legs = range(len(ship_shape.LEG_AT)); loads = [sum(max(T.calm(f"Ship/Pad{n}{c}.contact_force", i), 0) for c in "abcd") for n in legs]; total = sum(loads)
+    p.scrim(); m = T.get("Ship/Engines.mass_kg", i); legs = range(len(ship_shape.LEG_AT)); show = seen(t, 0.6); slide = [-100*T.get(f"Leg{n}.displacement", i) for n in legs]; loads = [sum(max(T.calm(f"Foot{n}/Pad{c}.contact_force", i), 0) for c in "abcd") for n in legs]; total = sum(loads)
     for n in legs:
-        q = loads[n]; x, _, z = ship_shape.pol(8.4, ship_shape.LEG_AT[n], 0); p.force(T, i, T.on("Ship", (x, -20, z), i), (0, q, 0), 4.2e-5, f"{q/1e3:.0f} kN" if t > 9.4 else "", show, big=23)
-    y = p.head(t, "6", "TOUCHDOWN", "The sum is right, the split is not"); a = seen(t, 1.5); big(p, LEFT, y+30, f"{total/1e3:.0f} kN", "THE GROUND PUSHES BACK", a); big(p, LEFT+330, y+30, f"{m*G/1e3:.0f} kN", "THE SHIP WEIGHS", a)
-    k = (T.sim >= T.step["landed"]-0.5) & (T.sim <= 56.0); every = f.once("legs", lambda: sum(np.nan_to_num(T.v[f"Ship/Pad{n}{c}.contact_force"]) for n in legs for c in "abcd")); p.plot(LEFT, 500, COL, 170, T.sim[k], every[k]/1e3, T.sim[i], "ALL FOUR LEGS", f"{total/1e3:.0f} kN", None, a, level=(m*G/1e3, "weight"))
-    p.para(LEFT, 740, "Two opposite legs carry almost everything. Rigid legs stand like a stiff table on a rough floor. Do not size a leg from this model.", 25, COL, seen(t, 10.4), WHITE)
+        x, _, z = ship_shape.pol(8.4, ship_shape.LEG_AT[n], 0); q = loads[n]; p.force(T, i, T.on("Ship", (x, -20, z), i) + np.array((0, slide[n]/100, 0)), (0, q, 0), 4.2e-5, f"{q/1e3:.0f} kN" if t > 15.5 else "", show, big=23)
+    y = p.head(t, "6", "TOUCHDOWN", "Landing legs"); a = seen(t, 0.8); big(p, LEFT, y+30, f"{max(slide):.0f} cm", "LARGEST COMPRESSION", a); big(p, LEFT+330, y+30, f"{total/1e3:.0f} kN", "LOAD ON FOUR LEGS", a)
+    k = (T.sim >= T.step["landed"]-0.7) & (T.sim <= 56.1); every = f.once("legs", lambda: sum(np.nan_to_num(T.v[f"Foot{n}/Pad{c}.contact_force"]) for n in legs for c in "abcd")); comp = np.max([-100*T.v[f"Leg{n}.displacement"] for n in legs], 0)
+    p.plot(LEFT, 420, COL, 120, T.sim[k], comp[k], T.sim[i], "LARGEST COMPRESSION", f"{max(slide):.0f} cm", None, a); p.plot(LEFT, 610, COL, 120, T.sim[k], every[k]/1e3, T.sim[i], "LOAD", f"{total/1e3:.0f} kN", None, a, level=(m*G/1e3, "weight of the ship"))
+    p.facts(800, (("assumed", "Per leg: spring 1 MN/m, damper 0.3 MN·s/m, travel 0.8 m"), ("published", "Apollo legs: up to 3 m/s (NASA, 1973)")), t, 16.5, 1.6, 23)
 
 # ---------------------------------------------------------------- 7
-@scene("machines", 23, ("c", [(0, 57.6), (5.2, 62.8), (7.4, 66.0), (8.4, 70.0), (8.45, 74.0), (23, 92.0)]))
+@scene("machines", 34, ("c", [(0, 57.6), (13, 63.0), (21, 72.0), (21.05, 74.0), (34, 93.0)]))
 def _(p, f, t, i, T):
-    sim = T.sim[i]; p.scrim(); y = p.head(t, "7", "MACHINES", "No timeline, only sensors"); y = p.para(LEFT, y, "What the mission script waits for:", 25, COL, seen(t, 0.8)) + 22
-    steps = (("doors", "Doors", "Motor.reached > 0.5"), ("gantry", "Gantry", "GantryMotor.reached > 0.5"), ("hoist", "Hoist", "HoistJoint.velocity < 0.03"), ("ramp", "Ramp", "Motor.reached > 0.5"), ("released", "Straps open", "release: TieDown")); a = seen(t, 1.6); p.line([(LEFT+9, y+4), (LEFT+9, y+4+4*72)], GREY, a*0.7, 2)
+    sim = T.sim[i]; p.scrim(0.88); y = p.head(t, "7", "OPERATIONS", "Conops as a behavior tree") + 6; a = seen(t, 10.6); x = LEFT + 22
+    steps = (("doors", "Open the doors", "ship has landed"), ("gantry", "Move the gantry out", "doors are open"), ("hoist", "Lower the platform", "gantry has stopped"), ("ramp", "Unfold the ramp", "platform is on the ground"), ("released", "Release the rover", "ramp is down"))
+    p.round_box(LEFT, y, COL, 58, 5); p.ink((1, 1, 1), 0.12*a); p.c.fill(); p.text(LEFT+20, y+37, "Unload the rover", 27, a, WHITE, "Medium"); p.text(LEFT+COL-20, y+36, "one step after another", 20, a, SOFT, "Regular", "r"); top = y + 58; y += 78; p.line([(x, top), (x, y+4*104+44)], GREY, a, 2)
     for k, (key, name, words) in enumerate(steps):
-        on = sim >= T.step[key]; done = k+1 < len(steps) and sim >= T.step[steps[k+1][0]]; b = a*(1 if on and not done else 0.62); p.dot((LEFT+9, y+4), 9, (0, 0, 0), a); p.dot((LEFT+9, y+4), 7 if on else 5, ORANGE if on and not done else WHITE if on else GREY, a); p.text(LEFT+38, y+10, name, 26, b, WHITE, "Medium"); p.text(LEFT+38, y+38, words, 19, b, SOFT, "Code"); y += 72
-    if sim >= T.step["hoist"]:
-        a = seen(t, 9.0); down = -T.get("Hoist/HoistJoint.displacement", i); big(p, LEFT, y+50, f"{max(35.1-down, 0):.0f} m", "STILL TO GO", a); big(p, LEFT+260, y+50, f"{abs(T.calm('Hoist/HoistMotor.effort', i))/1e3:.1f} kN", "PULL OF THE WINCH", a)
+        on = sim >= T.step[key]; done = k+1 < len(steps) and sim >= T.step[steps[k+1][0]]; now = on and not done; b = a*seen(t, 11.4+0.5*k); p.line([(x, y+44), (x+34, y+44)], GREY, b, 2)
+        p.round_box(x+34, y, COL-56, 88, 5); p.ink(ORANGE if now else (1, 1, 1), (0.26 if now else 0.07)*b); p.c.fill(); c = b*(1 if on else 0.6); p.text(x+54, y+35, "wait until", 20, c, SOFT); p.text(x+152, y+35, words, 22, c, WHITE); p.text(x+54, y+69, "then", 20, c, SOFT); p.text(x+152, y+69, name, 24, c, WHITE, "Medium")
+        if done: p.line([(LEFT+COL-52, y+44), (LEFT+COL-45, y+51), (LEFT+COL-32, y+35)], ORANGE, b, 3)
+        y += 104
 
 # ---------------------------------------------------------------- 8
 def wheels(p, T, i, a, scale=1.1e-3, words=True):
@@ -198,58 +200,49 @@ def wheels(p, T, i, a, scale=1.1e-3, words=True):
         n, sag = w[0], w[1]; out[name] = (n, sag); side = ship_shape.WHEEL[name]; at = T.on("Rover", (side[0], side[1]-ship_shape.WHEEL_R, side[2]), i); b = a if name in near else 0.4*a
         if n > 5: p.force(T, i, at, (0, n, 0), scale, f"{n/1e3:.2f} kN" if words and name in near else "", b, big=22, width=6); p.force(T, i, at, w[2:5], scale*2, "", b, WHITE, 4.5)
     return out
-@scene("rover", 26, ("c", [(0, LATER+103.4), (5, LATER+108.4), (5.05, LATER+111.0), (26, LATER+132.0)]))
+@scene("rover", 18, ("c", [(0, LATER+103.4), (5, LATER+108.4), (5.05, LATER+111.0), (18, LATER+124.0)]))
 def _(p, f, t, i, T):
-    p.scrim(); sim = T.sim[i]; wheels(p, T, i, seen(t, 0.8), words=False); y = p.head(t, "8", "THE ROVER", "A wheel in the air for 7 seconds")
-    y = p.facts(y+4, (("assumed", "950 kg, with a 490 kg power station on its nose. So the front springs are nearly twice as stiff"), ("computed", "On the ramp it leans 8.4°. It would tip at about 20°")), t, 1.5, 3.6, 23)
+    p.scrim(); sim = T.sim[i]; wheels(p, T, i, seen(t, 0.8), words=False); y = p.head(t, "8", "ROVER", "Suspension and wheel loads")
+    y = p.facts(y+4, (("assumed", "Rover 950 kg, power station 490 kg"),), t, 1.5, 1, 23)
     k = (T.sim >= LATER+102) & (T.sim <= LATER+133); table = f.once("load", lambda: {n: np.array([T.wheel(j).get(n, (0, 0))[0] for j in np.nonzero(k)[0]])/1e3 for n in ship_shape.WHEEL}); a = seen(t, 3); q = table["RR"]
     p.plot(LEFT, 620, COL, 110, T.sim[k], (table["FL"]+table["FR"])/2, sim, "LOAD ON A FRONT WHEEL", f"{np.interp(sim, T.sim[k], (table['FL']+table['FR'])/2):.2f} kN", 1.8, a); p.plot(LEFT, 810, COL, 110, T.sim[k], q, sim, "LOAD ON THE RIGHT REAR WHEEL", f"{np.interp(sim, T.sim[k], q):.2f} kN", 1.0, a)
-    if np.interp(sim, T.sim[k], q) < 0.004: p.text(LEFT+COL, 960, "in the air", 25, a, ORANGE, "Medium", "r")
+    if np.interp(sim, T.sim[k], q) < 0.004: p.text(LEFT+COL, 960, "no contact", 25, a, ORANGE, "Medium", "r")
 
 # ---------------------------------------------------------------- 9
-@scene("power", 13, ("c", [(0, LATER+168.0), (11, LATER+180.4), (13, LATER+180.4)]))
+@scene("power", 14, ("c", [(0, LATER+168.0), (11, LATER+180.4), (14, LATER+180.4)]))
 def _(p, f, t, i, T):
-    p.scrim(); y = p.head(t, "9", "POWER", "10 kW from a Sun 6° high"); p.formula(LEFT, y+14, "P  =  1361 W/m^{2} · A · η · cos θ", seen(t, 0.8), 34)
-    p.facts(y+80, (("", "A: cells pulled out so far. θ: angle the motors really reached. Both measured, not scripted."), ("assumed", "30 m^{2} of cells at 30 %, 7 % lost to wiring and dust")), t, 1.8, 2.4, 23)
+    p.scrim(); y = p.head(t, "9", "POWER", "Solar array"); p.formula(LEFT, y+14, "P  =  1361 W/m^{2} · A · η · cos θ", seen(t, 0.8), 34)
+    p.facts(y+80, (("", "A: area of the solar cells, 26 m^{2}\nη: efficiency, 28 %\nθ: angle between the panel and the Sun"), ("assumed", "Cells 30 % efficient, 7 % lost in wiring and dust")), t, 1.8, 2.4, 23)
     k = (T.sim >= LATER+157) & (T.sim <= LATER+183); p.plot(LEFT, 700, COL, 170, T.sim[k], T.v["Station.power_kw"][k], T.sim[i], "SOLAR POWER", f"{T.get('Station.power_kw', i):.1f} kW", 11.5, seen(t, 1.5))
 
-# ---------------------------------------------------------------- 10
-@scene("test", 21, ("b", [(0, 33.4), (5.5, 38.9), (8.4, 41.8), (21, 41.8)]))
-def _(p, f, t, i, T):
-    p.scrim(0.88); y = p.head(t, "10", "BACK TO THE CRASH", "A test that has to crash") + 10
-    for k, (name, words) in enumerate((("Soft landing", "0.68 m/s at the ground, 0.4 m from the point"), ("Target moved 40 m", "0.66 m/s, 0.4 m from the point"), ("Quarter of the pressure", "14.2 m/s: must be reported as a crash"), ("Work on the ground", "17 checks, and no two parts inside each other"), ("Gas in the nozzle", "0.7 % from the formula, 1.5 allowed"))):
-        a = seen(t, 5.8 + k*1.1); hot = k == 2; p.line([(LEFT+3, y+3), (LEFT+9, y+9), (LEFT+20, y-4)], ORANGE, a, 3.2); p.text(LEFT+40, y+12, name, 26, a, WHITE, "Medium"); p.text(LEFT+40, y+43, words, 21, a, WHITE if hot else SOFT); y += 84
-    code(p, LEFT, y+20, ("$ tools/test.sh",), seen(t, 4.6))
-
 # ---------------------------------------------------------------- 11
-@scene("limits", 11, ("c", [(0, LATER+190.2), (11, LATER+200.0)]))
+@scene("limits", 9, ("c", [(0, LATER+190.2), (9, LATER+198.0)]))
 def _(p, f, t, i, T):
-    p.dim(0.42*seen(t, 0)); p.scrim(0.8, 1300); y = p.head(t, "11", "LIMITS", "What it does not know yet") + 16
-    for k, (name, words) in enumerate((("Boulders", "the ship cannot see them, so it cannot dodge"), ("Fuel", "never sloshes, never boils"), ("Legs", "never bend"), ("Dust", "may be several times wrong"), ("Crews", "check and wait: these two minutes would take hours"))):
-        a = seen(t, 0.8 + k*1.3); p.text(LEFT, y, name, 28, a, WHITE, "Medium"); p.text(LEFT+180, y, words, 24, a, SOFT); y += 60
+    p.dim(0.42*seen(t, 0)); p.scrim(0.8, 1300); y = p.head(t, "10", "LIMITS", "Not simulated yet") + 16
+    for k, (name, words) in enumerate((("Propellant", "movement of the liquid in the tanks"), ("Navigation", "sensor errors, detection of boulders"), ("Structure", "damage in a hard landing"))):
+        a = seen(t, 0.8 + k*1.9); p.text(LEFT, y, name, 28, a, WHITE, "Medium"); p.text(LEFT+200, y, words, 24, a, SOFT); y += 60
 
 # ---------------------------------------------------------------- 12
-CODE = (("Describe the bodies", "OpenUSD  ·  landing.usda", ('def Xform "Ship" (', '    apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]', ')', '{', '    double inputs:force_y.connect = <Engines.outputs:force_y>', '    double inputs:mass.connect    = <Engines.outputs:mass_kg>', '}')),
-        ("Write the physics as equations", "Modelica  ·  LandingEngines.mo", ('thrust_n  = raptor*raptor_full_n + landing*landing_n;', 'der(used) = (raptor*raptor_full_n/raptor_isp_s', '            + landing*landing_n/ring_isp_s)/g0;', 'mass_kg   = dry_kg + propellant_kg;')),
-        ("Say what waits for what", "Rhai  ·  mission.rhai", ('#{ name: "gantry", set_ports: hoist + "/GantryMotor",', '   ports: #{ command: 1.0 } },', '#{ wait_ports: [[hoist + "/GantryMotor.reached",', '                 ">", 0.5]], timeout: 40.0 },')),
-        ("Add a test that can fail", "Shell  ·  tools/test.sh", ('PASS SoftLanding', 'PASS DivertedLanding', 'PASS HardLandingIsFound', 'PASS SurfaceOperations', 'PASS NozzleMatchesFormula')))
-@scene("build", 20)
+CODE = (("Describe the objects", "OpenUSD  ·  landing.usda", ('def Xform "Ship" (', '    apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI"]', ')', '{', '    double inputs:force_y.connect = <Engines.outputs:force_y>', '    double inputs:mass.connect    = <Engines.outputs:body_kg>', '}')),
+        ("Write the physics equations", "Modelica  ·  LandingEngines.mo", ('thrust_n  = raptor*raptor_full_n + landing*landing_n;', 'der(used) = (raptor*raptor_full_n/raptor_isp_s', '            + landing*landing_n/ring_isp_s)/g0;', 'mass_kg   = dry_kg + propellant_kg;')),
+        ("Define the conops as a behavior tree", "Rhai  ·  mission.rhai", ('#{ name: "gantry", set_ports: hoist + "/GantryMotor",', '   ports: #{ command: 1.0 } },', '#{ wait_ports: [[hoist + "/GantryMotor.reached",', '                 ">", 0.5]], timeout: 40.0 },')))
+@scene("build", 18)
 def _(p, f, t, i, T):
-    y0 = p.head(t, "12", "YOUR TURN", "Build your own"); each = 3.2; k = min(int(max(t-0.6, 0)/each), 3); y = y0 + 20
+    y0 = p.head(t, "11", "TOOLS", "How to build a similar simulation"); each = 4.0; k = min(int(max(t-3.0, 0)/each), 2); y = y0 + 20
     for j, (name, *_r) in enumerate(CODE): a = seen(t, 0.4 + 0.15*j)*(1 if j == k else 0.5); p.text(LEFT, y+10, str(j+1), 27, a, ORANGE if j == k else WHITE, "Medium"); p.text(LEFT+42, y+10, name, 27, a, WHITE, "Medium" if j == k else "Regular"); y += 62
-    name, file, lines, *_r = CODE[k]; a = seen(t, 0.6 + k*each, 0.6 + (k+1)*each if k < 3 else 1e9, 0.25); x, top, w = 830, 236, 1006; high = 116 + 44*len(lines); p.round_box(x, top, w, high, 6); p.ink((1, 1, 1), 0.07*a); p.c.fill(); p.spaced(x+34, top+44, file.upper(), 14, a, SOFT, 1.4)
+    name, file, lines, *_r = CODE[k]; a = seen(t, 3.0 + k*each if k else 0.6, 3.0 + (k+1)*each if k < 2 else 1e9, 0.25); x, top, w = 830, 236, 1006; high = 116 + 44*len(lines); p.round_box(x, top, w, high, 6); p.ink((1, 1, 1), 0.07*a); p.c.fill(); p.spaced(x+34, top+44, file.upper(), 14, a, SOFT, 1.4)
     for j, line in enumerate(lines): p.text(x+34, top+98+44*j, line, 23.5, a, WHITE, "Code")
-    p.text(x, top+high+42, "Shortened from the files of this mission.", 19, a, GREY)
-    a = seen(t, 13.4); p.para(LEFT, 760, "First a box, a force and gravity. Check that by hand.", 30, 900, a, WHITE); p.ink(ORANGE, a); p.c.rectangle(LEFT, 900, 44, 2); p.c.fill(); p.text(LEFT, 948, "All files, assumptions and sources:  github.com/LunCoSim/lunar-starship", 27, a, WHITE, "Medium")
+    p.text(x, top+high+42, "Shortened from the project files", 19, a, GREY)
+    a = seen(t, 13.4); p.ink(ORANGE, a); p.c.rectangle(LEFT, 900, 44, 2); p.c.fill(); p.text(LEFT, 948, "Project files:  github.com/LunCoSim/lunar-starship", 27, a, WHITE, "Medium")
 
 # ---------------------------------------------------------------- the end
 def logo():
     from PIL import Image
     im = Image.open(LOGO).convert("RGBA"); a = np.array(im).astype(float); q = a[..., 3:]/255; return picture_of(a[..., :3]/255*q)
-@scene("end", 7)
+@scene("end", 5)
 def _(p, f, t, i, T):
-    a = seen(t, 0.3, 6.7, 0.8); s = f.once("logo", logo); h = 78; w = s.get_width()*h/s.get_height(); p.image(s, (W-w)/2, 390, w, h, a); p.text(W/2, 546, "A virtual universe to design real space missions", 28, a, WHITE, "Regular", "m"); p.ink(ORANGE, a); p.c.rectangle(W/2-28, 589, 56, 2); p.c.fill()
-    p.text(W/2, 640, "Free and open source. Forces, engines, gas and motion are computed, then drawn.", 19, a, (.75, .75, .75), "Regular", "m"); p.text(W/2, 672, "Terrain  NASA LROC, LOLA    ·    Music  “Inevitable” by vitalezzz, CC0    ·    Voice  synthetic, MiniMax    ·    Not affiliated with SpaceX", 17, a, (.55, .55, .55), "Regular", "m")
+    a = seen(t, 0.3, 4.7, 0.6); s = f.once("logo", logo); h = 78; w = s.get_width()*h/s.get_height(); p.image(s, (W-w)/2, 390, w, h, a); p.text(W/2, 546, "A virtual universe to design real space missions", 28, a, WHITE, "Regular", "m"); p.ink(ORANGE, a); p.c.rectangle(W/2-28, 589, 56, 2); p.c.fill()
+    p.text(W/2, 640, "Free and open source", 19, a, (.75, .75, .75), "Regular", "m"); p.text(W/2, 672, "Terrain  NASA LROC, LOLA    ·    Music  “Inevitable” by vitalezzz, CC0    ·    Voice  synthetic, MiniMax    ·    Not affiliated with SpaceX", 17, a, (.55, .55, .55), "Regular", "m")
 
 # ---------------------------------------------------------------- putting it together
 LONG = sum(s[1] for s in SCENES)
@@ -273,10 +266,10 @@ def make(job):
     for n in range(round(seconds*FPS)): p.stdin.write(studio.frame(k, n))
     p.stdin.close(); assert p.wait() == 0, name; part.rename(out); print("made", name, flush=True); return out
 def main(*a):
-    takes, out = a[:5], Path(a[5])
-    if len(a) > 6:
+    takes, out = a[:4], Path(a[4])
+    if len(a) > 5:
         out.mkdir(exist_ok=True, parents=True); studio = Studio(takes); names = [s[0] for s in SCENES]; from PIL import Image
-        for want in a[6].split(","):
+        for want in a[5].split(","):
             name, t = want.split(":"); raw = studio.frame(names.index(name), round(float(t)*FPS)); Image.frombytes("RGB", studio.size, bytes(raw), "raw", "BGRX").save(out/f"{names.index(name):02d}_{name}_{float(t):04.1f}.png")
         return
     from concurrent.futures import ProcessPoolExecutor
@@ -299,7 +292,7 @@ def main(*a):
         out.with_suffix(".srt").write_text("\n".join(f"{k+1}\n{stamp(b)} --> {stamp(b+d)}\n{words}\n" for k, (_, b, d, words) in enumerate(spoken)))
     else: mix += "[song]alimiter=limit=0.84:level=disabled[a]"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(listing), *sum((["-i", str(MUSIC)] for _ in range(turns)), []), *sum((["-i", str(q[0])] for q in spoken), []), "-filter_complex", mix, "-map", "0:v", "-map", "[a]", "-t", f"{LONG:.3f}", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart",
-        "-metadata", "title=One number from a crash: how a Moon landing is simulated", "-metadata", "comment=Physics simulation in LunCoSim, not AI-generated video. Music: Inevitable by vitalezzz, CC0" + (". Voice: synthetic, MiniMax" if voice else ""), *([] if os.environ.get("QUICK") else ["-tag:v", "hvc1"]), str(out)], check=True)
+        "-metadata", "title=How we simulated a Starship landing on the Moon", "-metadata", "comment=Physics simulation in LunCoSim, not AI-generated video. Music: Inevitable by vitalezzz, CC0" + (". Voice: synthetic, MiniMax" if voice else ""), *([] if os.environ.get("QUICK") else ["-tag:v", "hvc1"]), str(out)], check=True)
     at = 0
     for name, seconds, *_ in SCENES: print(f"{int(at)//60}:{int(at)%60:02d} {name}"); at += seconds
 if __name__ == "__main__": main(*sys.argv[1:])

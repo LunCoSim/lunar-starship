@@ -18,3 +18,12 @@
 /Landing/Rover/ArmFR/Links /Landing/Rover/ArmFR/Pivots
 /Landing/Rover/ArmRL/Links /Landing/Rover/ArmRL/Pivots
 /Landing/Rover/ArmRR/Links /Landing/Rover/ArmRR/Pivots
+# Pistons of the legs slide in their cylinders.
+/Landing/Foot0/Shape/Pistons /Landing/Ship/Shape/Legs
+/Landing/Foot0/Shape/Pistons /Landing/Ship/Shape/LegBands
+/Landing/Foot1/Shape/Pistons /Landing/Ship/Shape/Legs
+/Landing/Foot1/Shape/Pistons /Landing/Ship/Shape/LegBands
+/Landing/Foot2/Shape/Pistons /Landing/Ship/Shape/Legs
+/Landing/Foot2/Shape/Pistons /Landing/Ship/Shape/LegBands
+/Landing/Foot3/Shape/Pistons /Landing/Ship/Shape/Legs
+/Landing/Foot3/Shape/Pistons /Landing/Ship/Shape/LegBands

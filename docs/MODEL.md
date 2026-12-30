@@ -80,7 +80,7 @@ Assumed: the number and size of the openings, the size of the door, and the leg'
 of the ship are not shown, because the new pictures do not show them either. The legs stand 90° apart: the cargo platform passes
 between two of them with 0.78 m to spare, and `build_scenes.py` stops when it is less than half a metre.
 
-**What the ship is to the contact solver** is written by `ship_solids()` in `tools/models.py`: 48 solid pieces that follow the drawn hull. Tank and nose are turned hulls, the garage
+**What the ship is to the contact solver** is written by `ship_solids()` in `tools/models.py`: 48 solid pieces that follow the drawn hull; pistons and feet move with the legs. Tank and nose are turned hulls, the garage
 is eight wall plates round a real room that is open at the door, and there are six engine bells, 16 struts and the 16 small feet. Until December 2026 it was one capsule, which
 closed the garage and left out engines and legs. The landings come out the same, because only the feet touch the ground. The ship and the cargo gear that runs
 on it still do not collide with each other: joints and motors hold the gear, and the test's overlap check watches that nothing passes through anything.
@@ -89,6 +89,24 @@ Hull seams are 1.83 m apart, as on Starships built so far.
 Everything else you see on the ship, the garage, the rover and the station is a plausible design of our own. Patterns
 such as seams, solar cells and the wire of the tyres are drawn by shaders that average them over each pixel, so they do
 not flicker from afar. The wheels are of woven metal, after those of Apollo's rover.
+
+## Legs
+
+Each leg is a cylinder on the hull and a piston with the foot, a body of its own of 1.5 t (assumed). The piston slides along the strut, 22° from
+vertical, on a spring and a damper. A foot touches the ground with four small blocks; ground between them may reach a little into it, as it would into loose soil.
+
+| Per leg | Value | Why |
+|---|---|---|
+| Travel | 0.8 m | Assumed |
+| Spring | 1 MN/m | Over the full travel the four springs take up 1.28 MJ: this ship coming down at 3 m/s. Apollo's lander was specified for touchdowns at up to 3.05 m/s ([Rogers, NASA](https://www.nasa.gov/wp-content/uploads/static/history/alsj/LM_Landing%20Gear1973010151.pdf), figure 6) |
+| Damper | 0.3 MN·s/m | Assumed: the ship comes to rest in about half a second without bouncing |
+
+Apollo's struts took up the landing by crushing aluminium honeycomb, in two stages of 20 and 42 kN, once. A ship that is to fly again is given springs here. SpaceX has
+published no figures for its legs; it lists a drop test of a landing leg on simulated lunar soil among its
+[finished milestones](https://www.theregister.com/2025/10/31/spacex_shows_off_lunar_starship/).
+
+In the planned landing the legs compress by 5 to 15 cm and all four carry load, 445 kN together, for a ship of 439 kN and 9 kN of cargo gear.
+Not modelled: braces that give way too, bending, soil that sinks in, and friction in the strut.
 
 ## Exhaust and dust
 
@@ -145,6 +163,9 @@ That soil is lifted in proportion to the gas's density times speed squared follo
 [Dotson, Metzger and others, 2025](https://arxiv.org/abs/2504.06944).
 
 ## Doors, hoist and ramp
+
+The order of the work, the concept of operations, is a behavior tree in `sim/scripts/mission.rhai`: a sequence of steps, each of which waits until a measured value says that
+the step before it is done. A step that takes too long ends the mission as failed. LunCoSim runs the tree.
 
 | Body | Mass | Moved by |
 |---|---|---|
@@ -242,11 +263,8 @@ a little shallower than drawn. The landing point is kept free of craters over 35
 planners would choose it. The look follows
 [NASA's film of Blue Ghost's landing](https://www.nasa.gov/general/nasa-cameras-on-blue-ghost-capture-first-of-its-kind-moon-landing-footage/).
 
-So the hills are real, and so are the craters over 90 m wide on the 8 km map; a single smaller crater in the film need not be. Each leg stands on four
-small feet at the corners of its pad; ground between them may reach a little into the pad, as it would into loose soil. The ship's legs cannot level it:
-set down among craters, it leans 3° and rocks for half a minute, so the test of a moved landing point has even ground there too. On the landing point itself two
-opposite legs carry nearly all the weight (about 234 and 210 kN, for a weight of 439), because nothing in a rigid leg gives way so that the others take their
-share. The sum is right to 1 %; the load on a single leg is not to be used. The landing point is even, and the rover's way was laid between the craters, as planners would do with a real map.
+So the hills are real, and so are the craters over 90 m wide on the 8 km map; a single smaller crater in the film need not be. The landing point is kept
+even, and the rover's way was laid between the craters, as planners would do with a real map.
 
 ## Time
 
