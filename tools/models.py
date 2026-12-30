@@ -106,15 +106,15 @@ def shaded(name, file, **inputs):
     return prim("Material", name, f"token outputs:surface.connect = <{{looks}}/{name}/Shader.outputs:surface>\n" + prim("Shader", "Shader",
         f'uniform token info:implementationSource = "sourceAsset"\nasset info:wesl:sourceAsset = @{path}@\n{values}token outputs:surface\n'))
 def made(name, color, metallic=0.0, rough=0.6, wear=0.5, grain=0.15, dust=0.0, dust_y=0.0):
-    return shaded(name, "finish", base_color=color, roughness=rough, metallic=metallic, wear=wear, grain=grain, dust=dust, dust_y=dust_y)
+    return shaded(name, "lunco://shaders/worn_finish.wesl", base_color=color, roughness=rough, metallic=metallic, wear=wear, grain=grain, dust=dust, dust_y=dust_y)
 MATS = dict(
     Hull=shaded("Hull", "hull", jet_y=JET_Y, base_y=B, jets=JETS, stain=0.45, base_color=(0.75, 0.75, 0.735)), Coat=made("Coat", (0.022, 0.022, 0.024), 0.1, 0.55, 0.35, 0.1), Strut=made("Strut", (0.05, 0.051, 0.055), 0.45, 0.42, 0.6), White=made("White", (0.76, 0.76, 0.74), rough=0.45, wear=0.25), Warm=made("Warm", (0.60, 0.59, 0.56), rough=0.6),
     Grey=made("Grey", (0.27, 0.28, 0.30), 0.35, 0.5), Dark=made("Dark", (0.035, 0.036, 0.04), 0.2, 0.5), Black=surface("Black", (0.008, 0.008, 0.009), 0.0, 0.9),
     Steel=made("Steel", (0.52, 0.53, 0.55), 0.8, 0.38, 0.6), Alloy=made("Alloy", (0.42, 0.44, 0.47), 0.75, 0.42, 0.6), Chrome=made("Chrome", (0.72, 0.73, 0.75), 0.95, 0.2, 0.3, 0.0), Pad=made("Pad", (0.40, 0.41, 0.43), 0.6, 0.5, 0.8, 0.3, 0.75, -STAND+0.35),
     Bell=made("Bell", (0.20, 0.17, 0.15), 0.9, 0.34, 0.9), Copper=made("Copper", (0.55, 0.30, 0.16), 0.9, 0.35), Foil=shaded("Foil", "lunco://shaders/mli_foil.wesl", foil_color=(0.80, 0.55, 0.17), shade_color=(0.40, 0.25, 0.07), crinkle=16.0, facet_depth=0.5, v_scale=0.6),
-    Band=shaded("Band", "cells", radius_m=R, cell_m=0.2, per_panel=6.0, seam_m=0.05), Cells=shaded("Cells", "cells", cell_m=0.16, per_panel=5.0),
+    Band=shaded("Band", "lunco://shaders/solar_cells.wesl", radius_m=R, cell_m=0.2, per_panel=6.0, seam_m=0.05), Cells=shaded("Cells", "lunco://shaders/solar_cells.wesl", cell_m=0.16, per_panel=5.0),
     Room=made("Room", (0.50, 0.51, 0.53), 0.1, 0.6), Safety=made("Safety", (0.80, 0.36, 0.02), 0.0, 0.5, 0.7), Cloth=made("Cloth", (0.09, 0.10, 0.12), 0.0, 0.9, 0.5, 0.9), Glass=surface("Glass", (0.01, 0.014, 0.02), 0.0, 0.08),
-    Body=made("Body", (0.72, 0.72, 0.70), rough=0.45, wear=0.4, dust=0.55, dust_y=0.75), Under=made("Under", (0.16, 0.17, 0.18), 0.5, 0.5, dust=0.6, dust_y=0.8), Weave=shaded("Weave", "weave"), Tread=made("Tread", (0.33, 0.33, 0.34), 0.7, 0.5, 0.9, 0.5),
+    Body=made("Body", (0.72, 0.72, 0.70), rough=0.45, wear=0.4, dust=0.55, dust_y=0.75), Under=made("Under", (0.16, 0.17, 0.18), 0.5, 0.5, dust=0.6, dust_y=0.8), Weave=shaded("Weave", "lunco://shaders/woven_tire.wesl"), Tread=made("Tread", (0.33, 0.33, 0.34), 0.7, 0.5, 0.9, 0.5),
     HotGas=shaded("HotGas", "hot_gas", chamber_m=0.45, bell_m=1.70, luminance=9000.0, **{f"glow{k:02d}": 300.0 for k in range(1, 25)}),
     Lamp=emissive("Lamp", (1.0, 0.86, 0.66), 8000.0), Window=emissive("Window", (1.0, 0.8, 0.5), 3500.0), Screen=emissive("Screen", (0.35, 0.75, 1.0), 2500.0), Blue=emissive("Blue", (0.25, 0.6, 1.0), 7000.0), RedLamp=emissive("RedLamp", (1.0, 0.05, 0.03), 20000.0), GreenLamp=emissive("GreenLamp", (0.05, 1.0, 0.25), 20000.0))
 def mats(P, *names): return looks(P, *(MATS[n] for n in names))

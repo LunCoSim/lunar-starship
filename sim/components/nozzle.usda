@@ -53,7 +53,7 @@ def Xform "Nozzle"
             def Shader "Shader"
             {
                 uniform token info:implementationSource = "sourceAsset"
-                asset info:wesl:sourceAsset = @../shaders/finish.wesl@
+                asset info:wesl:sourceAsset = @lunco://shaders/worn_finish.wesl@
                 color3f inputs:base_color = (0.52, 0.53, 0.55)
                 float inputs:roughness = 0.38
                 float inputs:metallic = 0.8
@@ -70,7 +70,7 @@ def Xform "Nozzle"
             def Shader "Shader"
             {
                 uniform token info:implementationSource = "sourceAsset"
-                asset info:wesl:sourceAsset = @../shaders/finish.wesl@
+                asset info:wesl:sourceAsset = @lunco://shaders/worn_finish.wesl@
                 color3f inputs:base_color = (0.76, 0.76, 0.74)
                 float inputs:roughness = 0.45
                 float inputs:metallic = 0.0
@@ -87,7 +87,7 @@ def Xform "Nozzle"
             def Shader "Shader"
             {
                 uniform token info:implementationSource = "sourceAsset"
-                asset info:wesl:sourceAsset = @../shaders/finish.wesl@
+                asset info:wesl:sourceAsset = @lunco://shaders/worn_finish.wesl@
                 color3f inputs:base_color = (0.55, 0.3, 0.16)
                 float inputs:roughness = 0.35
                 float inputs:metallic = 0.9
@@ -104,7 +104,7 @@ def Xform "Nozzle"
             def Shader "Shader"
             {
                 uniform token info:implementationSource = "sourceAsset"
-                asset info:wesl:sourceAsset = @../shaders/finish.wesl@
+                asset info:wesl:sourceAsset = @lunco://shaders/worn_finish.wesl@
                 color3f inputs:base_color = (0.42, 0.44, 0.47)
                 float inputs:roughness = 0.42
                 float inputs:metallic = 0.75

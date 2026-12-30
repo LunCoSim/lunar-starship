@@ -16,7 +16,7 @@ def Xform "RoverWheel"
             def Shader "Shader"
             {
                 uniform token info:implementationSource = "sourceAsset"
-                asset info:wesl:sourceAsset = @../shaders/weave.wesl@
+                asset info:wesl:sourceAsset = @lunco://shaders/woven_tire.wesl@
                 token outputs:surface
             }
         }
@@ -26,7 +26,7 @@ def Xform "RoverWheel"
             def Shader "Shader"
             {
                 uniform token info:implementationSource = "sourceAsset"
-                asset info:wesl:sourceAsset = @../shaders/finish.wesl@
+                asset info:wesl:sourceAsset = @lunco://shaders/worn_finish.wesl@
                 color3f inputs:base_color = (0.33, 0.33, 0.34)
                 float inputs:roughness = 0.5
                 float inputs:metallic = 0.7
@@ -43,7 +43,7 @@ def Xform "RoverWheel"
             def Shader "Shader"
             {
                 uniform token info:implementationSource = "sourceAsset"
-                asset info:wesl:sourceAsset = @../shaders/finish.wesl@
+                asset info:wesl:sourceAsset = @lunco://shaders/worn_finish.wesl@
                 color3f inputs:base_color = (0.42, 0.44, 0.47)
                 float inputs:roughness = 0.42
                 float inputs:metallic = 0.75
@@ -60,7 +60,7 @@ def Xform "RoverWheel"
             def Shader "Shader"
             {
                 uniform token info:implementationSource = "sourceAsset"
-                asset info:wesl:sourceAsset = @../shaders/finish.wesl@
+                asset info:wesl:sourceAsset = @lunco://shaders/worn_finish.wesl@
                 color3f inputs:base_color = (0.55, 0.3, 0.16)
                 float inputs:roughness = 0.35
                 float inputs:metallic = 0.9
@@ -77,7 +77,7 @@ def Xform "RoverWheel"
             def Shader "Shader"
             {
                 uniform token info:implementationSource = "sourceAsset"
-                asset info:wesl:sourceAsset = @../shaders/finish.wesl@
+                asset info:wesl:sourceAsset = @lunco://shaders/worn_finish.wesl@
                 color3f inputs:base_color = (0.035, 0.036, 0.04)
                 float inputs:roughness = 0.5
                 float inputs:metallic = 0.2
@@ -94,7 +94,7 @@ def Xform "RoverWheel"
             def Shader "Shader"
             {
                 uniform token info:implementationSource = "sourceAsset"
-                asset info:wesl:sourceAsset = @../shaders/finish.wesl@
+                asset info:wesl:sourceAsset = @lunco://shaders/worn_finish.wesl@
                 color3f inputs:base_color = (0.72, 0.73, 0.75)
                 float inputs:roughness = 0.2
                 float inputs:metallic = 0.95

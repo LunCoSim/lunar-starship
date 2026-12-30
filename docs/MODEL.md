@@ -87,7 +87,7 @@ on it still do not collide with each other: joints and motors hold the gear, and
 
 Hull seams are 1.83 m apart, as on Starships built so far.
 Everything else you see on the ship, the garage, the rover and the station is a plausible design of our own. Patterns
-such as seams, solar cells and the wire of the tyres are drawn by shaders that average them over each pixel, so they do
+such as seams, solar cells and the wire of the tyres are drawn by shaders (all but the hull's are LunCoSim's `worn_finish`, `solar_cells` and `woven_tire`) that average them over each pixel, so they do
 not flicker from afar. The wheels are of woven metal, after those of Apollo's rover.
 
 ## Legs

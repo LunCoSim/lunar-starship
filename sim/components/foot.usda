@@ -16,7 +16,7 @@ def Xform "Foot"
             def Shader "Shader"
             {
                 uniform token info:implementationSource = "sourceAsset"
-                asset info:wesl:sourceAsset = @../shaders/finish.wesl@
+                asset info:wesl:sourceAsset = @lunco://shaders/worn_finish.wesl@
                 color3f inputs:base_color = (0.05, 0.051, 0.055)
                 float inputs:roughness = 0.42
                 float inputs:metallic = 0.45
@@ -33,7 +33,7 @@ def Xform "Foot"
             def Shader "Shader"
             {
                 uniform token info:implementationSource = "sourceAsset"
-                asset info:wesl:sourceAsset = @../shaders/finish.wesl@
+                asset info:wesl:sourceAsset = @lunco://shaders/worn_finish.wesl@
                 color3f inputs:base_color = (0.72, 0.73, 0.75)
                 float inputs:roughness = 0.2
                 float inputs:metallic = 0.95
