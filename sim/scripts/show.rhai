@@ -167,7 +167,7 @@ fn on_tick(me, ctx) {
         }
         let f = shots::place(view, now - this.shot_at, now, this.pad, 24.0);
         if f != () {
-            check("Camera", shots::aim(view.camera, f.eye, f.look, 1.3));          // lifts f.eye off the ground where it must
+            check("Camera", shots::aim(view.camera, f.eye, f.look, 1.3, now == this.shot_at));          // lifts f.eye off the ground where it must
             if this.trace { let floor = terrain_height(f.eye[0], f.eye[2]); if floor != () && f.eye[1] < floor + 1.3 { f.eye[1] = floor + 1.3; } print("[camera] " + now + " " + name + traced(f.eye) + traced(f.look)); }
         }
     } else { this.shot = name; }
