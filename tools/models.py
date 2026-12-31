@@ -204,6 +204,41 @@ def nozzle():
     for x in (0.25, 0.5, 0.8, 1.15, 1.67): r = nozzle_r(x)+wall(x)-0.004; hoops.lathe([(r, -x-0.02), (r+0.03, -x-0.012), (r+0.03, -x+0.012), (r, -x+0.02)], 72, *back)
     return layer("Nozzle", prim("Xform", "Nozzle", k.model("/Nozzle")), "The engine of NozzleFlow.mo, cut open. Throat at Y = 0, the gas flows down.")
 
+DOCK_AT, DOCK_Z = 270, 0.95          # side of the hull that docks for propellant (deg), half the width between drogues
+DOCK_OUT = 0.30                      # how far the docking faces stand off the hull
+DROGUES, COUPLINGS = (10.0, 20.0), (13.0, 17.0)      # heights above the base: two pairs of drogues; oxygen below, methane above
+def docking(k):
+    """The gear that holds another ship and takes its propellant: four drogues, wide cones that catch a probe, and two
+    couplings. SpaceX says that V3 ships carry four drogues and propellant connections on their back; places and sizes are assumed."""
+    out = pol(1, DOCK_AT); side = pol(1, DOCK_AT+90); face = R + DOCK_OUT
+    at = lambda y, x, r: add(add((0, y, 0), side, x), out, r)
+    for h in DROGUES:
+        for x in (-DOCK_Z, DOCK_Z):
+            y = B + h; turned(k("DrogueRims", "Alloy", True), at(y, x, R-0.22), at(y, x, face), corners([(0, 0.62), (DOCK_OUT+0.12, 0.62), (DOCK_OUT+0.22, 0.55), (DOCK_OUT+0.22, 0.47)]), 36)
+            turned(k("DrogueCones", "Steel", True), at(y, x, R-0.22), at(y, x, face), [(0.02, 0.10), (DOCK_OUT+0.22, 0.47)], 36)
+            turned(k("DrogueSockets", "Black", True), at(y, x, R-0.22), at(y, x, face), [(0.021, E), (0.021, 0.11)], 24)
+    for h, mat in zip(COUPLINGS, ("Steel", "Copper")):
+        y = B + h; turned(k("CouplingRims" + mat, "White", True), at(y, 0, R-0.1), at(y, 0, face), corners([(0, 0.52), (DOCK_OUT, 0.52), (DOCK_OUT+0.1, 0.44), (DOCK_OUT+0.1, 0.30)]), 36)
+        turned(k("Couplings" + mat, mat, True), at(y, 0, R-0.1), at(y, 0, face), corners([(0.2, E), (0.2, 0.30), (DOCK_OUT+0.1, 0.30)]), 36)
+
+LEG_MESHES = ("Legs", "Braces", "LegBands", "Hoses")   # of leg(): what folds
+def folded_leg(k, a):
+    """A leg on the way to the Moon: piston pushed in, strut in its recess, foot upright against the hull. All of it stays above the
+    ship's base, so that the ship stands on a booster."""
+    hip, low = pol(R+0.22, a, -10.2), pol(R+0.24, a, B+1.95); dark = k("FoldedLegs", "Strut", True); l = math.dist(hip, low)
+    turned(dark, hip, low, corners([(0, E), (0, 0.20), (0.35, 0.27), (l-0.45, 0.27), (l-0.45, 0.33), (l, 0.33), (l, 0.19)]), 28); ball(k("FoldedJoints", "Alloy", True), hip, 0.27, 18)
+    for t in (0.22, 0.5, 0.78): turned(k("FoldedBands", "Alloy", True), lerp(hip, low, t), lerp(hip, low, t+0.014), corners([(0, 0.26), (0, 0.285), (0.06, 0.285), (0.06, 0.26)]), 28)
+    c = pol(R+0.10, a, B+1.16); turned(k("FoldedFeet", "Strut", True), c, add(c, pol(1, a)), corners([(0, E), (0, 0.80), (0.06, 1.02), (0.14, 1.08), (0.18, 1.05), (0.22, 0.85), (0.34, 0.42), (0.40, 0.34), (0.40, E)]), 40)
+    for s in (-15, 15): tube(k("FoldedBraces", "Strut", True), pol(R+0.14, a+s, B+0.75), pol(R+0.14, a+s*0.62, -10.9), 0.10, 14)
+def ship_stowed():
+    """The ship as it flies until its landing: legs folded, garage shut."""
+    P = "/Ship"; k = Parts()
+    for a in LEG_AT: folded_leg(k, a)
+    # The parts' materials sit beside the ship's own, in a scope of their own.
+    body = "".join(prim("", n, 'token visibility = "invisible"\n', over=True) for n in LEG_MESHES)
+    body += prim("Xform", "Stowed", k.model(P + "/Stowed")) + "".join(prim("Xform", n, refs=f"@{f}.usda@</{n}>") for n, f in (("DoorSouth", "door_south"), ("DoorNorth", "door_north")))
+    return layer("Ship", prim("Xform", "Ship", body, refs="@ship.usda@</Ship>"), "Lunar Starship with its legs folded and the garage shut: it fits on Super Heavy. Shape only; the rest is ship.usda.")
+
 def ship_solids():
     """What the contact solver has of the ship: convex pieces that follow the drawn hull. [(name, points, edges)] and [(name, from, to, radius)].
     The garage is a real room: floor, ceiling and a wall round the back, open at the door."""
@@ -288,6 +323,7 @@ def ship():
             k(name, mat).add([add(pol(ogive(y+dy)+out, a, y+dy), pol(1, a+90), dw) for dw, dy in oval], [list(range(32))])
     lettering(k("Lettering", "Dark"), "LUNCO", 72, 4.4, 1.95); lettering(k("LetteringBack", "Dark"), "LUNCO", 303, 4.4, 1.95)      # towards the last picture
     for a in LEG_AT: leg(k, a)
+    docking(k)
     for a, y, name, mat in ((90, 11.2, "RedLight", "RedLamp"), (270, 11.2, "GreenLight", "GreenLamp")): ball(k(name, mat, True), pol(R+0.10, a, y), 0.09); tube(k("LampBases", "Alloy", True), pol(R-0.02, a, y), pol(R+0.07, a, y), 0.12)
     return layer("Ship", prim("Xform", "Ship", k.model(P)), "Lunar Starship: shape only. Origin at the centre of mass, +Y the nose, garage to +X. After public renderings of the lunar lander; sizes are assumed (docs/MODEL.md).")
 

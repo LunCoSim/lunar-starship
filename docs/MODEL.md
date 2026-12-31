@@ -80,6 +80,10 @@ Assumed: the number and size of the openings, the size of the door, and the leg'
 of the ship are not shown, because the new pictures do not show them either. The legs stand 90° apart: the cargo platform passes
 between two of them with 0.78 m to spare, and `build_scenes.py` stops when it is less than half a metre.
 
+**Docking gear and the ship in flight.** Opposite the garage the hull has four funnels and two couplings for propellant, made to fit the depot
+of LunCo's twin `starship-refueling`. `sim/components/ship_stowed.usda` is the ship until its landing: legs folded, garage shut. Its base fits
+on the Super Heavy of the twin `starship`. Places and sizes of the gear are assumptions; no drawing is published.
+
 **What the ship is to the contact solver** is written by `ship_solids()` in `tools/models.py`: 48 solid pieces that follow the drawn hull; pistons and feet move with the legs. Tank and nose are turned hulls, the garage
 is eight wall plates round a real room that is open at the door, and there are six engine bells, 16 struts and the 16 small feet. Until December 2026 it was one capsule, which
 closed the garage and left out engines and legs. The landings come out the same, because only the feet touch the ground. The ship and the cargo gear that runs
