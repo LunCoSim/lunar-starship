@@ -162,6 +162,20 @@ soaking into the ground, and soil hitting the ship or anything near it. Brightne
 That soil is lifted in proportion to the gas's density times speed squared follows Metzger's 2024 work, as given in
 [Dotson, Metzger and others, 2025](https://arxiv.org/abs/2504.06944).
 
+## Shaking
+
+Three models of LunCoSim's `LunCo.Acoustics` follow the thrust, mass and height of the ship. Nothing in the flight reads them
+back. There is no air, so there is no sound to hear or to shake a camera on the ground.
+
+- **On the hull** (`HullShake`): the engines bend and stretch the ship, a steel tube 49 m long, and the camera's bracket with it:
+  a few hundredths of a degree while the Raptor burns.
+- **On the ground** (`GroundShake`, `CameraLegs`): the gas presses on the soil and then blows outwards past the camera. Lower
+  means more pressure on a smaller place: 9 Pa from 475 m, 230 Pa from 24 m. A camera 57 m away then turns by about 0.06°,
+  nearly all of it from the gas; one 330 m away by some thousandths. The ground's own waves move it far less.
+
+Only the shots `Hull`, `Ground` and `Near` shake; the others are cameras that fly. Assumed: 5 % of the push is unsteady at the
+ground and 15 % in the gas, a camera of 12 kg on legs that swing at 4 Hz, soil that carries waves at 60 m/s.
+
 ## Doors, hoist and ramp
 
 The order of the work, the concept of operations, is a behavior tree in `sim/scripts/mission.rhai`: a sequence of steps, each of which waits until a measured value says that

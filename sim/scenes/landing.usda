@@ -630,6 +630,7 @@ def Xform "Landing" (
             double outputs:inertia_roll_kgm2
             double outputs:propellant_kg
             double outputs:thrust_n
+            double outputs:burning
             double outputs:raptor_level
             double outputs:landing_level
             double outputs:gravity_free_g
@@ -3396,6 +3397,56 @@ def Xform "Landing" (
             double3 xformOp:translate = (0.0, 13.0, 0.0)
             uniform token[] xformOpOrder = ["xformOp:translate"]
         }
+    }
+    def Scope "HullShake" (
+        prepend apiSchemas = ["LunCoProgramAPI"]
+    )
+    {
+        uniform token info:implementationSource = "sourceAsset"
+        uniform asset info:sourceAsset = @lunco://models/LunCo/Acoustics/HullVibration.mo@
+        custom double parameters:length_m = 49.0
+        custom double parameters:camera_m = 41.0
+        double inputs:air_pressure_pa = 0.0
+        double inputs:engines.connect = </Landing/Ship/Engines.outputs:burning>
+        double inputs:thrust_n.connect = </Landing/Ship/Engines.outputs:thrust_n>
+        double inputs:mass_kg.connect = </Landing/Ship/Engines.outputs:mass_kg>
+        double outputs:shake_x_m
+        double outputs:shake_y_m
+        double outputs:shake_z_m
+        double outputs:turn_x_deg
+        double outputs:turn_z_deg
+        double outputs:hull_g
+    }
+    def Scope "GroundShake" (
+        prepend apiSchemas = ["LunCoProgramAPI"]
+    )
+    {
+        uniform token info:implementationSource = "sourceAsset"
+        uniform asset info:sourceAsset = @lunco://models/LunCo/Acoustics/GroundShake.mo@
+        custom double parameters:jet_m = 4.62
+        double inputs:distance_m = 100.0
+        double inputs:thrust_n.connect = </Landing/Ship/Engines.outputs:thrust_n>
+        double inputs:height_m.connect = </Landing/Dust/Soil.outputs:ring_height_m>
+        double outputs:ground_pressure_pa
+        double outputs:shake_hz
+        double outputs:travel_s
+        double outputs:ground_m
+        double outputs:ground_mps2
+        double outputs:gas_pa
+    }
+    def Scope "CameraLegs" (
+        prepend apiSchemas = ["LunCoProgramAPI"]
+    )
+    {
+        uniform token info:implementationSource = "sourceAsset"
+        uniform asset info:sourceAsset = @lunco://models/LunCo/Acoustics/TripodShake.mo@
+        custom double parameters:swing_hz = 4.0
+        double inputs:gas_pa.connect = </Landing/GroundShake.outputs:gas_pa>
+        double inputs:ground_mps2.connect = </Landing/GroundShake.outputs:ground_mps2>
+        double outputs:shake_x_m
+        double outputs:shake_y_m
+        double outputs:turn_x_deg
+        double outputs:turn_y_deg
     }
     def Xform "Rig"
     {

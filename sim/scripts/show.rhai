@@ -43,9 +43,10 @@ fn views() {
     let W = "/Landing"; let main = W + "/Rig/Main"; let ship = W + "/Ship"; let rover = W + "/Rover"; let base = W + "/Mast/Base";
     #{
         Chase: #{ camera: main, lens: 18.0, eye_on: ship, orbit: #{ radius: 104.0, angle: 1.25, turn: -0.035, height: 44.0, rise: -0.8 }, look_on: ship, look: [4.0, -6.0, 0.0] },
-        // Bolted to the hull, it shakes with the engine.
-        Hull: #{ camera: W + "/Rig/Hull", eye_on: ship, eye: [2.2, 24.0, 6.4], look_on: ship, look: [1.2, -40.0, 3.0], on_body: true, shake: #{ port: ship + "/Engines.raptor_level", size: 0.2 } },
-        Ground: #{ camera: main, lens: 28.0, eye: [190.0, 4.0, 270.0], look_on: ship, look_share: 0.90 },
+        // Bolted to the hull, it shakes with it (LunCo.Acoustics.HullVibration). Cameras on legs shake with the ground and the gas.
+        Hull: #{ camera: W + "/Rig/Hull", eye_on: ship, eye: [2.2, 24.0, 6.4], look_on: ship, look: [1.2, -40.0, 3.0], on_body: true, shaken_by: W + "/HullShake" },
+        Ground: #{ camera: main, lens: 28.0, eye: [190.0, 4.0, 270.0], look_on: ship, look_share: 0.90, shaken_by: W + "/CameraLegs" },
+        Near: #{ camera: main, eye: [33.0, 1.6, 47.0], look_on: ship, look: [0.0, 16.0, 0.0], look_share: [1.0, 0.8, 1.0], shaken_by: W + "/CameraLegs" },
         Approach: #{ camera: main, lens: 20.0, eye: [92.0, 40.0, 128.0], look_on: ship, look: [0.0, 2.0, 0.0], look_share: 0.72 },
         Touchdown: #{ camera: main, lens: 27.0, eye: [86.0, 46.0, 118.0], eye_rate: [-0.5, -1.7, 0.0], look_on: ship, look: [0.0, 20.0, 0.0], look_share: [1.0, 0.5, 1.0], look_add: [3.0, 0.0, 0.0] },
         Hero: #{ camera: main, lens: 26.0, orbit: #{ radius: 74.0, angle: 0.95, turn: -0.045, height: 3.0, rise: 0.9 }, look: [0.0, 23.0, 0.0] },
@@ -67,6 +68,7 @@ fn cuts() {
         #{ view: "Chase", steps: ["descent"], when: [burn, above.call(190.0)] },
         #{ view: "Ground", steps: ["descent"], when: [burn] },
         #{ view: "Approach", steps: ["descent"], when: [above.call(30.0)] },
+        #{ view: "Near", steps: ["descent"], when: [above.call(8.0)] },
         #{ view: "Touchdown", steps: ["descent"] },
         #{ view: "Touchdown", steps: ["landed"], to: 3.0 },
         #{ view: "Hero", steps: ["landed"] },
@@ -160,6 +162,9 @@ fn on_tick(me, ctx) {
     if name in this.views {
         let view = this.views[name];
         if name != this.shot { this.shot = name; this.shot_at = now; check("Camera", cmd(if is_unattended() { "SetActiveCamera" } else { "SetUserCamera" }, #{ name: if name == "Hull" { "Hull" } else { "Main" } })); }
+        if view.shaken_by == "/Landing/CameraLegs" {
+            write_ports(find_path("/Landing/GroundShake"), [["distance_m", sqrt(view.eye[0] * view.eye[0] + view.eye[2] * view.eye[2])]]);
+        }
         let f = shots::place(view, now - this.shot_at, now, this.pad, 24.0);
         if f != () {
             check("Camera", shots::aim(view.camera, f.eye, f.look, 1.3));          // lifts f.eye off the ground where it must
