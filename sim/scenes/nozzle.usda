@@ -142,6 +142,7 @@ def Xform "Nozzle"
         double outputs:inertia_roll_kgm2
         double outputs:propellant_kg
         double outputs:thrust_n
+        double outputs:burning
         double outputs:raptor_level
         double outputs:landing_level
         double outputs:gravity_free_g

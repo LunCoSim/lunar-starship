@@ -653,7 +653,10 @@ def Xform "Landing" (
         )
         {
             uniform token info:implementationSource = "sourceAsset"
-            uniform asset info:sourceAsset = @../models/AttitudeThrusters.mo@
+            uniform asset info:sourceAsset = @lunco://models/LunCo/Actuation/AttitudeThrusters.mo@
+            custom double parameters:tilt_nm = 1500000.0
+            custom double parameters:roll_nm = 360000.0
+            custom double parameters:arm_m = 34.65
             custom double parameters:u1 = 52.0
             custom double parameters:u2 = 142.0
             custom double parameters:u3 = 218.0
