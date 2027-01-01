@@ -76,8 +76,10 @@ From them come the plain white hull, the row of windows, the cargo door above th
 with its openings, and four slim legs in black recesses. Earlier versions of this twin followed the picture of 2021, with a ring
 of solar cells, six legs and the door below the engines. The band sits 60 % of the way up the hull, as in the pictures.
 
-Assumed: the number and size of the openings, the size of the door, and the leg's reach of 8.4 m from the axis. The solar arrays
-of the ship are not shown, because the new pictures do not show them either. The legs stand 90° apart: the cargo platform passes
+Assumed: the number and size of the openings, the size of the door, and the leg's reach of 8.4 m from the axis. In space the ship has five solar
+arrays that roll out of compartments under the cabin to some 18 m (`ship_cruise.usda`), as in the
+[pictures of 2023](https://www.americaspace.com/2023/12/01/spacexs-new-design-for-lunar-starship-unveiled/); newer pictures do not show them,
+and no official drawing was found. The landing scenes leave them out. `ship_cut.usda` is the same ship cut open, with tanks for 1400 t under the garage; where they stand is assumed. The legs stand 90° apart: the cargo platform passes
 between two of them with 0.78 m to spare, and `build_scenes.py` stops when it is less than half a metre.
 
 **Docking gear and the ship in flight.** Opposite the garage the hull has four funnels and two couplings for propellant, made to fit the depot

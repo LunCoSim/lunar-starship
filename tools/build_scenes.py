@@ -13,7 +13,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from usd import ROOT, Mesh, Sim, indent, layer, num, prim, vec, xform   # noqa: E402
 from models import (ARM_IN, B, DECK, FOOT0, HALF, HEAD0, HOME, JET_R, JET_Y, JETS, LEG_AT, lerp, LINTEL, leg_gap, LEG_STROKE, ogive, PLAT, R, RAMP_KG, RAMP_L, RAMP_X, ROPE, RCS, ship_solids, strut, foot, nozzle, SOCKET, STAGES, STAGE_H, STAGE_UP, STAND,   # noqa: E402
-    STATION_AT, TOP, WHEEL, WING, WING_L, door, fork, gantry, mats, platform, pol, rad, ramp, rover_arm, rover_body, rover_struts, rover_wheel, ship, ship_stowed, station, tube)
+    STATION_AT, TOP, WHEEL, WING, WING_L, door, fork, gantry, mats, platform, pol, rad, ramp, rover_arm, rover_body, rover_struts, rover_wheel, ship, ship_cruise, ship_cut, ship_stowed, station, tube)
 
 # ---------------------------------------------------------------- the site
 LAT, LON, HEIGHT = -84.72672255, 29.14428685, 5187.322     # centre and datum of the NOBILE03 map
@@ -320,7 +320,7 @@ def divert():
     clear = f"double2 lunco:layer:clearFrom = ({x}, {z})\ndouble2 lunco:layer:clearTo = ({x}, {z})\n"          # the free ground goes with the landing point
     return t.rstrip()[:-1] + indent(over("Terrain", over("FineCraters", clear))) + "\n}\n"
 
-LAYERS = {"sim/components/ship.usda": ship, "sim/components/ship_stowed.usda": ship_stowed, "sim/components/foot.usda": foot, "sim/components/gantry.usda": gantry, "sim/components/platform.usda": platform, "sim/components/ramp.usda": ramp, "sim/components/station.usda": station, "sim/components/fork.usda": fork,
+LAYERS = {"sim/components/ship.usda": ship, "sim/components/ship_stowed.usda": ship_stowed, "sim/components/ship_cruise.usda": ship_cruise, "sim/components/ship_cut.usda": ship_cut, "sim/components/foot.usda": foot, "sim/components/gantry.usda": gantry, "sim/components/platform.usda": platform, "sim/components/ramp.usda": ramp, "sim/components/station.usda": station, "sim/components/fork.usda": fork,
     "sim/components/rover_body.usda": rover_body, "sim/components/rover_wheel.usda": rover_wheel, "sim/components/rover_arm.usda": rover_arm,
     "sim/components/door_south.usda": lambda: door("DoorSouth", 1), "sim/components/door_north.usda": lambda: door("DoorNorth", -1),
     "sim/scenes/landing.usda": landing, "sim/scenes/surface.usda": lambda: landing("ground"),

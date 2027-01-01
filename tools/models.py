@@ -206,7 +206,7 @@ def nozzle():
 
 DOCK_AT, DOCK_Z = 270, 0.95          # side of the hull that docks for propellant (deg), half the width between drogues
 DOCK_OUT = 0.30                      # how far the docking faces stand off the hull
-DROGUES, COUPLINGS = (10.0, 20.0), (13.0, 17.0)      # heights above the base: two pairs of drogues; oxygen below, methane above
+DROGUES, COUPLINGS = (10.0, 20.0), (5.2, 22.9)       # heights above the base: two pairs of drogues; oxygen below, methane above, each just over the floor of a tanker's tank
 def docking(k):
     """The gear that holds another ship and takes its propellant: four drogues, wide cones that catch a probe, and two
     couplings. SpaceX says that V3 ships carry four drogues and propellant connections on their back; places and sizes are assumed."""
@@ -239,6 +239,62 @@ def ship_stowed():
     body += prim("Xform", "Stowed", k.model(P + "/Stowed")) + "".join(prim("Xform", n, refs=f"@{f}.usda@</{n}>") for n, f in (("DoorSouth", "door_south"), ("DoorNorth", "door_north")))
     return layer("Ship", prim("Xform", "Ship", body, refs="@ship.usda@</Ship>"), "Lunar Starship with its legs folded and the garage shut: it fits on Super Heavy. Shape only; the rest is ship.usda.")
 
+# ---------------------------------------------------------------- solar arrays for the way to the Moon
+# Five, as in the pictures of 2023: each rolls out of a compartment under the crew cabin to some 18 m (docs/MODEL.md). The two
+# beside the docking gear stay shut, for a ship that is docked stands in their way.
+ARRAY_AT, ARRAY_OUT, ARRAY_Y, ARRAY_LONG, ARRAY_WIDE = (90, 162, 234, 306, 18), (90, 162, 18), 20.95, 18.0, 2.9
+def arrays(k, out=ARRAY_OUT):
+    """Blankets of cells that stand upright off the hull, each on a mast, with a spreader at its end."""
+    for a in ARRAY_AT:
+        side = pol(1, a+90); r = ogive(ARRAY_Y); at = lambda d, y, w=0.0: add(pol(r+d, a, ARRAY_Y+y), side, w)
+        for w0, w1, y0, y1 in ((-1.6, 1.6, 0.30, 0.36), (-1.6, 1.6, -0.36, -0.30), (-1.6, -1.54, -0.36, 0.36), (1.54, 1.6, -0.36, 0.36)):       # frame of the compartment
+            line = lambda y: [pol(ogive(ARRAY_Y+y)+0.025, a + math.degrees((w0 + (w1-w0)*i/12)/r), ARRAY_Y+y) for i in range(13)]; k("ArrayFrames", "Alloy").add(line(y0) + line(y1), [[i, i+1, 14+i, 13+i] for i in range(12)])
+        if a not in out: continue
+        tube(k("ArrayMasts", "Alloy", True), at(-0.25, 0), at(ARRAY_LONG, 0), 0.075, 12); tube(k("ArrayDrums", "White", True), at(0.55, -ARRAY_WIDE/2-0.05), at(0.55, ARRAY_WIDE/2+0.05), 0.17, 20)
+        for y in (-ARRAY_WIDE/2, ARRAY_WIDE/2): tube(k("ArrayEdges", "Alloy", True), at(0.6, y), at(ARRAY_LONG, y), 0.016, 8)
+        tube(k("ArrayEnds", "Alloy", True), at(ARRAY_LONG, -ARRAY_WIDE/2-0.05), at(ARRAY_LONG, ARRAY_WIDE/2+0.05), 0.06, 12)
+        n = 10; step = (ARRAY_LONG-0.9)/n
+        for i in range(n):
+            x0, x1 = 0.75 + step*i, 0.75 + step*(i+1) - 0.05
+            for y0, y1 in ((-ARRAY_WIDE/2+0.04, -0.10), (0.10, ARRAY_WIDE/2-0.04)):
+                k("ArrayCells", "Cells").add([at(x0, y0, -0.02), at(x0, y1, -0.02), at(x1, y1, -0.02), at(x1, y0, -0.02)], [[0, 1, 2, 3]])
+                k("ArrayBacks", "Warm").add([at(x0, y0), at(x1, y0), at(x1, y1), at(x0, y1)], [[0, 1, 2, 3]])
+def ship_cruise():
+    k = Parts(); arrays(k)
+    return layer("Ship", prim("Xform", "Ship", prim("Xform", "Arrays", k.model("/Ship/Arrays")), refs="@ship_stowed.usda@</Ship>"), "Lunar Starship in space: as ship_stowed.usda, with three of its five solar arrays rolled out. Shape only.")
+
+# ---------------------------------------------------------------- the ship cut open
+# Two tanks under the garage's floor, as lowest point and height (m). They hold 1400 t at 3.6 to 1: 1099 t of oxygen, 304 t of methane.
+TANK_R, LOX_TANK, CH4_TANK = 4.38, (-13.8, 16.0), (2.3, 11.9)
+WHOLE = ("Nozzles", "Lips", "Powerheads")                       # parts that stay whole: the engines
+def half(m):
+    """What of a mesh has x < 0: the faces that the plane x = 0 crosses end there."""
+    out, new = Mesh(), {}
+    def point(key, p):
+        if key not in new: new[key] = len(out.p); out.p.append(p)
+        return new[key]
+    for f in m.f:
+        face = []
+        for i, j in zip(f, f[1:] + f[:1]):
+            a, b = m.p[i], m.p[j]
+            if a[0] <= 0: face.append(point(i, a))
+            if (a[0] <= 0) != (b[0] <= 0): t = a[0]/(a[0]-b[0]); face.append(point((min(i, j), max(i, j)), lerp(a, b, t)))
+        if len(face) > 2: out.f.append(face)
+    return out
+def ship_cut():
+    P = "/ShipCut"; k = ship_parts(); k.d = {n: v for n, v in k.d.items() if n not in LEG_MESHES}
+    for a in LEG_AT: folded_leg(k, a)
+    arrays(k, (162,)); wall = k("TankWalls", "Grey"); rings = k("TankRings", "Alloy"); edge = Mesh()
+    wall.lathe([(R-0.09, B+2.0), (R-0.09, DECK-0.1)], 64)
+    for y0, h in (LOX_TANK, CH4_TANK):
+        for y in (y0-0.05, y0+h+0.05): wall.lathe([(TANK_R, y), (E, y)], 64); edge.add([(0, y-0.05, -TANK_R), (0, y+0.05, -TANK_R), (0, y+0.05, TANK_R), (0, y-0.05, TANK_R)], [[0, 1, 2, 3]])
+        for q in range(1, int(h/2.2)+1): ring(rings, y0+2.2*q, TANK_R-0.13, 0.09, 0.15, 64)
+    line = [(R, B), (R, SHOULDER)] + run(SHOULDER, TOP-0.1, 40)
+    for s in (-1, 1):
+        for (r0, y0), (r1, y1) in zip(line, line[1:]): edge.add([(0, y0, s*r0), (0, y1, s*r1), (0, y1, s*max(0, r1-0.10)), (0, y0, s*max(0, r0-0.10))], [[0, 1, 2, 3]])
+    k.d = {n: (m if n in WHOLE else half(m), mat, s) for n, (m, mat, s) in k.d.items()}; k.d["CutEdge"] = (edge, "Steel", False); k.d = {n: v for n, v in k.d.items() if v[0].p}
+    return layer("ShipCut", prim("Xform", "ShipCut", k.model(P)), "Lunar Starship cut open along its length: the half of ship_stowed.usda with x < 0, and its tanks. Shape only.")
+
 def ship_solids():
     """What the contact solver has of the ship: convex pieces that follow the drawn hull. [(name, points, edges)] and [(name, from, to, radius)].
     The garage is a real room: floor, ceiling and a wall round the back, open at the door."""
@@ -266,8 +322,8 @@ def ship_solids():
         bars += [(f"Brace{i}{'ab'[k]}", pol(R+0.05, a+q, B+0.75), lerp(hip, foot, BRACE_AT), 0.12) for k, q in enumerate((-15, 15))]
     return out, bars
 
-def ship():
-    P = "/Ship"; k = Parts(); lo, hi = rad(DOOR), rad(360 - DOOR)
+def ship_parts():
+    k = Parts(); lo, hi = rad(DOOR), rad(360 - DOOR)
     hull = k("Hull", "Hull", True)
     hull.lathe([(R, B), (R, BAND)], 96); hull.lathe([(R, BAND_TOP), (R, DECK)], 96); hull.lathe([(R, DECK), (R, LINTEL)], 80, lo, hi); hull.lathe([(R, LINTEL), (R, SHOULDER)], 96)
     k("Nose", "Hull", True).lathe(run(SHOULDER, TOP-0.55, 34), 96)
@@ -325,7 +381,9 @@ def ship():
     for a in LEG_AT: leg(k, a)
     docking(k)
     for a, y, name, mat in ((90, 11.2, "RedLight", "RedLamp"), (270, 11.2, "GreenLight", "GreenLamp")): ball(k(name, mat, True), pol(R+0.10, a, y), 0.09); tube(k("LampBases", "Alloy", True), pol(R-0.02, a, y), pol(R+0.07, a, y), 0.12)
-    return layer("Ship", prim("Xform", "Ship", k.model(P)), "Lunar Starship: shape only. Origin at the centre of mass, +Y the nose, garage to +X. After public renderings of the lunar lander; sizes are assumed (docs/MODEL.md).")
+    return k
+def ship():
+    P = "/Ship"; k = ship_parts(); return layer("Ship", prim("Xform", "Ship", k.model(P)), "Lunar Starship: shape only. Origin at the centre of mass, +Y the nose, garage to +X. After public renderings of the lunar lander; sizes are assumed (docs/MODEL.md).")
 
 def garage(k):
     """Room for the cargo behind the doors: insulated wall with frames, floor with tie-down rails, lamps, stowed crates."""
