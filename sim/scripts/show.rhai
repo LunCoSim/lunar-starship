@@ -146,7 +146,7 @@ fn on_tick(me, ctx) {
     // While time stands still, as when a recording waits for its terrain, nothing has moved and nothing is written.
     let moved = now != this.drawn_at; this.drawn_at = now;
     // The suspension arms point at their wheels.
-    let state = if moved { query("QueryPhysicsState", #{ id: rover }) } else { #{} };
+    let state = if moved { query("QueryPhysicsState", #{ id: rover, fields: ["wheel_contacts"] }) } else { #{} };
     if state.wheel_contacts != () { for w in state.wheel_contacts {
         let path = w.wheel_usd_prim_path; let n = path.sub_string(path.len() - 2); let left = n[1] == 'L';
         if this.trace { print("[wheel] " + now + " " + n + traced([w.normal_force_n, w.suspension_compression_m]) + traced(w.tire_force_n) + traced(w.ray_origin)); }
