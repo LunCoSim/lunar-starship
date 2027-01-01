@@ -55,6 +55,7 @@ model LandingEngines
   output Real inertia_roll_kgm2;
   output Real propellant_kg;
   output Real thrust_n "Thrust of all engines (N)";
+  output Real burning "Engines that give most of the thrust: the Raptor, or the ring";
   output Real raptor_level "Thrust of the Raptor, share of full";
   output Real landing_level "Thrust of the landing engines, share of full";
   output Real gravity_free_g "Load felt on board (g)";
@@ -139,6 +140,7 @@ equation
   raptor_level = max(0, raptor*left);
   landing_level = max(0, landing*left);
   gravity_free_g = thrust_n/mass_kg/g0;
+  burning = if raptor_thrust_n > ring_thrust_n then 1 else ring_count;
   // Light on the surroundings: size set by eye.
   raptor_light = 6.0e7*raptor_level;
   landing_light = 2.5e7*landing_level;

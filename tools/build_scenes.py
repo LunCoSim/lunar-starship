@@ -79,6 +79,7 @@ def station_bodies(W, spot, r, v, grip, skip):
 # ---------------------------------------------------------------- the scene
 def outputs(model): return re.findall(r"^  output Real (\w+)\b(?!\[)", (ROOT/f"sim/models/{model}.mo").read_text(), re.M)
 # LunCoSim's guidance from the braking burn to engine cutoff, and what it gives.
+ACOUSTICS = "lunco://models/LunCo/Acoustics/"
 GUIDANCE = "lunco://models/LunCo/GNC/GatedLandingGuidance.mo"
 GUIDANCE_OUT = """phase_out trim_rad thrust_cmd_n torque_x_cmd torque_y_cmd torque_z_cmd height_m
     speed_mps descent_mps miss_m tilt_deg touch_speed_mps touch_time_s""".split()
@@ -208,7 +209,9 @@ def landing(start="descent"):
         pose | {k: f"{S}.outputs:{v}" for k, v in RATES.items()} | {k: e+k for k in ("mass_kg", "inertia_long_kgm2", "inertia_roll_kgm2")}, GUIDANCE_OUT)
     solid += program("Engines", "LandingEngines", None, None, quat | {"phase": g+"phase_out", "trim_rad": g+"trim_rad"} | {k: g+k for k in ("thrust_cmd_n", "torque_x_cmd", "torque_y_cmd", "torque_z_cmd")})
     # Attitude thrusters: a puff for each, blowing outwards; two pairs blow along the hull and roll the ship.
-    solid += program("Thrusters", "AttitudeThrusters", {f"{n}{i+1}": a for n, (_, at) in zip("ul", RCS) for i, a in enumerate(at)}, None, quat | {k: e+k for k in ("torque_x", "torque_y", "torque_z")})
+    # The torque is the largest that LandingEngines.mo takes; the pairs for roll give 360 kN.m; the rings stand 34.65 m apart.
+    solid += program("Thrusters", "lunco://models/LunCo/Actuation/AttitudeThrusters.mo", dict(tilt_nm=1.5e6, roll_nm=3.6e5, arm_m=34.65) | {f"{n}{i+1}": a for n, (_, at) in zip("ul", RCS) for i, a in enumerate(at)}, None, quat | {k: e+k for k in ("torque_x", "torque_y", "torque_z")},
+        [f"{n}{i}" for n in ("up", "low") for i in range(1, 5)] + ["roll_plus", "roll_minus", "thruster_n"])
     t = f"{S}/Thrusters.outputs:"; puff = dict(bound_m=5, length_m=16, nozzle_m=0.17, luminance_cd_m2=600000, core_m=1.6, steps=32)
     for n, (y, at) in zip(("up", "low"), RCS):
         for i, a in enumerate(at): solid += volume(f"Puff_{n}{i+1}", EXHAUST, 5, -16, 0, {"level": f"{t}{n}{i+1}"}, pol(ogive(y)+0.18, a, y), turn=(-90, 90-a, 0), spread=3.0, **puff)
@@ -283,6 +286,11 @@ def landing(start="descent"):
     soil = dict(axis_above_m=2.5, ring_above_m=32.85, ring_ground_m=8.5, ring_gain_m=11.5, hull_above_m=3)
     feeds = {"axis_n": e+"raptor_thrust_n", "ring_n": e+"ring_thrust_n", "axis_spread": e+"raptor_spread", "ring_spread": e+"ring_spread", "exit_mps": e+"raptor_exit_mps", "height_m": g+"height_m"}
     b += volume("Dust", DUST, 170, 0, 26, {}, (px, gy, pz), inside=over("Soil", "".join(f"custom double parameters:{k} = {float(v)!r}\n" for k, v in soil.items()) + "".join(f"double inputs:{k}.connect = <{v}>\n" for k, v in feeds.items())), bound_m=170, top_m=26, scale=1)
+    # ---- shaking: engines shake the hull, and the ground through the pressure of their gas; no sound travels here.
+    # The script says how far the camera stands from the landing point.
+    b += program("HullShake", ACOUSTICS+"HullVibration.mo", dict(length_m=TOP-B, camera_m=24-B), {"air_pressure_pa": 0}, {"engines": e+"burning", "thrust_n": e+"thrust_n", "mass_kg": e+"mass_kg"}, ["shake_x_m", "shake_y_m", "shake_z_m", "turn_x_deg", "turn_z_deg", "hull_g"])
+    b += program("GroundShake", ACOUSTICS+"GroundShake.mo", dict(jet_m=JET_R), {"distance_m": 100}, {"thrust_n": e+"thrust_n", "height_m": f"{W}/Dust/Soil.outputs:ring_height_m"}, ["ground_pressure_pa", "shake_hz", "travel_s", "ground_m", "ground_mps2", "gas_pa"])
+    b += program("CameraLegs", ACOUSTICS+"TripodShake.mo", dict(swing_hz=4), None, {"gas_pa": f"{W}/GroundShake.outputs:gas_pa", "ground_mps2": f"{W}/GroundShake.outputs:ground_mps2"}, ["shake_x_m", "shake_y_m", "turn_x_deg", "turn_y_deg"])
     shots = dict(Main=24, Hull=13)
     b += prim("Xform", "Rig", xform((0, 0, 0)) + "".join(camera(n, f, (px+90, gy+12, pz+80), (px, gy+25, pz)) for n, f in shots.items())
         + script("Show", "../scripts/show.rhai", f"custom double lunco:param:pad_x = {num(px)}\ncustom double lunco:param:pad_y = {num(gy)}\ncustom double lunco:param:pad_z = {num(pz)}\ncustom double lunco:param:explained = 0.0\ncustom double lunco:param:trace = 0.0\n"))

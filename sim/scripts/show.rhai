@@ -8,12 +8,6 @@ fn check(what, reply) { if reply.ok != true { print("[mission] " + what + " reje
 fn part(name) { find_path(W + "/Station" + name) }
 fn set_ports(path, writes) { let id = find_path(path); if known(id) { check(path, write_ports(id, writes)); } }
 
-fn about_x(a) { [sin(a / 2.0), 0.0, 0.0, cos(a / 2.0)] }
-fn about_y(a) { [0.0, sin(a / 2.0), 0.0, cos(a / 2.0)] }
-fn quat_mul(a, b) {
-    [a[3]*b[0] + a[0]*b[3] + a[1]*b[2] - a[2]*b[1], a[3]*b[1] - a[0]*b[2] + a[1]*b[3] + a[2]*b[0],
-     a[3]*b[2] + a[0]*b[1] - a[1]*b[0] + a[2]*b[3], a[3]*b[3] - a[0]*b[0] - a[1]*b[1] - a[2]*b[2]]
-}
 fn clamp01(x) { if x < 0.0 { 0.0 } else if x > 1.0 { 1.0 } else { x } }
 fn on_start(me, ctx) {
     import "lunco://scripting/lib/shot_list.rhai" as shots;
@@ -43,9 +37,10 @@ fn views() {
     let W = "/Landing"; let main = W + "/Rig/Main"; let ship = W + "/Ship"; let rover = W + "/Rover"; let base = W + "/Mast/Base";
     #{
         Chase: #{ camera: main, lens: 18.0, eye_on: ship, orbit: #{ radius: 104.0, angle: 1.25, turn: -0.035, height: 44.0, rise: -0.8 }, look_on: ship, look: [4.0, -6.0, 0.0] },
-        // Bolted to the hull, it shakes with the engine.
-        Hull: #{ camera: W + "/Rig/Hull", eye_on: ship, eye: [2.2, 24.0, 6.4], look_on: ship, look: [1.2, -40.0, 3.0], on_body: true, shake: #{ port: ship + "/Engines.raptor_level", size: 0.2 } },
-        Ground: #{ camera: main, lens: 28.0, eye: [190.0, 4.0, 270.0], look_on: ship, look_share: 0.90 },
+        // Bolted to the hull, it shakes with it (LunCo.Acoustics.HullVibration). Cameras on legs shake with the ground and the gas.
+        Hull: #{ camera: W + "/Rig/Hull", eye_on: ship, eye: [2.2, 24.0, 6.4], look_on: ship, look: [1.2, -40.0, 3.0], on_body: true, shaken_by: W + "/HullShake" },
+        Ground: #{ camera: main, lens: 28.0, eye: [190.0, 4.0, 270.0], look_on: ship, look_share: 0.90, shaken_by: W + "/CameraLegs" },
+        Near: #{ camera: main, eye: [33.0, 1.6, 47.0], look_on: ship, look: [0.0, 16.0, 0.0], look_share: [1.0, 0.8, 1.0], shaken_by: W + "/CameraLegs" },
         Approach: #{ camera: main, lens: 20.0, eye: [92.0, 40.0, 128.0], look_on: ship, look: [0.0, 2.0, 0.0], look_share: 0.72 },
         Touchdown: #{ camera: main, lens: 27.0, eye: [86.0, 46.0, 118.0], eye_rate: [-0.5, -1.7, 0.0], look_on: ship, look: [0.0, 20.0, 0.0], look_share: [1.0, 0.5, 1.0], look_add: [3.0, 0.0, 0.0] },
         Hero: #{ camera: main, lens: 26.0, orbit: #{ radius: 74.0, angle: 0.95, turn: -0.045, height: 3.0, rise: 0.9 }, look: [0.0, 23.0, 0.0] },
@@ -67,6 +62,7 @@ fn cuts() {
         #{ view: "Chase", steps: ["descent"], when: [burn, above.call(190.0)] },
         #{ view: "Ground", steps: ["descent"], when: [burn] },
         #{ view: "Approach", steps: ["descent"], when: [above.call(30.0)] },
+        #{ view: "Near", steps: ["descent"], when: [above.call(8.0)] },
         #{ view: "Touchdown", steps: ["descent"] },
         #{ view: "Touchdown", steps: ["landed"], to: 3.0 },
         #{ view: "Hero", steps: ["landed"] },
@@ -140,18 +136,20 @@ fn on_tick(me, ctx) {
     let c = port_map(find_path(W + "/Rover"), pose);
     if v.quat_w == () || g.phase_out == () || e.propellant_kg == () || h.down == () || d.eroded_kg == () || r.driven_m == () || c.quat_w == () { return; }
 
-    let rover = find_path(W + "/Rover");
     // While time stands still, as when a recording waits for its terrain, nothing has moved and nothing is written.
     let moved = now != this.drawn_at; this.drawn_at = now;
-    // The suspension arms point at their wheels.
-    let state = if moved { query("QueryPhysicsState", #{ id: rover }) } else { #{} };
-    if state.wheel_contacts != () { for w in state.wheel_contacts {
-        let path = w.wheel_usd_prim_path; let n = path.sub_string(path.len() - 2); let left = n[1] == 'L';
-        if this.trace { print("[wheel] " + now + " " + n + traced([w.normal_force_n, w.suspension_compression_m]) + traced(w.tire_force_n) + traced(w.ray_origin)); }
-        let a = asin(w.suspension_compression_m / 0.4);
-        let arm = find_path(W + "/Rover/Arm" + n); if !known(arm) { continue; }
-        check("Suspension", cmd("TransformEntity", #{ entity_id: arm, translation: [if left { -0.42 } else { 0.42 }, if n[0] == 'F' { 0.40349 } else { 0.38059 }, if n[0] == 'F' { -1.0625 } else { 1.0825 }], rotation: quat_mul(about_y(if left { PI() } else { 0.0 }), [0.0, 0.0, sin(a / 2.0), cos(a / 2.0)]) }));
+    // The suspension arms, 0.4 m long, point at their wheels.
+    if moved { for n in ["FL", "FR", "RL", "RR"] {
+        let pressed = port_map(find_path(W + "/Rover/Wheel_" + n), ["suspension_compression"]).suspension_compression;
+        if pressed != () { set_ports(W + "/Rover/Arm" + n, [["turn_z", asin(pressed / 0.4)]]); }
     } }
+    if this.trace && moved {
+        let state = query("QueryPhysicsState", #{ id: find_path(W + "/Rover"), fields: ["wheel_contacts"] });
+        if state.wheel_contacts != () { for w in state.wheel_contacts {
+            let path = w.wheel_usd_prim_path;
+            print("[wheel] " + now + " " + path.sub_string(path.len() - 2) + traced([w.normal_force_n, w.suspension_compression_m]) + traced(w.tire_force_n) + traced(w.ray_origin));
+        } }
+    }
     // The blankets are drawn between the bodies, wherever physics has put them.
     if moved && a.wings != () { let w = part("Head/Shape/Wings"); if known(w) { check("Wings", write_ports(w, [["scale_y", 0.01 + 0.99 * a.wings]])); } }
 
@@ -160,9 +158,12 @@ fn on_tick(me, ctx) {
     if name in this.views {
         let view = this.views[name];
         if name != this.shot { this.shot = name; this.shot_at = now; check("Camera", cmd(if is_unattended() { "SetActiveCamera" } else { "SetUserCamera" }, #{ name: if name == "Hull" { "Hull" } else { "Main" } })); }
+        if view.shaken_by == "/Landing/CameraLegs" {
+            write_ports(find_path("/Landing/GroundShake"), [["distance_m", sqrt(view.eye[0] * view.eye[0] + view.eye[2] * view.eye[2])]]);
+        }
         let f = shots::place(view, now - this.shot_at, now, this.pad, 24.0);
         if f != () {
-            check("Camera", shots::aim(view.camera, f.eye, f.look, 1.3));          // lifts f.eye off the ground where it must
+            check("Camera", shots::aim(view.camera, f.eye, f.look, 1.3, now == this.shot_at));          // lifts f.eye off the ground where it must
             if this.trace { let floor = terrain_height(f.eye[0], f.eye[2]); if floor != () && f.eye[1] < floor + 1.3 { f.eye[1] = floor + 1.3; } print("[camera] " + now + " " + name + traced(f.eye) + traced(f.look)); }
         }
     } else { this.shot = name; }
