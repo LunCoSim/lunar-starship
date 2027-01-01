@@ -11,7 +11,7 @@ SpaceX has published few numbers for the lander, so much is assumed. Each assump
 | Mass at touchdown | about 275 t | 120 t of ship (assumed), 136 t of propellant to fly home, 1 t of supplies, 5 t of hoist, rover and power station, 13 t of landing propellant left |
 | Propellant on board | 166 t before the braking burn, 149 t after landing | 30 t to land with, 17 t of it burnt, and the 136 t to fly home |
 | Propellant to fly home | 136 t | A crew lander has to leave again: 2.7 km/s back to the high lunar orbit at 370 s |
-| Attitude | 1.5 MN·m from thrusters, gimbal and uneven throttle together. Sixteen puffs show the thrusters, in pulses with the direction of that torque (`AttitudeThrusters.mo`); 43 kN each is assumed | Assumed |
+| Attitude | 1.5 MN·m from thrusters, gimbal and uneven throttle together. Sixteen puffs show the thrusters, in pulses with the direction of that torque (`AttitudeThrusters` of LunCoSim's `LunCo.Actuation`); 43 kN each is assumed | Assumed |
 
 The rover rides on a crew-class lander and drives itself; no crew is shown.
 

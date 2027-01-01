@@ -8,12 +8,6 @@ fn check(what, reply) { if reply.ok != true { print("[mission] " + what + " reje
 fn part(name) { find_path(W + "/Station" + name) }
 fn set_ports(path, writes) { let id = find_path(path); if known(id) { check(path, write_ports(id, writes)); } }
 
-fn about_x(a) { [sin(a / 2.0), 0.0, 0.0, cos(a / 2.0)] }
-fn about_y(a) { [0.0, sin(a / 2.0), 0.0, cos(a / 2.0)] }
-fn quat_mul(a, b) {
-    [a[3]*b[0] + a[0]*b[3] + a[1]*b[2] - a[2]*b[1], a[3]*b[1] - a[0]*b[2] + a[1]*b[3] + a[2]*b[0],
-     a[3]*b[2] + a[0]*b[1] - a[1]*b[0] + a[2]*b[3], a[3]*b[3] - a[0]*b[0] - a[1]*b[1] - a[2]*b[2]]
-}
 fn clamp01(x) { if x < 0.0 { 0.0 } else if x > 1.0 { 1.0 } else { x } }
 fn on_start(me, ctx) {
     import "lunco://scripting/lib/shot_list.rhai" as shots;
@@ -152,7 +146,7 @@ fn on_tick(me, ctx) {
         if this.trace { print("[wheel] " + now + " " + n + traced([w.normal_force_n, w.suspension_compression_m]) + traced(w.tire_force_n) + traced(w.ray_origin)); }
         let a = asin(w.suspension_compression_m / 0.4);
         let arm = find_path(W + "/Rover/Arm" + n); if !known(arm) { continue; }
-        check("Suspension", cmd("TransformEntity", #{ entity_id: arm, translation: [if left { -0.42 } else { 0.42 }, if n[0] == 'F' { 0.40349 } else { 0.38059 }, if n[0] == 'F' { -1.0625 } else { 1.0825 }], rotation: quat_mul(about_y(if left { PI() } else { 0.0 }), [0.0, 0.0, sin(a / 2.0), cos(a / 2.0)]) }));
+        check("Suspension", cmd("TransformEntity", #{ entity_id: arm, translation: [if left { -0.42 } else { 0.42 }, if n[0] == 'F' { 0.40349 } else { 0.38059 }, if n[0] == 'F' { -1.0625 } else { 1.0825 }], rotation: quat_array(quat_from_axis_angle(vec3(0.0, 1.0, 0.0), if left { PI() } else { 0.0 }) * quat_from_axis_angle(vec3(0.0, 0.0, 1.0), a)) }));
     } }
     // The blankets are drawn between the bodies, wherever physics has put them.
     if moved && a.wings != () { let w = part("Head/Shape/Wings"); if known(w) { check("Wings", write_ports(w, [["scale_y", 0.01 + 0.99 * a.wings]])); } }

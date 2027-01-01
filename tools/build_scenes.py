@@ -209,7 +209,9 @@ def landing(start="descent"):
         pose | {k: f"{S}.outputs:{v}" for k, v in RATES.items()} | {k: e+k for k in ("mass_kg", "inertia_long_kgm2", "inertia_roll_kgm2")}, GUIDANCE_OUT)
     solid += program("Engines", "LandingEngines", None, None, quat | {"phase": g+"phase_out", "trim_rad": g+"trim_rad"} | {k: g+k for k in ("thrust_cmd_n", "torque_x_cmd", "torque_y_cmd", "torque_z_cmd")})
     # Attitude thrusters: a puff for each, blowing outwards; two pairs blow along the hull and roll the ship.
-    solid += program("Thrusters", "AttitudeThrusters", {f"{n}{i+1}": a for n, (_, at) in zip("ul", RCS) for i, a in enumerate(at)}, None, quat | {k: e+k for k in ("torque_x", "torque_y", "torque_z")})
+    # The torque is the largest that LandingEngines.mo takes; the pairs for roll give 360 kN.m; the rings stand 34.65 m apart.
+    solid += program("Thrusters", "lunco://models/LunCo/Actuation/AttitudeThrusters.mo", dict(tilt_nm=1.5e6, roll_nm=3.6e5, arm_m=34.65) | {f"{n}{i+1}": a for n, (_, at) in zip("ul", RCS) for i, a in enumerate(at)}, None, quat | {k: e+k for k in ("torque_x", "torque_y", "torque_z")},
+        [f"{n}{i}" for n in ("up", "low") for i in range(1, 5)] + ["roll_plus", "roll_minus", "thruster_n"])
     t = f"{S}/Thrusters.outputs:"; puff = dict(bound_m=5, length_m=16, nozzle_m=0.17, luminance_cd_m2=600000, core_m=1.6, steps=32)
     for n, (y, at) in zip(("up", "low"), RCS):
         for i, a in enumerate(at): solid += volume(f"Puff_{n}{i+1}", EXHAUST, 5, -16, 0, {"level": f"{t}{n}{i+1}"}, pol(ogive(y)+0.18, a, y), turn=(-90, 90-a, 0), spread=3.0, **puff)
